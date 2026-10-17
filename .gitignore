@@ -1,0 +1,31 @@
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build output
+/build/
+/assets/admin/build/
+/dist/
+*.zip
+
+# Tooling
+/.phpunit.result.cache
+/.phpcs-cache
+/phpstan.neon
+/phpunit.xml
+/phpcs.xml
+/.php-cs-fixer.cache
+/coverage/
+/playwright-report/
+/test-results/
+
+# Environment
+/.env
+/.env.*
+!/.env.example
+
+# Editors
+/.idea/
+/.vscode/
+*.swp
+.DS_Store

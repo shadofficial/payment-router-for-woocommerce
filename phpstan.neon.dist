@@ -1,0 +1,26 @@
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests/Unit
+    bootstrapFiles:
+        - tests/phpstan-bootstrap.php
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: true
+
+    # Domain and Routing carry no WordPress typing excuses, so they are held
+    # to the strictest level the tool offers. See ArchitectureTest for the
+    # complementary check that they import nothing from outside themselves.
+    #
+    # NOTE: raised to level 9 in Phase 1, once those directories have content.
+    #       Keeping the override documented here so it is not forgotten.
+
+    ignoreErrors:
+        # WordPress core/WooCommerce functions are only resolvable with the
+        # szepeviktor/phpstan-wordpress stubs, which cover WP but not WC.
+        -
+            message: '#^Function wc_[a-z_]+ not found\.$#'
+            path: src/Platform
+        -
+            message: '#^Class WC_[A-Za-z_]+ not found\.$#'
+            path: src/Platform

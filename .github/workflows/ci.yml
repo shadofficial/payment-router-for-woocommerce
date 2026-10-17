@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs first and needs no dependencies, so a layering or contract break is
+  # reported as itself rather than as a confusing downstream failure.
+  guards:
+    name: Architecture & public API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      - name: PHP syntax
+        run: php bin/lint.php
+
+      - name: Layering rules
+        run: php bin/verify-architecture.php
+
+      - name: Public API contract
+        run: php bin/verify-public-api.php
+
+  static:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    needs: guards
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+          tools: composer:v2
+
+      - uses: ramsey/composer-install@v3
+
+      - name: PHP_CodeSniffer
+        run: vendor/bin/phpcs
+
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+  unit:
+    name: Unit tests (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    needs: guards
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.1', '8.2', '8.3' ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: openssl, sodium, mbstring
+          coverage: none
+          tools: composer:v2
+
+      - uses: ramsey/composer-install@v3
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit --testsuite=unit
+
+  javascript:
+    name: JavaScript
+    runs-on: ubuntu-latest
+    needs: guards
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - run: npm ci
+
+      - name: ESLint
+        run: npm run lint:js --if-present
+
+      - name: TypeScript
+        run: npm run typecheck --if-present
+
+  # Integration tests need a WordPress + WooCommerce install and run against
+  # BOTH HPOS modes. Enabled in Phase 2, when there is a schema to exercise.
+  #
+  # integration:
+  #   strategy:
+  #     matrix:
+  #       hpos: [ 'yes', 'no' ]
+  #       wc: [ 'latest', 'previous' ]
