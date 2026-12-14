@@ -9,12 +9,12 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\MatchType;
-use WPR\Domain\Rule;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\Rule;
 
 /**
  * Translates between rule rows and a Rule.

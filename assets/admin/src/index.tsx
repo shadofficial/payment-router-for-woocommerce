@@ -19,12 +19,12 @@ import './style.css';
 
 declare global {
 	interface Window {
-		wprAdminSettings?: AdminSettings;
+		prwcAdminSettings?: AdminSettings;
 	}
 }
 
-const container = document.getElementById( 'wpr-admin-root' );
-const settings = window.wprAdminSettings;
+const container = document.getElementById( 'prwc-admin-root' );
+const settings = window.prwcAdminSettings;
 
 if ( container && settings ) {
 	createRoot( container ).render( <App settings={ settings } /> );

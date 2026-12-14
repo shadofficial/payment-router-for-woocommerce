@@ -11,7 +11,7 @@
  * leaving API keys in the database of a site that no longer uses them is a
  * liability with no upside.
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );
@@ -21,28 +21,28 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 /**
  * Remove plugin data for the current site.
  */
-function wpr_uninstall_site(): void {
+function prwc_uninstall_site(): void {
 	global $wpdb;
 
 	// Credentials always go.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall, no cache to invalidate.
 	$wpdb->query(
-		"DELETE FROM {$wpdb->prefix}wpr_connections WHERE 1 = 1"
+		"DELETE FROM {$wpdb->prefix}prwc_connections WHERE 1 = 1"
 	);
 
-	$purge_everything = (bool) get_option( 'wpr_delete_data_on_uninstall', false );
+	$purge_everything = (bool) get_option( 'prwc_delete_data_on_uninstall', false );
 
 	if ( ! $purge_everything ) {
 		return;
 	}
 
 	$tables = [
-		'wpr_routing_logs',
-		'wpr_webhook_events',
-		'wpr_transactions',
-		'wpr_rule_conditions',
-		'wpr_rules',
-		'wpr_connections',
+		'prwc_routing_logs',
+		'prwc_webhook_events',
+		'prwc_transactions',
+		'prwc_rule_conditions',
+		'prwc_rules',
+		'prwc_connections',
 	];
 
 	foreach ( $tables as $table ) {
@@ -56,10 +56,10 @@ function wpr_uninstall_site(): void {
 	}
 
 	$options = [
-		'wpr_schema_version',
-		'wpr_migration_lock',
-		'wpr_settings',
-		'wpr_delete_data_on_uninstall',
+		'prwc_schema_version',
+		'prwc_migration_lock',
+		'prwc_settings',
+		'prwc_delete_data_on_uninstall',
 	];
 
 	foreach ( $options as $option ) {
@@ -69,20 +69,20 @@ function wpr_uninstall_site(): void {
 
 if ( is_multisite() ) {
 	// Each site in the network has its own tables and options.
-	$wpr_sites = get_sites(
+	$prwc_sites = get_sites(
 		[
 			'fields' => 'ids',
 			'number' => 0,
 		]
 	);
 
-	foreach ( $wpr_sites as $wpr_site_id ) {
-		switch_to_blog( (int) $wpr_site_id );
-		wpr_uninstall_site();
+	foreach ( $prwc_sites as $prwc_site_id ) {
+		switch_to_blog( (int) $prwc_site_id );
+		prwc_uninstall_site();
 		restore_current_blog();
 	}
 
-	unset( $wpr_sites, $wpr_site_id );
+	unset( $prwc_sites, $prwc_site_id );
 } else {
-	wpr_uninstall_site();
+	prwc_uninstall_site();
 }

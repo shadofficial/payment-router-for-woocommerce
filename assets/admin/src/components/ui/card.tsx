@@ -16,7 +16,7 @@ export function Card( {
 	void size;
 
 	return (
-		<div className={ cn( 'wpr-card', className ) } { ...rest }>
+		<div className={ cn( 'prwc-card', className ) } { ...rest }>
 			{ children }
 		</div>
 	);

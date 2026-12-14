@@ -3,13 +3,13 @@ declare( strict_types=1 );
 
 namespace Acme\Pay;
 
-use WPR\Contracts\DescribesCredentials;
-use WPR\Contracts\PaymentProviderInterface;
-use WPR\Contracts\SupportsRefunds;
-use WPR\Domain\PaymentRequest;
-use WPR\Domain\PaymentResult;
-use WPR\Domain\RefundRequest;
-use WPR\Domain\RefundResult;
+use PRWC\Contracts\DescribesCredentials;
+use PRWC\Contracts\PaymentProviderInterface;
+use PRWC\Contracts\SupportsRefunds;
+use PRWC\Domain\PaymentRequest;
+use PRWC\Domain\PaymentResult;
+use PRWC\Domain\RefundRequest;
+use PRWC\Domain\RefundResult;
 
 /**
  * A payment provider, as an add-on supplies one.

@@ -197,7 +197,7 @@ export function Picker( {
 		<div>
 			{ label ? (
 				<span
-					className="wpr-label"
+					className="prwc-label"
 					id={ id ? `${ id }-label` : undefined }
 				>
 					{ label }
@@ -355,7 +355,7 @@ export function Picker( {
 				) : null }
 			</div>
 
-			{ help ? <span className="wpr-hint">{ help }</span> : null }
+			{ help ? <span className="prwc-hint">{ help }</span> : null }
 		</div>
 	);
 }

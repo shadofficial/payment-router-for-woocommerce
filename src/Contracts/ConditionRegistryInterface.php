@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
 /**
  * The set of conditions the engine can evaluate.
@@ -26,7 +26,7 @@ interface ConditionRegistryInterface {
 	 * conditions claiming one id would make every rule using it depend on
 	 * plugin load order.
 	 *
-	 * @throws \WPR\Domain\InvalidValueException When the id is empty or taken.
+	 * @throws \PRWC\Domain\InvalidValueException When the id is empty or taken.
 	 */
 	public function register( ConditionInterface $condition ): void;
 

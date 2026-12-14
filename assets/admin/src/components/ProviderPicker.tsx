@@ -11,7 +11,7 @@
  * announcing them as options a reader could pick would be a lie told by the
  * markup.
  *
- * Add-ons come from the same wpr_promoted_extensions filter the home screen
+ * Add-ons come from the same prwc_promoted_extensions filter the home screen
  * reads, so a shop that adds one gets it here without this file knowing.
  */
 
@@ -66,7 +66,7 @@ export function ProviderPicker( {
 	return (
 		<div>
 			<Picker
-				id="wpr-provider"
+				id="prwc-provider"
 				label="Provider"
 				help="Which payment service this account belongs to."
 				placeholder="Choose a provider…"

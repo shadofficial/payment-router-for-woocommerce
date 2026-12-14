@@ -28,14 +28,14 @@ interface Props extends React.ButtonHTMLAttributes< HTMLButtonElement > {
 }
 
 const variants: Record< Variant, string > = {
-	primary: 'wpr-btn-primary',
-	secondary: 'wpr-btn-secondary',
-	danger: 'wpr-btn-danger',
+	primary: 'prwc-btn-primary',
+	secondary: 'prwc-btn-secondary',
+	danger: 'prwc-btn-danger',
 	// Filled rather than outlined, for the confirming action in a dialog the
 	// reader opened on purpose. `danger` stays the quiet outline used for
 	// delete affordances sitting in a row of other buttons.
-	destructive: 'wpr-btn-destructive',
-	ghost: 'wpr-btn-ghost',
+	destructive: 'prwc-btn-destructive',
+	ghost: 'prwc-btn-ghost',
 };
 
 /**
@@ -89,7 +89,7 @@ export const Button = forwardRef< HTMLButtonElement, Props >( function Button(
 			aria-label={ label }
 			title={ label }
 			className={ cn(
-				'wpr-btn',
+				'prwc-btn',
 				variants[ resolved ],
 				( iconOnly || bare ) && 'px-2',
 				size === 'small' && 'px-2 py-1 text-xs',

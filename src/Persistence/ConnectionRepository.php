@@ -9,12 +9,12 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Contracts\ConnectionDirectoryInterface;
-use WPR\Domain\Connection;
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ConnectionDirectoryInterface;
+use PRWC\Domain\Connection;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Reads and writes connections.

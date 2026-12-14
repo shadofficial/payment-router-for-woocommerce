@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Checkout;
+namespace PRWC\Platform\WordPress\Checkout;
 
 use WC_Order;
 use WC_Payment_Gateway;
-use WPR\Admin\AdminPage;
-use WPR\Contracts\LinksToTransactions;
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Domain\PaymentStatus;
-use WPR\Persistence\ConnectionRepository;
+use PRWC\Admin\AdminPage;
+use PRWC\Contracts\LinksToTransactions;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Domain\PaymentStatus;
+use PRWC\Persistence\ConnectionRepository;
 use WP_Error;
-use WPR\Plugin;
+use PRWC\Plugin;
 
 /**
  * One gateway for every provider.
@@ -31,7 +31,7 @@ use WPR\Plugin;
  */
 final class RouterGateway extends WC_Payment_Gateway {
 
-	public const GATEWAY_ID = 'wpr_router';
+	public const GATEWAY_ID = 'prwc_router';
 
 	public function __construct() {
 		$this->id                 = self::GATEWAY_ID;
@@ -175,17 +175,17 @@ final class RouterGateway extends WC_Payment_Gateway {
 			// order is not marked paid until the provider confirms it, via
 			// /checkout/confirm or a webhook.
 			return [
-				'result'              => 'success',
-				'redirect'            => $this->get_return_url( $order ),
-				'wpr_requires_action' => '1',
-				'wpr_client_secret'   => is_string( $context['client_secret'] ?? null )
+				'result'               => 'success',
+				'redirect'             => $this->get_return_url( $order ),
+				'prwc_requires_action' => '1',
+				'prwc_client_secret'   => is_string( $context['client_secret'] ?? null )
 					? $context['client_secret']
 					: '',
 				// What the client needs to ask for confirmation afterwards.
 				// The key is the shopper's proof that the order is theirs; it
 				// is already in the redirect URL on the next line.
-				'wpr_order_id'        => (string) $order->get_id(),
-				'wpr_order_key'       => (string) $order->get_order_key(),
+				'prwc_order_id'        => (string) $order->get_id(),
+				'prwc_order_key'       => (string) $order->get_order_key(),
 			];
 		}
 
@@ -289,13 +289,13 @@ final class RouterGateway extends WC_Payment_Gateway {
 		$order = wc_get_order( $order_id );
 
 		if ( ! $order instanceof WC_Order ) {
-			return new WP_Error( 'wpr_no_order', __( 'That order could not be found.', 'payment-router-for-woocommerce' ) );
+			return new WP_Error( 'prwc_no_order', __( 'That order could not be found.', 'payment-router-for-woocommerce' ) );
 		}
 
 		$plugin = Plugin::instance();
 
 		if ( null === $plugin ) {
-			return new WP_Error( 'wpr_unavailable', __( 'The payment router is not available.', 'payment-router-for-woocommerce' ) );
+			return new WP_Error( 'prwc_unavailable', __( 'The payment router is not available.', 'payment-router-for-woocommerce' ) );
 		}
 
 		// WooCommerce hands the amount as a float. It is formatted back to a
@@ -311,7 +311,7 @@ final class RouterGateway extends WC_Payment_Gateway {
 
 		if ( ! $result->isSuccessful() ) {
 			return new WP_Error(
-				'wpr_refund_failed',
+				'prwc_refund_failed',
 				'' === $result->message()
 					? __( 'The refund could not be completed.', 'payment-router-for-woocommerce' )
 					: $result->message()

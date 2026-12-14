@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Admin;
+namespace PRWC\Tests\Unit\Admin;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Admin\OrderRoutingSummary;
+use PRWC\Admin\OrderRoutingSummary;
 
 /**
  * Reading an order's routing back, long after it was paid.
@@ -14,7 +14,7 @@ use WPR\Admin\OrderRoutingSummary;
  * the router. Those are what a merchant hits while reconciling, and they are
  * precisely when a blank cell is least acceptable.
  *
- * @covers \WPR\Admin\OrderRoutingSummary
+ * @covers \PRWC\Admin\OrderRoutingSummary
  */
 final class OrderRoutingSummaryTest extends TestCase {
 

@@ -194,7 +194,7 @@ export function CredentialsForm( {
 					     of credentials rather than one set with a flag --
 					     and because it has to show which already exist. */ }
 					<div className="mb-5">
-						<span className="wpr-label">Key set</span>
+						<span className="prwc-label">Key set</span>
 						<div className="flex gap-1 rounded-xl bg-surface-100 p-1">
 							{ ( [ 'test', 'live' ] as const ).map( ( mode ) => {
 								const selected = editing === mode;
@@ -219,12 +219,12 @@ export function CredentialsForm( {
 											? 'Test keys'
 											: 'Live keys' }
 										{ has ? (
-											<span className="wpr-badge wpr-badge-success">
+											<span className="prwc-badge prwc-badge-success">
 												Saved
 											</span>
 										) : null }
 										{ connection.mode === mode ? (
-											<span className="wpr-badge wpr-badge-accent">
+											<span className="prwc-badge prwc-badge-accent">
 												Active
 											</span>
 										) : null }
@@ -232,7 +232,7 @@ export function CredentialsForm( {
 								);
 							} ) }
 						</div>
-						<span className="wpr-hint">
+						<span className="prwc-hint">
 							{ connection.mode === 'live'
 								? 'This account is taking real payments with its live keys.'
 								: 'This account is in test mode. No real money moves.' }
@@ -362,10 +362,10 @@ export function CredentialsForm( {
 											{ field.help }{ ' ' }
 											{ mode ? (
 												<span
-													className={ `wpr-badge ${
+													className={ `prwc-badge ${
 														mode === 'live'
-															? 'wpr-badge-warning'
-															: 'wpr-badge-neutral'
+															? 'prwc-badge-warning'
+															: 'prwc-badge-neutral'
 													}` }
 												>
 													{ mode } mode

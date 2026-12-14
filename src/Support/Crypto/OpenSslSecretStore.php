@@ -11,7 +11,7 @@ declare( strict_types=1 );
 // esc_html() is also unavailable here: this directory is framework-free, and
 // bin/verify-architecture.php fails the build on any WordPress call.
 
-namespace WPR\Support\Crypto;
+namespace PRWC\Support\Crypto;
 
 /**
  * AES-256-GCM secret storage.
@@ -29,7 +29,7 @@ namespace WPR\Support\Crypto;
  *
  * Envelope format:
  *
- *     wpr1.<base64url( iv[12] || tag[16] || ciphertext )>
+ *     prwc1.<base64url( iv[12] || tag[16] || ciphertext )>
  *
  * The version prefix is authenticated as additional data, so an attacker cannot
  * downgrade a v2 envelope to v1 by rewriting the prefix.
@@ -39,7 +39,7 @@ namespace WPR\Support\Crypto;
 final class OpenSslSecretStore implements SecretStoreInterface {
 
 	private const CIPHER    = 'aes-256-gcm';
-	private const VERSION   = 'wpr1';
+	private const VERSION   = 'prwc1';
 	private const IV_BYTES  = 12;
 	private const TAG_BYTES = 16;
 	private const SEPARATOR = '.';

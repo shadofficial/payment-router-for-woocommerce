@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Support\Crypto;
+namespace PRWC\Support\Crypto;
 
 /**
  * A key provider holding key material given to it directly.

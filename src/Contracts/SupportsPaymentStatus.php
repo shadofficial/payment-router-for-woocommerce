@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
-use WPR\Domain\PaymentResult;
+use PRWC\Domain\PaymentResult;
 
 /**
  * A provider that can be asked how a payment actually ended.

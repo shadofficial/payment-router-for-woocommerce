@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Support\Crypto;
+namespace PRWC\Support\Crypto;
 
 /**
  * Supplies the raw key material used by a SecretStoreInterface.

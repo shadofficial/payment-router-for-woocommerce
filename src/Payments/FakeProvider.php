@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Payments;
+namespace PRWC\Payments;
 
-use WPR\Contracts\PaymentProviderInterface;
-use WPR\Domain\PaymentRequest;
-use WPR\Domain\PaymentResult;
+use PRWC\Contracts\PaymentProviderInterface;
+use PRWC\Domain\PaymentRequest;
+use PRWC\Domain\PaymentResult;
 
 /**
  * A provider that moves no money.
@@ -25,7 +25,7 @@ use WPR\Domain\PaymentResult;
  *   - amount ending in .01  -> pending, as 3-D Secure would
  *   - anything else         -> succeeds
  *
- * Registered only when WPR_ENABLE_FAKE_PROVIDER is defined and true, so it
+ * Registered only when PRWC_ENABLE_FAKE_PROVIDER is defined and true, so it
  * cannot appear on a production store by accident.
  */
 final class FakeProvider implements PaymentProviderInterface {

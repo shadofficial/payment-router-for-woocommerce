@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Webhooks;
+namespace PRWC\Platform\WordPress\Webhooks;
 
 use WC_Order;
-use WPR\Domain\WebhookEvent;
-use WPR\Domain\WebhookEventType;
-use WPR\Platform\WordPress\Checkout\PaymentCoordinator;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Domain\WebhookEvent;
+use PRWC\Domain\WebhookEventType;
+use PRWC\Platform\WordPress\Checkout\PaymentCoordinator;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Applies a verified webhook to the order it concerns.

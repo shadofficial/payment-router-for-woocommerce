@@ -1,25 +1,25 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit;
+namespace PRWC\Tests\Unit;
 
 use Acme\Pay\AcmeProvider;
 use Acme\Pay\CustomerTierCondition;
 use PHPUnit\Framework\TestCase;
-use WPR\Contracts\ConditionInterface;
-use WPR\Contracts\DescribesCredentials;
-use WPR\Contracts\PaymentProviderInterface;
-use WPR\Contracts\SupportsRefunds;
-use WPR\Domain\ContextOrigin;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\MatchType;
-use WPR\Domain\Money;
-use WPR\Domain\RoutingContext;
-use WPR\Domain\Rule;
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\TraceOutcome;
-use WPR\Routing\ConditionRegistry;
-use WPR\Routing\RuleEvaluator;
+use PRWC\Contracts\ConditionInterface;
+use PRWC\Contracts\DescribesCredentials;
+use PRWC\Contracts\PaymentProviderInterface;
+use PRWC\Contracts\SupportsRefunds;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\Money;
+use PRWC\Domain\RoutingContext;
+use PRWC\Domain\Rule;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\TraceOutcome;
+use PRWC\Routing\ConditionRegistry;
+use PRWC\Routing\RuleEvaluator;
 
 /**
  * The reference add-on, held to the contract it advertises.
@@ -30,12 +30,12 @@ use WPR\Routing\RuleEvaluator;
  *
  * Two things are asserted, and the first matters more:
  *
- *   1. The example imports nothing outside WPR\Contracts and WPR\Domain. If
+ *   1. The example imports nothing outside PRWC\Contracts and PRWC\Domain. If
  *      it ever needs to, the public API has a gap, and that is a design
  *      decision to make deliberately rather than discover after release.
  *   2. The example actually works when run through the real engine.
  *
- * @covers \WPR\Routing\RuleEvaluator
+ * @covers \PRWC\Routing\RuleEvaluator
  */
 final class ExampleAddonTest extends TestCase {
 
@@ -61,10 +61,10 @@ final class ExampleAddonTest extends TestCase {
 		foreach ( $this->phpFilesIn( $root ) as $file ) {
 			$source = (string) file_get_contents( $file );
 
-			preg_match_all( '/^use\s+(WPR\\\\[^;\s]+)/m', $source, $matches );
+			preg_match_all( '/^use\s+(PRWC\\\\[^;\s]+)/m', $source, $matches );
 
 			foreach ( $matches[1] as $imported ) {
-				if ( 1 === preg_match( '/^WPR\\\\(Contracts|Domain)\\\\/', $imported ) ) {
+				if ( 1 === preg_match( '/^PRWC\\\\(Contracts|Domain)\\\\/', $imported ) ) {
 					continue;
 				}
 

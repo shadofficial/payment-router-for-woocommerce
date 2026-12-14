@@ -28,11 +28,11 @@ const outcomeLabels: Record< string, string > = {
 };
 
 const outcomeBadge: Record< string, string > = {
-	matched: 'wpr-badge-success',
-	not_matched: 'wpr-badge-neutral',
-	disabled: 'wpr-badge-neutral',
-	connection_unusable: 'wpr-badge-warning',
-	unevaluatable: 'wpr-badge-danger',
+	matched: 'prwc-badge-success',
+	not_matched: 'prwc-badge-neutral',
+	disabled: 'prwc-badge-neutral',
+	connection_unusable: 'prwc-badge-warning',
+	unevaluatable: 'prwc-badge-danger',
 };
 
 const reasonLabels: Record< string, string > = {
@@ -142,9 +142,9 @@ export function DecisionView( {
 								</td>
 								<td className="px-4 py-2.5">
 									<span
-										className={ `wpr-badge ${
+										className={ `prwc-badge ${
 											outcomeBadge[ entry.outcome ] ??
-											'wpr-badge-neutral'
+											'prwc-badge-neutral'
 										}` }
 									>
 										{ outcomeLabels[ entry.outcome ] ??

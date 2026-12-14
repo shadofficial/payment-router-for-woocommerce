@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Architecture;
+namespace PRWC\Tests\Architecture;
 
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -34,11 +34,11 @@ final class DependencyChecker {
 	 * @var array<string, list<string>>
 	 */
 	private const ALLOWED_IMPORTS = [
-		'src/Domain'    => [ 'WPR\\Domain' ],
-		'src/Contracts' => [ 'WPR\\Contracts', 'WPR\\Domain' ],
-		'src/Routing'   => [ 'WPR\\Routing', 'WPR\\Contracts', 'WPR\\Domain' ],
-		'src/Support'   => [ 'WPR\\Support', 'WPR\\Contracts', 'WPR\\Domain' ],
-		'src/Payments'  => [ 'WPR\\Payments', 'WPR\\Contracts', 'WPR\\Domain', 'WPR\\Support', 'WPR\\Vendor' ],
+		'src/Domain'    => [ 'PRWC\\Domain' ],
+		'src/Contracts' => [ 'PRWC\\Contracts', 'PRWC\\Domain' ],
+		'src/Routing'   => [ 'PRWC\\Routing', 'PRWC\\Contracts', 'PRWC\\Domain' ],
+		'src/Support'   => [ 'PRWC\\Support', 'PRWC\\Contracts', 'PRWC\\Domain' ],
+		'src/Payments'  => [ 'PRWC\\Payments', 'PRWC\\Contracts', 'PRWC\\Domain', 'PRWC\\Support', 'PRWC\\Vendor' ],
 	];
 
 	/**
@@ -70,7 +70,7 @@ final class DependencyChecker {
 	 * Function-call patterns that indicate a WordPress or WooCommerce dependency.
 	 *
 	 * The trailing \s*\( matters: it keeps option NAMES such as
-	 * 'wpr_schema_version' from being mistaken for function calls.
+	 * 'prwc_schema_version' from being mistaken for function calls.
 	 *
 	 * @var list<string>
 	 */
@@ -134,7 +134,7 @@ final class DependencyChecker {
 				continue;
 			}
 
-			if ( ! str_starts_with( $import, 'WPR\\' ) ) {
+			if ( ! str_starts_with( $import, 'PRWC\\' ) ) {
 				continue;
 			}
 

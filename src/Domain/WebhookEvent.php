@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Domain;
+namespace PRWC\Domain;
 
 /**
  * A provider notification, reduced to what this plugin acts on.

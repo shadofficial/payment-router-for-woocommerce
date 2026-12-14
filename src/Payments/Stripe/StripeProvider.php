@@ -1,24 +1,24 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Payments\Stripe;
+namespace PRWC\Payments\Stripe;
 
-use WPR\Contracts\DescribesCredentials;
-use WPR\Contracts\LinksToTransactions;
-use WPR\Contracts\PaymentProviderInterface;
-use WPR\Contracts\SupportsPaymentStatus;
-use WPR\Contracts\SupportsRefunds;
-use WPR\Contracts\SupportsWebhooks;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\PaymentRequest;
-use WPR\Domain\PaymentResult;
-use WPR\Domain\RefundRequest;
-use WPR\Domain\RefundResult;
-use WPR\Domain\WebhookEvent;
-use WPR\Domain\WebhookEventType;
-use WPR\Support\Clock\ClockInterface;
+use PRWC\Contracts\DescribesCredentials;
+use PRWC\Contracts\LinksToTransactions;
+use PRWC\Contracts\PaymentProviderInterface;
+use PRWC\Contracts\SupportsPaymentStatus;
+use PRWC\Contracts\SupportsRefunds;
+use PRWC\Contracts\SupportsWebhooks;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\PaymentRequest;
+use PRWC\Domain\PaymentResult;
+use PRWC\Domain\RefundRequest;
+use PRWC\Domain\RefundResult;
+use PRWC\Domain\WebhookEvent;
+use PRWC\Domain\WebhookEventType;
+use PRWC\Support\Clock\ClockInterface;
 
 /**
  * Stripe, as a routable payment provider.

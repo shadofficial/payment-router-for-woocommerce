@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Admin;
+namespace PRWC\Admin;
 
-use WPR\Rest\Permissions;
-use WPR\Rest\RestRoutes;
+use PRWC\Rest\Permissions;
+use PRWC\Rest\RestRoutes;
 
 /**
  * The settings screen, and the one script tag that boots it.
@@ -12,13 +12,13 @@ use WPR\Rest\RestRoutes;
  * @internal
  *
  * The page itself renders an empty container. Everything else is the React
- * application, which talks to wpr/v1 -- so the admin has exactly one way to
+ * application, which talks to prwc/v1 -- so the admin has exactly one way to
  * change routing configuration, and it is the same way an integration would do
  * it. A screen that posted to admin-post.php as well would be a second write
  * path with its own validation, and the two would drift.
  *
  * Its own page under the WooCommerce menu, routed client-side. The sections
- * are a `path` query argument -- `admin.php?page=wpr-payment-router&path=rules`
+ * are a `path` query argument -- `admin.php?page=prwc-payment-router&path=rules`
  * -- which React reads and swaps without a page load.
  *
  * An earlier version registered this as routes inside WooCommerce Admin's
@@ -31,9 +31,9 @@ use WPR\Rest\RestRoutes;
  */
 final class AdminPage {
 
-	public const MENU_SLUG = 'wpr-payment-router';
+	public const MENU_SLUG = 'prwc-payment-router';
 
-	private const SCRIPT_HANDLE = 'wpr-admin';
+	private const SCRIPT_HANDLE = 'prwc-admin';
 
 	public function __construct(
 		private readonly string $pluginFile,
@@ -83,7 +83,7 @@ final class AdminPage {
 			esc_html__( 'Settings', 'payment-router-for-woocommerce' )
 		);
 
-		return array_merge( [ 'wpr_settings' => $settings ], $links );
+		return array_merge( [ 'prwc_settings' => $settings ], $links );
 	}
 
 	/**
@@ -157,7 +157,7 @@ final class AdminPage {
 
 		wp_add_inline_script(
 			self::SCRIPT_HANDLE,
-			'window.wprAdminSettings = ' . wp_json_encode( $this->settings() ) . ';',
+			'window.prwcAdminSettings = ' . wp_json_encode( $this->settings() ) . ';',
 			'before'
 		);
 
@@ -234,7 +234,7 @@ final class AdminPage {
 		// with scripting off, nothing will ever replace the skeleton, and a
 		// placeholder that pulses forever is worse than an empty screen.
 		printf(
-			'<div class="hide-if-no-js" id="wpr-admin-root">%s</div>',
+			'<div class="hide-if-no-js" id="prwc-admin-root">%s</div>',
 			$this->placeholder() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup assembled in placeholder(); its one translatable string is escaped there.
 		);
 	}
@@ -265,7 +265,7 @@ final class AdminPage {
 		$rows = '';
 
 		for ( $i = 0; $i < 3; $i++ ) {
-			$rows .= '<div class="wpr-card flex items-center gap-4 p-4 pl-5">'
+			$rows .= '<div class="prwc-card flex items-center gap-4 p-4 pl-5">'
 				. sprintf( $bone, 'h-7 w-7 rounded-lg' )
 				. '<div class="flex-1 space-y-2">'
 				. sprintf( $bone, 'h-3.5 w-2/3 max-w-sm' )
@@ -275,7 +275,7 @@ final class AdminPage {
 				. '</div>';
 		}
 
-		return '<div class="wpr-admin wrap" role="status" aria-live="polite">'
+		return '<div class="prwc-admin wrap" role="status" aria-live="polite">'
 			. '<span class="sr-only">'
 			. esc_html__( 'Loading…', 'payment-router-for-woocommerce' )
 			. '</span>'

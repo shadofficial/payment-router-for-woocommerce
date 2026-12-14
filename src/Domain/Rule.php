@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Domain;
+namespace PRWC\Domain;
 
 /**
  * One routing rule: conditions, and the connection to use when they hold.

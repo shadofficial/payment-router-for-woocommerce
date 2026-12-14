@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress;
+namespace PRWC\Platform\WordPress;
 
 /**
  * Outcome of an environment check.

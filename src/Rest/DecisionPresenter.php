@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Domain\RoutingDecision;
-use WPR\Domain\TraceEntry;
+use PRWC\Domain\RoutingDecision;
+use PRWC\Domain\TraceEntry;
 
 /**
  * Shapes a RoutingDecision for the simulator.

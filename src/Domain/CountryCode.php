@@ -11,7 +11,7 @@ declare( strict_types=1 );
 // esc_html() is also unavailable here: this directory is framework-free, and
 // bin/verify-architecture.php fails the build on any WordPress call.
 
-namespace WPR\Domain;
+namespace PRWC\Domain;
 
 /**
  * An ISO 3166-1 alpha-2 country code.

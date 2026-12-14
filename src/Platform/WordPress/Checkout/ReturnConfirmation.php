@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Checkout;
+namespace PRWC\Platform\WordPress\Checkout;
 
 use WC_Order;
 

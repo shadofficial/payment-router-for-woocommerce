@@ -1,18 +1,18 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Routing\Conditions;
+namespace PRWC\Tests\Unit\Routing\Conditions;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\ContextOrigin;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\Money;
-use WPR\Domain\RoutingContext;
-use WPR\Routing\Conditions\ProductCategoryCondition;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\Money;
+use PRWC\Domain\RoutingContext;
+use PRWC\Routing\Conditions\ProductCategoryCondition;
 
 /**
- * @covers \WPR\Routing\Conditions\ProductCategoryCondition
- * @covers \WPR\Routing\Conditions\ValueBag
+ * @covers \PRWC\Routing\Conditions\ProductCategoryCondition
+ * @covers \PRWC\Routing\Conditions\ValueBag
  */
 final class ProductCategoryConditionTest extends TestCase {
 

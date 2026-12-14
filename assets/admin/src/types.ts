@@ -1,5 +1,5 @@
 /**
- * Shapes returned by the wpr/v1 REST API.
+ * Shapes returned by the prwc/v1 REST API.
  *
  * Hand-written rather than generated, and deliberately kept narrow: these
  * mirror the presenters in src/Rest, which are the contract. If a field
@@ -151,7 +151,7 @@ export interface AdminSettings {
 	storeCurrency: string;
 	/** The store's base country, e.g. IN. '' when unknown. */
 	storeCountry: string;
-	/** Promoted extensions, from the wpr_promoted_extensions filter. */
+	/** Promoted extensions, from the prwc_promoted_extensions filter. */
 	extensions: PromotedExtension[];
 	/** Current user's display name, or '' to omit the greeting. */
 	userName: string;

@@ -1,18 +1,18 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Integration;
+namespace PRWC\Tests\Integration;
 
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Domain\Connection;
-use WPR\Domain\PaymentStatus;
-use WPR\Payments\FakeProvider;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Platform\WordPress\Checkout\PaymentCoordinator;
-use WPR\Platform\WordPress\Checkout\ProvisionalDecisionStore;
-use WPR\Platform\WordPress\Routing\RoutingService;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Domain\Connection;
+use PRWC\Domain\PaymentStatus;
+use PRWC\Payments\FakeProvider;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Platform\WordPress\Checkout\PaymentCoordinator;
+use PRWC\Platform\WordPress\Checkout\ProvisionalDecisionStore;
+use PRWC\Platform\WordPress\Routing\RoutingService;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * The second half of two-phase routing.
@@ -23,7 +23,7 @@ use WPR\Support\Logging\LoggerInterface;
  * customer was never shown, against an account chosen for a different cart --
  * so each branch is exercised here rather than reasoned about.
  *
- * @covers \WPR\Platform\WordPress\Checkout\PaymentCoordinator
+ * @covers \PRWC\Platform\WordPress\Checkout\PaymentCoordinator
  */
 final class ContextHashGuardTest extends IntegrationTestCase {
 
@@ -116,7 +116,7 @@ final class ContextHashGuardTest extends IntegrationTestCase {
 	}
 
 	private function givenDefaultAccount(): string {
-		$uuid = 'wpr-test-' . uniqid();
+		$uuid = 'prwc-test-' . uniqid();
 
 		$this->container()->typed( ConnectionRepository::class )->save(
 			Connection::create( $uuid, FakeProvider::ID, 'Guard test account', true, true )

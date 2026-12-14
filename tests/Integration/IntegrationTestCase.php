@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Integration;
+namespace PRWC\Tests\Integration;
 
 use PHPUnit\Framework\TestCase;
 use WC_Order;
-use WPR\Plugin;
-use WPR\Support\Container;
+use PRWC\Plugin;
+use PRWC\Support\Container;
 
 /**
  * Shared setup for tests that touch a real WordPress.
@@ -53,8 +53,8 @@ abstract class IntegrationTestCase extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$connections = $this->container()->typed( \WPR\Persistence\ConnectionRepository::class );
-		$rules       = $this->container()->typed( \WPR\Persistence\RuleRepository::class );
+		$connections = $this->container()->typed( \PRWC\Persistence\ConnectionRepository::class );
+		$rules       = $this->container()->typed( \PRWC\Persistence\RuleRepository::class );
 
 		$existing = count( $connections->all() ) + count( $rules->all() );
 
@@ -120,8 +120,8 @@ abstract class IntegrationTestCase extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		$connections = $this->container()->typed( \WPR\Persistence\ConnectionRepository::class );
-		$rules       = $this->container()->typed( \WPR\Persistence\RuleRepository::class );
+		$connections = $this->container()->typed( \PRWC\Persistence\ConnectionRepository::class );
+		$rules       = $this->container()->typed( \PRWC\Persistence\RuleRepository::class );
 
 		foreach ( $this->ruleUuids as $uuid ) {
 			$rules->delete( $uuid );

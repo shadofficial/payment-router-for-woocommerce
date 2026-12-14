@@ -9,12 +9,12 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Crypto\CryptoException;
-use WPR\Support\Crypto\SecretStoreInterface;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Crypto\CryptoException;
+use PRWC\Support\Crypto\SecretStoreInterface;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * The only way to reach a connection's credentials.

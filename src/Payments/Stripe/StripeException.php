@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Payments\Stripe;
+namespace PRWC\Payments\Stripe;
 
 use RuntimeException;
 

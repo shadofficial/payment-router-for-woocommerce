@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Platform\WordPress\Webhooks\WebhookController;
+use PRWC\Platform\WordPress\Webhooks\WebhookController;
 
 /**
  * Registers every route this plugin serves.
@@ -11,12 +11,12 @@ use WPR\Platform\WordPress\Webhooks\WebhookController;
  * @internal
  *
  * One namespace, versioned from the first release. A breaking change to any of
- * these shapes becomes wpr/v2 rather than an edit, because the Phase 4 admin
+ * these shapes becomes prwc/v2 rather than an edit, because the Phase 4 admin
  * bundle is cached in browsers and will keep calling v1 after an upgrade.
  */
 final class RestRoutes {
 
-	public const NAMESPACE = 'wpr/v1';
+	public const NAMESPACE = 'prwc/v1';
 
 	public function __construct(
 		private readonly WebhookController $webhooks,

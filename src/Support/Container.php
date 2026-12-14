@@ -11,10 +11,10 @@ declare( strict_types=1 );
 // esc_html() is also unavailable here: this directory is framework-free, and
 // bin/verify-architecture.php fails the build on any WordPress call.
 
-namespace WPR\Support;
+namespace PRWC\Support;
 
 use Closure;
-use WPR\Support\Exception\ServiceNotFoundException;
+use PRWC\Support\Exception\ServiceNotFoundException;
 
 /**
  * A deliberately small service container.

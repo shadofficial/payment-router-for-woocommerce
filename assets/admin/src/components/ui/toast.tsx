@@ -110,7 +110,7 @@ function ToastViewport( {
 
 	return createPortal(
 		/*
-		 * The wrapper carries `wpr-admin` deliberately.
+		 * The wrapper carries `prwc-admin` deliberately.
 		 *
 		 * Every rule in this stylesheet is scoped under that class so it
 		 * cannot leak into wp-admin. A portal renders into document.body,
@@ -119,7 +119,7 @@ function ToastViewport( {
 		 * unstyled text in the corner of the screen.
 		 */
 		<div
-			className="wpr-admin pointer-events-none fixed bottom-6 right-6 z-[100000] flex w-[380px] max-w-[calc(100vw-3rem)] flex-col gap-2"
+			className="prwc-admin pointer-events-none fixed bottom-6 right-6 z-[100000] flex w-[380px] max-w-[calc(100vw-3rem)] flex-col gap-2"
 			role="region"
 			aria-label="Notifications"
 		>

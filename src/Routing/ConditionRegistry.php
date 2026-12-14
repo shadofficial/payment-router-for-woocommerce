@@ -11,11 +11,11 @@ declare( strict_types=1 );
 // esc_html() is also unavailable here: this directory is framework-free, and
 // bin/verify-architecture.php fails the build on any WordPress call.
 
-namespace WPR\Routing;
+namespace PRWC\Routing;
 
-use WPR\Contracts\ConditionInterface;
-use WPR\Contracts\ConditionRegistryInterface;
-use WPR\Domain\InvalidValueException;
+use PRWC\Contracts\ConditionInterface;
+use PRWC\Contracts\ConditionRegistryInterface;
+use PRWC\Domain\InvalidValueException;
 
 /**
  * Every condition the engine knows how to evaluate.

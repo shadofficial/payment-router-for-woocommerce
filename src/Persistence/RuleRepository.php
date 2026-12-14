@@ -9,11 +9,11 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Domain\Rule;
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Domain\Rule;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Reads and writes rules together with their conditions.

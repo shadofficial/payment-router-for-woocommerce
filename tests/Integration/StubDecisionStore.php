@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Integration;
+namespace PRWC\Tests\Integration;
 
-use WPR\Platform\WordPress\Checkout\ProvisionalDecisionStore;
+use PRWC\Platform\WordPress\Checkout\ProvisionalDecisionStore;
 
 /**
  * A provisional store a test can set directly.

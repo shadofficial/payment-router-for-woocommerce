@@ -64,7 +64,7 @@ export function TabBar( { tabs, active, trailing }: Props ) {
 						{ tab.label }
 						{ isActive ? (
 							<motion.span
-								layoutId="wpr-tab-indicator"
+								layoutId="prwc-tab-indicator"
 								className="absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-accent-500"
 								transition={ {
 									type: 'spring',

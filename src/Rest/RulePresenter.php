@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\Rule;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\Rule;
 
 /**
  * Shapes a Rule for an API response.

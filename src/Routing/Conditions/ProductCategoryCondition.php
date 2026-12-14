@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Routing\Conditions;
+namespace PRWC\Routing\Conditions;
 
-use WPR\Domain\RoutingContext;
-use WPR\Contracts\ConditionInterface;
+use PRWC\Domain\RoutingContext;
+use PRWC\Contracts\ConditionInterface;
 
 /**
  * Matches on the product categories in the cart.

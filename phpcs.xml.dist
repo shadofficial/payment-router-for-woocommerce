@@ -60,19 +60,29 @@
     </rule>
 
     <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
-        <!-- Everything global IS prefixed; the sniff's only objection is that
-             "wpr" is three characters where it wants four. The prefix reaches
-             database tables (wpr_connections), options (wpr_settings) and
-             hooks, so changing it now would mean migrating installed stores'
-             data to satisfy a naming preference. Classes are not affected at
-             all: they live in the WPR\ namespace and declare no global names.
-             The sniff itself stays on, so an unprefixed global is still an
-             error. -->
-        <exclude name="WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed"/>
+        <!-- The prefix is "prwc": four characters, which is what this sniff
+             requires and what the WordPress.org guidelines ask for.
+
+             It used to be "wpr", and this block used to exclude
+             ShortPrefixPassed to quiet the resulting error. That exclusion did
+             far more than quiet an error. PrefixAllGlobalsSniff validates each
+             configured prefix, and a prefix under MIN_PREFIX_LENGTH is dropped
+             with `continue` rather than merely reported — so the validated
+             prefix list came out empty and the sniff had nothing left to
+             compare anything against. It passed every file in silence. The
+             comment that stood here claimed "the sniff itself stays on, so an
+             unprefixed global is still an error", and that was not true for as
+             long as it was written.
+
+             Renaming to "prwc" turned the sniff on for the first time. Keep
+             the prefix at four characters or more; do not re-add the
+             exclusion. If a prefix ever has to change again, the cost is a
+             data migration, because the prefix reaches database tables
+             (prwc_connections), options (prwc_settings) and hook names. -->
         <properties>
             <property name="prefixes" type="array">
-                <element value="wpr"/>
-                <element value="WPR"/>
+                <element value="prwc"/>
+                <element value="PRWC"/>
             </property>
         </properties>
     </rule>

@@ -11,11 +11,11 @@ declare( strict_types=1 );
 // esc_html() is also unavailable here: this directory is framework-free, and
 // bin/verify-architecture.php fails the build on any WordPress call.
 
-namespace WPR\Payments\Stripe;
+namespace PRWC\Payments\Stripe;
 
-use WPR\Support\Http\HttpClientInterface;
-use WPR\Support\Http\HttpException;
-use WPR\Support\Http\HttpResponse;
+use PRWC\Support\Http\HttpClientInterface;
+use PRWC\Support\Http\HttpException;
+use PRWC\Support\Http\HttpResponse;
 
 /**
  * The subset of the Stripe API this plugin uses.

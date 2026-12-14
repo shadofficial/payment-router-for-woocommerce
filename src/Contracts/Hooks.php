@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
 /**
  * Every extension point this plugin offers, in one place.
@@ -26,7 +26,7 @@ final class Hooks {
 	 *
 	 * @since 0.1.0
 	 */
-	public const REGISTER_PROVIDERS = 'wpr_register_providers';
+	public const REGISTER_PROVIDERS = 'prwc_register_providers';
 
 	/**
 	 * Fired so conditions can register themselves.
@@ -36,14 +36,14 @@ final class Hooks {
 	 *
 	 * @since 0.1.0
 	 */
-	public const REGISTER_CONDITIONS = 'wpr_register_conditions';
+	public const REGISTER_CONDITIONS = 'prwc_register_conditions';
 
 	/**
 	 * Fired so customer-facing payment method types can register themselves.
 	 *
 	 * @since 0.1.0
 	 */
-	public const REGISTER_METHOD_TYPES = 'wpr_register_method_types';
+	public const REGISTER_METHOD_TYPES = 'prwc_register_method_types';
 
 	/**
 	 * Filters the routing context immediately before rules are evaluated.
@@ -53,7 +53,7 @@ final class Hooks {
 	 *
 	 * @since 0.1.0
 	 */
-	public const FILTER_ROUTING_CONTEXT = 'wpr_routing_context';
+	public const FILTER_ROUTING_CONTEXT = 'prwc_routing_context';
 
 	/**
 	 * Filters the routing decision after the engine has produced it.
@@ -87,14 +87,14 @@ final class Hooks {
 	 *
 	 * @since 0.1.0
 	 */
-	public const FILTER_ROUTING_DECISION = 'wpr_routing_decision';
+	public const FILTER_ROUTING_DECISION = 'prwc_routing_decision';
 
 	/**
 	 * Fired after a routing decision has been made and logged.
 	 *
 	 * @since 0.1.0
 	 */
-	public const ROUTING_DECIDED = 'wpr_routing_decided';
+	public const ROUTING_DECIDED = 'prwc_routing_decided';
 
 	/**
 	 * Fired after the plugin has finished wiring itself.
@@ -106,7 +106,7 @@ final class Hooks {
 	 *
 	 * @since 0.1.0
 	 */
-	public const BOOTED = 'wpr_booted';
+	public const BOOTED = 'prwc_booted';
 
 	/**
 	 * Filters the extensions promoted on the Payment Router home screen.
@@ -127,7 +127,7 @@ final class Hooks {
 	 *
 	 * @since 0.1.0
 	 */
-	public const FILTER_EXTENSIONS = 'wpr_promoted_extensions';
+	public const FILTER_EXTENSIONS = 'prwc_promoted_extensions';
 
 	/**
 	 * Not instantiable.

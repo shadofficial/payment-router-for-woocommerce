@@ -75,11 +75,11 @@ export function TokenInput( {
 		<div>
 			<div className="flex min-h-[2.375rem] flex-wrap items-center gap-1.5 rounded-md border border-surface-300 bg-white px-2 py-1.5 shadow-sm focus-within:border-accent-500 focus-within:ring-1 focus-within:ring-brand-500">
 				{ values.map( ( token ) => (
-					<span className="wpr-chip" key={ token }>
+					<span className="prwc-chip" key={ token }>
 						{ token }
 						<button
 							type="button"
-							className="wpr-chip-remove"
+							className="prwc-chip-remove"
 							aria-label={ `Remove ${ token }` }
 							onClick={ () => remove( token ) }
 						>

@@ -1,18 +1,18 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Payments;
+namespace PRWC\Tests\Unit\Payments;
 
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\PaymentStatus;
-use WPR\Payments\Stripe\StripeClient;
-use WPR\Payments\Stripe\StripeProvider;
-use WPR\Payments\Stripe\StripeWebhookVerifier;
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Http\HttpClientInterface;
-use WPR\Support\Http\HttpException;
-use WPR\Support\Http\HttpResponse;
+use PRWC\Domain\PaymentStatus;
+use PRWC\Payments\Stripe\StripeClient;
+use PRWC\Payments\Stripe\StripeProvider;
+use PRWC\Payments\Stripe\StripeWebhookVerifier;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Http\HttpClientInterface;
+use PRWC\Support\Http\HttpException;
+use PRWC\Support\Http\HttpResponse;
 
 /**
  * Asking Stripe how a payment actually ended.
@@ -21,7 +21,7 @@ use WPR\Support\Http\HttpResponse;
  * and marking an order paid, so the cases that matter most here are the ones
  * where the answer is not a clean yes.
  *
- * @covers \WPR\Payments\Stripe\StripeProvider
+ * @covers \PRWC\Payments\Stripe\StripeProvider
  */
 final class StripePaymentStatusTest extends TestCase {
 

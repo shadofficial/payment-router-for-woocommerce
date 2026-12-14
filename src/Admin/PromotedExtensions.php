@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Admin;
+namespace PRWC\Admin;
 
-use WPR\Contracts\Hooks;
+use PRWC\Contracts\Hooks;
 
 /**
  * The extensions offered on the home screen.
@@ -33,6 +33,7 @@ final class PromotedExtensions {
 		 *
 		 * @param array<int, mixed> $extensions Promoted extensions.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the name is a Hooks:: constant, which the sniff cannot resolve; PRWC\Tests\Unit\Contracts\HooksTest asserts every one of them is prefixed.
 		$filtered = apply_filters( Hooks::FILTER_EXTENSIONS, $this->defaults() );
 
 		if ( ! is_array( $filtered ) ) {

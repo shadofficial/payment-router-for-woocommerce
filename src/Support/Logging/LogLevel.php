@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Support\Logging;
+namespace PRWC\Support\Logging;
 
 /**
  * Severity levels, a subset of PSR-3 / RFC 5424.

@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
 use WC_Order;
-use WPR\Domain\PaymentStatus;
-use WPR\Platform\WordPress\Checkout\PaymentConfirmer;
+use PRWC\Domain\PaymentStatus;
+use PRWC\Platform\WordPress\Checkout\PaymentConfirmer;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -84,7 +84,7 @@ final class CheckoutController {
 			// the two apart would let anyone walk the id space and learn
 			// which orders exist.
 			return new WP_Error(
-				'wpr_not_found',
+				'prwc_not_found',
 				__( 'Not found.', 'payment-router-for-woocommerce' ),
 				[ 'status' => 404 ]
 			);

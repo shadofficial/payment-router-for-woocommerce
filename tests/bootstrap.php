@@ -6,21 +6,21 @@
  * unit suite runs on a bare checkout. The unit tests cover pure PHP with no
  * third-party dependencies, so there is nothing for Composer to provide.
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );
 
-$wpr_root = dirname( __DIR__ );
+$prwc_root = dirname( __DIR__ );
 
-if ( is_readable( $wpr_root . '/vendor/autoload.php' ) ) {
-	require_once $wpr_root . '/vendor/autoload.php';
+if ( is_readable( $prwc_root . '/vendor/autoload.php' ) ) {
+	require_once $prwc_root . '/vendor/autoload.php';
 } else {
 	spl_autoload_register(
-		static function ( string $className ) use ( $wpr_root ): void {
+		static function ( string $className ) use ( $prwc_root ): void {
 			$prefixes = [
-				'WPR\\Tests\\' => $wpr_root . '/tests/',
-				'WPR\\'        => $wpr_root . '/src/',
+				'PRWC\\Tests\\' => $prwc_root . '/tests/',
+				'PRWC\\'        => $prwc_root . '/src/',
 			];
 
 			foreach ( $prefixes as $prefix => $directory ) {
@@ -41,4 +41,4 @@ if ( is_readable( $wpr_root . '/vendor/autoload.php' ) ) {
 	);
 }
 
-define( 'WPR_TESTS_ROOT', $wpr_root );
+define( 'PRWC_TESTS_ROOT', $prwc_root );

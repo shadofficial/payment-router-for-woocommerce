@@ -19,10 +19,14 @@
  * WooCommerce stubs. Check for a "Constant already defined" warning on the
  * next run before assuming a new define() is doing any work.
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );
 
+// WC_VERSION is WooCommerce's constant, not this plugin's, and this file
+// is a static-analysis stub that never ships — prefixing it would defeat
+// the point, which is to stand in for the real thing under PHPStan.
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- third-party constant, test-only stub.
 define( 'WC_VERSION', '9.0.0' );
-define( 'WPR_TESTS_ROOT', __DIR__ );
+define( 'PRWC_TESTS_ROOT', __DIR__ );

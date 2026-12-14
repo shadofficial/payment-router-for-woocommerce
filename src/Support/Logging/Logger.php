@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Support\Logging;
+namespace PRWC\Support\Logging;
 
 use Throwable;
-use WPR\Support\Clock\ClockInterface;
+use PRWC\Support\Clock\ClockInterface;
 
 /**
  * The only logger in the plugin.
@@ -24,7 +24,7 @@ final class Logger implements LoggerInterface {
 		private readonly Redactor $redactor,
 		private readonly ClockInterface $clock,
 		private readonly LogLevel $threshold = LogLevel::Info,
-		private readonly string $channel = 'wpr',
+		private readonly string $channel = 'prwc',
 		private readonly ?string $correlationId = null
 	) {}
 

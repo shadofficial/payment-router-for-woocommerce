@@ -7,7 +7,7 @@
  *
  * Usage: php bin/lint.php
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );

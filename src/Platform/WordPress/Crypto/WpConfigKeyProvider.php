@@ -9,18 +9,18 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Platform\WordPress\Crypto;
+namespace PRWC\Platform\WordPress\Crypto;
 
-use WPR\Support\Crypto\CryptoException;
-use WPR\Support\Crypto\KeyProviderInterface;
-use WPR\Support\Crypto\SecretStoreInterface;
+use PRWC\Support\Crypto\CryptoException;
+use PRWC\Support\Crypto\KeyProviderInterface;
+use PRWC\Support\Crypto\SecretStoreInterface;
 
 /**
  * Resolves the credential encryption key from wp-config.php.
  *
  * Preferred source is a dedicated constant:
  *
- *     define( 'WPR_ENCRYPTION_KEY', '<base64 of 32 random bytes>' );
+ *     define( 'PRWC_ENCRYPTION_KEY', '<base64 of 32 random bytes>' );
  *
  * It lives in wp-config.php specifically so that it is NOT in the database.
  * The threat being defended against is a database dump -- via SQL injection in
@@ -41,13 +41,13 @@ final class WpConfigKeyProvider implements KeyProviderInterface {
 	/**
 	 * Constant holding a base64-encoded 32-byte key.
 	 */
-	public const KEY_CONSTANT = 'WPR_ENCRYPTION_KEY';
+	public const KEY_CONSTANT = 'PRWC_ENCRYPTION_KEY';
 
 	/**
 	 * HKDF context string. Changing it invalidates every derived key, so it is
 	 * versioned and must never be edited in place.
 	 */
-	private const DERIVATION_INFO = 'wpr:credential-encryption:v1';
+	private const DERIVATION_INFO = 'prwc:credential-encryption:v1';
 
 	/**
 	 * WordPress salts used as derivation input, in order.

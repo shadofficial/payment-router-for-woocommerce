@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Logging;
+namespace PRWC\Platform\WordPress\Logging;
 
-use WPR\Support\Logging\LogHandlerInterface;
-use WPR\Support\Logging\LogRecord;
+use PRWC\Support\Logging\LogHandlerInterface;
+use PRWC\Support\Logging\LogRecord;
 
 /**
  * Writes to WooCommerce's own log store.

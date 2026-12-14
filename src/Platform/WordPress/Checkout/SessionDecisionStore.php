@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Checkout;
+namespace PRWC\Platform\WordPress\Checkout;
 
 /**
  * Keeps the provisional hash in the WooCommerce session.
@@ -16,7 +16,7 @@ namespace WPR\Platform\WordPress\Checkout;
  */
 final class SessionDecisionStore implements ProvisionalDecisionStore {
 
-	public const SESSION_KEY = 'wpr_provisional';
+	public const SESSION_KEY = 'prwc_provisional';
 
 	public function remember( string $hash ): void {
 		$session = $this->session();

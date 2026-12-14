@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Routing;
+namespace PRWC\Routing;
 
 use Throwable;
-use WPR\Contracts\ConditionRegistryInterface;
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\MatchType;
-use WPR\Domain\RoutingContext;
-use WPR\Domain\Rule;
+use PRWC\Contracts\ConditionRegistryInterface;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\RoutingContext;
+use PRWC\Domain\Rule;
 
 /**
  * Decides whether one rule holds for one context.

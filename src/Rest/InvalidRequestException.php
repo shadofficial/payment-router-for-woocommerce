@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
 use InvalidArgumentException;
 
@@ -27,13 +27,13 @@ final class InvalidRequestException extends InvalidArgumentException {
 
 	public static function badField( string $field, string $expected ): self {
 		return new self(
-			'wpr_invalid_' . $field,
+			'prwc_invalid_' . $field,
 			sprintf( 'The "%s" field must be %s.', $field, $expected )
 		);
 	}
 
 	public static function missingField( string $field ): self {
-		return new self( 'wpr_missing_' . $field, sprintf( 'The "%s" field is required.', $field ) );
+		return new self( 'prwc_missing_' . $field, sprintf( 'The "%s" field is required.', $field ) );
 	}
 
 	public function errorCode(): string {

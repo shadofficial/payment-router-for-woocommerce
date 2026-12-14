@@ -9,12 +9,12 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Platform\WordPress\Http;
+namespace PRWC\Platform\WordPress\Http;
 
 use WP_Error;
-use WPR\Support\Http\HttpClientInterface;
-use WPR\Support\Http\HttpException;
-use WPR\Support\Http\HttpResponse;
+use PRWC\Support\Http\HttpClientInterface;
+use PRWC\Support\Http\HttpException;
+use PRWC\Support\Http\HttpResponse;
 
 /**
  * HTTP through WordPress.

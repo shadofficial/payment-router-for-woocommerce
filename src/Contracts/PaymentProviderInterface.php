@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
-use WPR\Domain\PaymentRequest;
-use WPR\Domain\PaymentResult;
+use PRWC\Domain\PaymentRequest;
+use PRWC\Domain\PaymentResult;
 
 /**
  * A payment provider the router can send a payment to.

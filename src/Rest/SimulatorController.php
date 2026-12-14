@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\RuleRepository;
-use WPR\Routing\RoutingEngine;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\RuleRepository;
+use PRWC\Routing\RoutingEngine;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;

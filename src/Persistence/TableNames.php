@@ -9,7 +9,7 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
 /**
  * Resolves this plugin's table names against the site prefix.
@@ -26,10 +26,10 @@ namespace WPR\Persistence;
  */
 final class TableNames {
 
-	public const CONNECTIONS     = 'wpr_connections';
-	public const RULES           = 'wpr_rules';
-	public const RULE_CONDITIONS = 'wpr_rule_conditions';
-	public const WEBHOOK_EVENTS  = 'wpr_webhook_events';
+	public const CONNECTIONS     = 'prwc_connections';
+	public const RULES           = 'prwc_rules';
+	public const RULE_CONDITIONS = 'prwc_rule_conditions';
+	public const WEBHOOK_EVENTS  = 'prwc_webhook_events';
 
 	/**
 	 * Every table this plugin owns, unprefixed.

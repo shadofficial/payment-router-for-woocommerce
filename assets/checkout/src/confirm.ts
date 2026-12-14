@@ -3,7 +3,7 @@
  *
  * The browser knowing that 3-D Secure succeeded is not the same as the store
  * knowing the order was paid. This hands the question to the server, which
- * asks the provider; see WPR\Rest\CheckoutController.
+ * asks the provider; see PRWC\Rest\CheckoutController.
  *
  * Authorised by the order key rather than a capability, because the person
  * paying is usually a guest. The key is already in the URL they are about to

@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
-use WPR\Domain\Connection;
+use PRWC\Domain\Connection;
 
 /**
  * Read-only access to the accounts a merchant has configured.

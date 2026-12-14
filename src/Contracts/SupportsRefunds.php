@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
-use WPR\Domain\RefundRequest;
-use WPR\Domain\RefundResult;
+use PRWC\Domain\RefundRequest;
+use PRWC\Domain\RefundResult;
 
 /**
  * A provider that can send money back.

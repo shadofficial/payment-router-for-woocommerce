@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Checkout;
+namespace PRWC\Platform\WordPress\Checkout;
 
 use Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType;
-use WPR\Rest\RestRoutes;
+use PRWC\Rest\RestRoutes;
 
 /**
  * Registers the gateway with the block checkout.
@@ -13,7 +13,7 @@ use WPR\Rest\RestRoutes;
  *
  * Carries almost no data. Everything that varies by cart -- whether a payment
  * can be routed at all, which account it would settle to, and that account's
- * publishable key -- arrives on the cart response under `extensions.wpr`,
+ * publishable key -- arrives on the cart response under `extensions.prwc`,
  * because it changes every time the cart does. Putting it here instead would
  * freeze it at page load, and the customer would be paying through whichever
  * account was correct when the page was first rendered.
@@ -55,7 +55,7 @@ final class BlocksPaymentMethod extends AbstractPaymentMethodType {
 	 * @return list<string>
 	 */
 	public function get_payment_method_script_handles() {
-		$handle = 'wpr-checkout';
+		$handle = 'prwc-checkout';
 		$base   = plugin_dir_path( $this->pluginFile ) . 'assets/checkout/build/';
 		$asset  = $base . 'index.asset.php';
 

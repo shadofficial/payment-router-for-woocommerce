@@ -9,11 +9,11 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Persistence\Schema\Migrations;
+namespace PRWC\Persistence\Schema\Migrations;
 
-use WPR\Persistence\Schema\MigrationFailedException;
-use WPR\Persistence\Schema\MigrationInterface;
-use WPR\Persistence\TableNames;
+use PRWC\Persistence\Schema\MigrationFailedException;
+use PRWC\Persistence\Schema\MigrationInterface;
+use PRWC\Persistence\TableNames;
 
 /**
  * Creates the rules table.

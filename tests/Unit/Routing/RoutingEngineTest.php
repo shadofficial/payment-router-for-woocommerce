@@ -1,28 +1,28 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Routing;
+namespace PRWC\Tests\Unit\Routing;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\Connection;
-use WPR\Domain\ContextOrigin;
-use WPR\Domain\CountryCode;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\MatchType;
-use WPR\Domain\Money;
-use WPR\Domain\Reason;
-use WPR\Domain\RoutingContext;
-use WPR\Domain\RoutingDecision;
-use WPR\Domain\Rule;
-use WPR\Domain\TraceOutcome;
-use WPR\Routing\ConditionRegistry;
-use WPR\Routing\RoutingEngine;
-use WPR\Routing\RuleEvaluator;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\Connection;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Domain\CountryCode;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\Money;
+use PRWC\Domain\Reason;
+use PRWC\Domain\RoutingContext;
+use PRWC\Domain\RoutingDecision;
+use PRWC\Domain\Rule;
+use PRWC\Domain\TraceOutcome;
+use PRWC\Routing\ConditionRegistry;
+use PRWC\Routing\RoutingEngine;
+use PRWC\Routing\RuleEvaluator;
 
 /**
- * @covers \WPR\Routing\RoutingEngine
- * @covers \WPR\Domain\TraceEntry
+ * @covers \PRWC\Routing\RoutingEngine
+ * @covers \PRWC\Domain\TraceEntry
  */
 final class RoutingEngineTest extends TestCase {
 

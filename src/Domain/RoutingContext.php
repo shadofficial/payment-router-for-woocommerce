@@ -11,7 +11,7 @@ declare( strict_types=1 );
 // esc_html() is also unavailable here: this directory is framework-free, and
 // bin/verify-architecture.php fails the build on any WordPress call.
 
-namespace WPR\Domain;
+namespace PRWC\Domain;
 
 /**
  * Everything the engine is allowed to know about a cart or an order.
@@ -201,7 +201,7 @@ final class RoutingContext {
 
 		// Not wp_json_encode: this value is hashed, and the two differ on
 		// depth limits and on invalid UTF-8, so swapping them would change
-		// every hash. WPR\Domain is also kept free of WordPress functions,
+		// every hash. PRWC\Domain is also kept free of WordPress functions,
 		// which bin/verify-architecture.php enforces.
 		$encoded = json_encode( $payload ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
 

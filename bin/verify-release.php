@@ -29,7 +29,7 @@
  *
  * Usage: php bin/verify-release.php
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );
@@ -86,7 +86,7 @@ $notices = [];
  * @param string               $label  Human-readable name for the error.
  * @param array<int,string>    $errors Error accumulator, by reference.
  */
-function wpr_read_file( string $path, string $label, array &$errors ): ?string {
+function prwc_read_file( string $path, string $label, array &$errors ): ?string {
 	if ( ! is_readable( $path ) ) {
 		$errors[] = sprintf( '%s is missing or unreadable.', $label );
 		return null;
@@ -101,7 +101,7 @@ function wpr_read_file( string $path, string $label, array &$errors ): ?string {
  * @param string $source Full file contents.
  * @param string $field  Header name, without the colon.
  */
-function wpr_header_value( string $source, string $field ): ?string {
+function prwc_header_value( string $source, string $field ): ?string {
 	$pattern = '/^[ \t\/*#@]*' . preg_quote( $field, '/' ) . '\s*:\s*(.+)$/mi';
 
 	if ( ! preg_match( $pattern, $source, $matches ) ) {
@@ -118,7 +118,7 @@ function wpr_header_value( string $source, string $field ): ?string {
  * @param array<string,?string>  $values Source description => value.
  * @param array<int,string>      $errors Error accumulator, by reference.
  */
-function wpr_require_agreement( string $label, array $values, array &$errors ): void {
+function prwc_require_agreement( string $label, array $values, array &$errors ): void {
 	$missing = [];
 
 	foreach ( $values as $source => $value ) {
@@ -149,10 +149,10 @@ function wpr_require_agreement( string $label, array $values, array &$errors ): 
 // Load the four files that carry release metadata.
 // ---------------------------------------------------------------------------
 $bootstrapPath = $root . '/' . $slug . '.php';
-$bootstrap     = wpr_read_file( $bootstrapPath, $slug . '.php', $errors );
-$readme        = wpr_read_file( $root . '/readme.txt', 'readme.txt', $errors );
-$packageJson   = wpr_read_file( $root . '/package.json', 'package.json', $errors );
-$composerJson  = wpr_read_file( $root . '/composer.json', 'composer.json', $errors );
+$bootstrap     = prwc_read_file( $bootstrapPath, $slug . '.php', $errors );
+$readme        = prwc_read_file( $root . '/readme.txt', 'readme.txt', $errors );
+$packageJson   = prwc_read_file( $root . '/package.json', 'package.json', $errors );
+$composerJson  = prwc_read_file( $root . '/composer.json', 'composer.json', $errors );
 
 if ( null === $bootstrap || null === $readme ) {
 	fwrite( STDERR, "Release verification FAILED:\n\n" );
@@ -175,8 +175,8 @@ $readmeHeader = preg_split( '/\R\s*\R/', $readme )[0] ?? $readme;
 // ---------------------------------------------------------------------------
 // 1. The version agrees everywhere it is written down.
 // ---------------------------------------------------------------------------
-$headerVersion = wpr_header_value( $bootstrap, 'Version' );
-$stableTag     = wpr_header_value( $readmeHeader, 'Stable tag' );
+$headerVersion = prwc_header_value( $bootstrap, 'Version' );
+$stableTag     = prwc_header_value( $readmeHeader, 'Stable tag' );
 
 $constVersion = null;
 
@@ -184,7 +184,7 @@ if ( preg_match( '/const\s+VERSION\s*=\s*[\'"]([^\'"]+)[\'"]/', $bootstrap, $mat
 	$constVersion = $matches[1];
 }
 
-wpr_require_agreement(
+prwc_require_agreement(
 	'Version',
 	[
 		$slug . '.php header'   => $headerVersion,
@@ -215,30 +215,30 @@ if ( preg_match( '/const\s+REQUIREMENTS\s*=\s*\[(.*?)\];/s', $bootstrap, $matche
 if ( [] === $requirements ) {
 	$errors[] = sprintf( 'Could not read the REQUIREMENTS constant from %s.php.', $slug );
 } else {
-	wpr_require_agreement(
+	prwc_require_agreement(
 		'Required WordPress version',
 		[
-			$slug . '.php header'          => wpr_header_value( $bootstrap, 'Requires at least' ),
+			$slug . '.php header'          => prwc_header_value( $bootstrap, 'Requires at least' ),
 			$slug . '.php REQUIREMENTS'    => $requirements['wp'] ?? null,
-			'readme.txt Requires at least' => wpr_header_value( $readmeHeader, 'Requires at least' ),
+			'readme.txt Requires at least' => prwc_header_value( $readmeHeader, 'Requires at least' ),
 		],
 		$errors
 	);
 
-	wpr_require_agreement(
+	prwc_require_agreement(
 		'Required PHP version',
 		[
-			$slug . '.php header'       => wpr_header_value( $bootstrap, 'Requires PHP' ),
+			$slug . '.php header'       => prwc_header_value( $bootstrap, 'Requires PHP' ),
 			$slug . '.php REQUIREMENTS' => $requirements['php'] ?? null,
-			'readme.txt Requires PHP'   => wpr_header_value( $readmeHeader, 'Requires PHP' ),
+			'readme.txt Requires PHP'   => prwc_header_value( $readmeHeader, 'Requires PHP' ),
 		],
 		$errors
 	);
 
-	wpr_require_agreement(
+	prwc_require_agreement(
 		'Required WooCommerce version',
 		[
-			$slug . '.php header'       => wpr_header_value( $bootstrap, 'WC requires at least' ),
+			$slug . '.php header'       => prwc_header_value( $bootstrap, 'WC requires at least' ),
 			$slug . '.php REQUIREMENTS' => $requirements['wc'] ?? null,
 		],
 		$errors
@@ -262,12 +262,12 @@ if ( [] === $requirements ) {
 // 3. readme.txt carries everything WordPress.org demands, within its limits.
 // ---------------------------------------------------------------------------
 foreach ( REQUIRED_README_HEADERS as $field ) {
-	if ( null === wpr_header_value( $readmeHeader, $field ) ) {
+	if ( null === prwc_header_value( $readmeHeader, $field ) ) {
 		$errors[] = sprintf( 'readme.txt is missing the "%s" header.', $field );
 	}
 }
 
-$tagsValue = wpr_header_value( $readmeHeader, 'Tags' );
+$tagsValue = prwc_header_value( $readmeHeader, 'Tags' );
 
 if ( null !== $tagsValue ) {
 	$tags = array_filter( array_map( 'trim', explode( ',', $tagsValue ) ) );
@@ -332,7 +332,7 @@ if ( null !== $stableTag ) {
 // domain is not an error anywhere else in the toolchain -- it simply never
 // translates, in whichever language the store runs.
 // ---------------------------------------------------------------------------
-$headerDomain = wpr_header_value( $bootstrap, 'Text Domain' );
+$headerDomain = prwc_header_value( $bootstrap, 'Text Domain' );
 
 if ( $headerDomain !== $slug ) {
 	$errors[] = sprintf(
@@ -355,7 +355,7 @@ if ( $headerDomain !== $slug ) {
  *
  * @return array<int,array{line:int,domain:string}> Offending calls.
  */
-function wpr_find_foreign_text_domains( string $source, string $slug ): array {
+function prwc_find_foreign_text_domains( string $source, string $slug ): array {
 	$tokens = token_get_all( $source );
 	$found  = [];
 	$count  = count( $tokens );
@@ -454,7 +454,7 @@ foreach ( $i18nPaths as $path ) {
 		continue;
 	}
 
-	foreach ( wpr_find_foreign_text_domains( (string) file_get_contents( $path ), $slug ) as $hit ) {
+	foreach ( prwc_find_foreign_text_domains( (string) file_get_contents( $path ), $slug ) as $hit ) {
 		++$reported;
 
 		if ( $reported <= 10 ) {

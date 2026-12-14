@@ -11,11 +11,11 @@ declare( strict_types=1 );
 // esc_html() is also unavailable here: this directory is framework-free, and
 // bin/verify-architecture.php fails the build on any WordPress call.
 
-namespace WPR\Payments;
+namespace PRWC\Payments;
 
-use WPR\Contracts\PaymentProviderInterface;
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Domain\InvalidValueException;
+use PRWC\Contracts\PaymentProviderInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Domain\InvalidValueException;
 
 /**
  * Every provider the router can send a payment to.

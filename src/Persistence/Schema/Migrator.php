@@ -9,11 +9,11 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Persistence\Schema;
+namespace PRWC\Persistence\Schema;
 
 use Throwable;
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Runs pending schema migrations.
@@ -33,9 +33,9 @@ use WPR\Support\Logging\LoggerInterface;
  */
 final class Migrator {
 
-	public const VERSION_OPTION = 'wpr_schema_version';
+	public const VERSION_OPTION = 'prwc_schema_version';
 
-	private const LOCK_OPTION = 'wpr_migration_lock';
+	private const LOCK_OPTION = 'prwc_migration_lock';
 
 	/**
 	 * Seconds after which a held lock is assumed abandoned.

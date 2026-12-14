@@ -390,11 +390,11 @@ function RuleRow( {
 						     It is the single most asked question about a rule,
 						     and a chip is findable by scanning a column. */ }
 						{ account ? (
-							<span className="wpr-badge wpr-badge-accent wpr-badge-name">
+							<span className="prwc-badge prwc-badge-accent prwc-badge-name">
 								{ account.label || account.uuid }
 							</span>
 						) : (
-							<span className="wpr-badge wpr-badge-danger">
+							<span className="prwc-badge prwc-badge-danger">
 								Deleted account
 							</span>
 						) }

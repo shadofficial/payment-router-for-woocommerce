@@ -9,12 +9,12 @@ declare( strict_types=1 );
 // would turn every quote and arrow into an entity and make the record harder
 // to read than the failure it describes.
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Domain\Connection;
-use WPR\Domain\CountryCode;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
+use PRWC\Domain\Connection;
+use PRWC\Domain\CountryCode;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
 
 /**
  * Builds a Connection from a write request body.

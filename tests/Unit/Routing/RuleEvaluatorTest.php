@@ -1,24 +1,24 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Routing;
+namespace PRWC\Tests\Unit\Routing;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\ContextOrigin;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\MatchType;
-use WPR\Domain\Money;
-use WPR\Domain\RoutingContext;
-use WPR\Domain\Rule;
-use WPR\Domain\TraceOutcome;
-use WPR\Routing\ConditionRegistry;
-use WPR\Routing\EvaluationResult;
-use WPR\Routing\RuleEvaluator;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\Money;
+use PRWC\Domain\RoutingContext;
+use PRWC\Domain\Rule;
+use PRWC\Domain\TraceOutcome;
+use PRWC\Routing\ConditionRegistry;
+use PRWC\Routing\EvaluationResult;
+use PRWC\Routing\RuleEvaluator;
 
 /**
- * @covers \WPR\Routing\RuleEvaluator
- * @covers \WPR\Routing\EvaluationResult
+ * @covers \PRWC\Routing\RuleEvaluator
+ * @covers \PRWC\Routing\EvaluationResult
  */
 final class RuleEvaluatorTest extends TestCase {
 

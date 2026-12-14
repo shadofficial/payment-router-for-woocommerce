@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Contracts\DescribesCredentials;
-use WPR\Contracts\PaymentProviderInterface;
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Contracts\SupportsRefunds;
-use WPR\Contracts\SupportsWebhooks;
+use PRWC\Contracts\DescribesCredentials;
+use PRWC\Contracts\PaymentProviderInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Contracts\SupportsRefunds;
+use PRWC\Contracts\SupportsWebhooks;
 use WP_REST_Response;
 
 /**

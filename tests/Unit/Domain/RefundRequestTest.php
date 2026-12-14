@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Domain;
+namespace PRWC\Tests\Unit\Domain;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\RefundRequest;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\RefundRequest;
 
 /**
- * @covers \WPR\Domain\RefundRequest
+ * @covers \PRWC\Domain\RefundRequest
  */
 final class RefundRequestTest extends TestCase {
 

@@ -1,18 +1,18 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Checkout;
+namespace PRWC\Platform\WordPress\Checkout;
 
 use Throwable;
 use WC_Order;
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Contracts\SupportsPaymentStatus;
-use WPR\Domain\PaymentResult;
-use WPR\Domain\PaymentStatus;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Persistence\PersistenceException;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Contracts\SupportsPaymentStatus;
+use PRWC\Domain\PaymentResult;
+use PRWC\Domain\PaymentStatus;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Persistence\PersistenceException;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Settles an order whose payment finished in the browser.

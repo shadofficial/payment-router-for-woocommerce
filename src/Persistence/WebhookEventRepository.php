@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Domain\WebhookEvent;
-use WPR\Support\Clock\ClockInterface;
+use PRWC\Domain\WebhookEvent;
+use PRWC\Support\Clock\ClockInterface;
 
 /**
  * Records which webhook deliveries have already been handled.

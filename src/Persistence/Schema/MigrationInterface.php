@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Persistence\Schema;
+namespace PRWC\Persistence\Schema;
 
 /**
  * One forward schema change.

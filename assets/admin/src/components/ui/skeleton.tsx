@@ -43,7 +43,7 @@ function Card( {
 	children?: React.ReactNode;
 } ) {
 	return (
-		<div className={ cn( 'wpr-card p-6', className ) }>{ children }</div>
+		<div className={ cn( 'prwc-card p-6', className ) }>{ children }</div>
 	);
 }
 
@@ -99,7 +99,7 @@ function HomeBones() {
 				</Card>
 			</div>
 
-			<div className="wpr-card overflow-hidden">
+			<div className="prwc-card overflow-hidden">
 				<Skeleton className="h-36 rounded-none" />
 				<div className="space-y-4 p-4">
 					{ [ 0, 1, 2 ].map( ( key ) => (
@@ -126,7 +126,7 @@ function ListBones() {
 				{ [ 0, 1, 2 ].map( ( key ) => (
 					<div
 						key={ key }
-						className="wpr-card flex items-center gap-4 p-4 pl-5"
+						className="prwc-card flex items-center gap-4 p-4 pl-5"
 					>
 						<Skeleton className="h-7 w-7 rounded-lg" />
 						<div className="flex-1 space-y-2">
@@ -151,7 +151,7 @@ function GridBones() {
 
 			<div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 				{ [ 0, 1, 2 ].map( ( key ) => (
-					<div key={ key } className="wpr-card space-y-4 p-5">
+					<div key={ key } className="prwc-card space-y-4 p-5">
 						<div className="flex items-start gap-3">
 							<Skeleton className="h-10 w-10 rounded-xl" />
 							<div className="flex-1 space-y-2">
@@ -180,7 +180,7 @@ function FormBones() {
 		<>
 			<Skeleton className="h-3.5 w-full max-w-lg" />
 
-			<div className="wpr-card mt-4 p-6">
+			<div className="prwc-card mt-4 p-6">
 				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{ [ 0, 1, 2, 3, 4, 5 ].map( ( key ) => (
 						<div key={ key } className="space-y-2">

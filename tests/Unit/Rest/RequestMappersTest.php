@@ -1,19 +1,19 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Rest;
+namespace PRWC\Tests\Unit\Rest;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\MatchType;
-use WPR\Rest\ConnectionPresenter;
-use WPR\Rest\ConnectionRequest;
-use WPR\Rest\InvalidRequestException;
-use WPR\Rest\RuleRequest;
+use PRWC\Domain\MatchType;
+use PRWC\Rest\ConnectionPresenter;
+use PRWC\Rest\ConnectionRequest;
+use PRWC\Rest\InvalidRequestException;
+use PRWC\Rest\RuleRequest;
 
 /**
- * @covers \WPR\Rest\ConnectionPresenter
- * @covers \WPR\Rest\ConnectionRequest
- * @covers \WPR\Rest\RuleRequest
+ * @covers \PRWC\Rest\ConnectionPresenter
+ * @covers \PRWC\Rest\ConnectionRequest
+ * @covers \PRWC\Rest\RuleRequest
  */
 final class RequestMappersTest extends TestCase {
 
