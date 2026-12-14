@@ -91,6 +91,16 @@ jobs:
           node-version: '22'
           cache: npm
 
+      # package-lock.json is written by npm 11, which nests some transitive
+      # @types/react copies differently to npm 10. Node 22 still ships npm 10,
+      # and npm 10 reads that lock as incomplete -- "Missing: @types/react" --
+      # so `npm ci` refuses to install. Matching the version that wrote the
+      # lock is more honest than loosening the install to `npm install`, which
+      # would let CI silently resolve a different tree to the one developed
+      # against.
+      - name: Match the npm that wrote the lockfile
+        run: npm install -g npm@11
+
       - run: npm ci
 
       - name: ESLint
