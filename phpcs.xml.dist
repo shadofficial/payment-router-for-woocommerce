@@ -39,19 +39,24 @@
         <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
         <exclude name="WordPress.NamingConventions.ValidVariableName"/>
 
-        <!-- The sniff treats `throw new E( $msg )` as output and wants $msg
-             escaped. Every one of the 77 it flagged was checked: they are
-             domain exceptions carrying developer-written text, and the only
-             ones that reach a human are InvalidRequestException messages
-             returned from REST routes gated on manage_woocommerce. Storage
-             failures already return generic text, and provider messages are
-             deliberately never surfaced (see PaymentCoordinator::send).
+        <!-- WordPress.Security.EscapeOutput.ExceptionNotEscaped used to be
+             excluded here, for the whole codebase at once. It is not any more.
 
-             Escaping them is not a no-op improvement: the same strings go to
-             the log, where HTML entities make them harder to read, and the
-             REST layer escapes on output anyway. Escaping at throw time would
-             make the logs worse and the responses no safer. -->
-        <exclude name="WordPress.Security.EscapeOutput.ExceptionNotEscaped"/>
+             The exclusion was invisible to Plugin Check, which reads its own
+             ruleset and reported all 77 of them, and a project-wide exclude
+             cannot distinguish a throw that is safe from one that is not. Each
+             affected file now carries a scoped phpcs:disable with the reason,
+             so the decision is made per file and reviewed with the code that
+             relies on it. A new throw in a file without that annotation fails
+             this ruleset, which is the point: the blanket exclude would have
+             silently absorbed it.
+
+             The substantive reason is unchanged. Exception text is written for
+             a developer and never reaches a response — the REST layer rethrows
+             with literal-only messages and storage failures return a generic
+             string — but it does reach the log, where escaping would replace
+             quotes and arrows with entities and make the record harder to read
+             than the failure it describes. -->
     </rule>
 
     <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
