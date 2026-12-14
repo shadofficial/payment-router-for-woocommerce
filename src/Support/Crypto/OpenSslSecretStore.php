@@ -152,7 +152,12 @@ final class OpenSslSecretStore implements SecretStoreInterface {
 		$secret = str_repeat( "\0", strlen( $secret ) );
 	}
 
+	// base64 here is transport encoding, not obfuscation: the envelope has to
+	// survive a varchar column and a JSON response, and the ciphertext it
+	// carries is already AES-256-GCM. The sniff cannot tell the two uses apart,
+	// so it is answered here rather than switched off for the whole project.
 	private function base64UrlEncode( string $binary ): string {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- see above.
 		return rtrim( strtr( base64_encode( $binary ), '+/', '-_' ), '=' );
 	}
 
@@ -160,6 +165,7 @@ final class OpenSslSecretStore implements SecretStoreInterface {
 	 * @return string|null Null when the input is not valid base64url.
 	 */
 	private function base64UrlDecode( string $encoded ): ?string {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- transport encoding; strict mode rejects anything malformed.
 		$decoded = base64_decode( strtr( $encoded, '-_', '+/' ), true );
 
 		return false === $decoded ? null : $decoded;

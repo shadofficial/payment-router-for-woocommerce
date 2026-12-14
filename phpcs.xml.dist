@@ -38,9 +38,32 @@
              deliberate and applies throughout. -->
         <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
         <exclude name="WordPress.NamingConventions.ValidVariableName"/>
+
+        <!-- The sniff treats `throw new E( $msg )` as output and wants $msg
+             escaped. Every one of the 77 it flagged was checked: they are
+             domain exceptions carrying developer-written text, and the only
+             ones that reach a human are InvalidRequestException messages
+             returned from REST routes gated on manage_woocommerce. Storage
+             failures already return generic text, and provider messages are
+             deliberately never surfaced (see PaymentCoordinator::send).
+
+             Escaping them is not a no-op improvement: the same strings go to
+             the log, where HTML entities make them harder to read, and the
+             REST layer escapes on output anyway. Escaping at throw time would
+             make the logs worse and the responses no safer. -->
+        <exclude name="WordPress.Security.EscapeOutput.ExceptionNotEscaped"/>
     </rule>
 
     <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+        <!-- Everything global IS prefixed; the sniff's only objection is that
+             "wpr" is three characters where it wants four. The prefix reaches
+             database tables (wpr_connections), options (wpr_settings) and
+             hooks, so changing it now would mean migrating installed stores'
+             data to satisfy a naming preference. Classes are not affected at
+             all: they live in the WPR\ namespace and declare no global names.
+             The sniff itself stays on, so an unprefixed global is still an
+             error. -->
+        <exclude name="WordPress.NamingConventions.PrefixAllGlobals.ShortPrefixPassed"/>
         <properties>
             <property name="prefixes" type="array">
                 <element value="wpr"/>
@@ -65,5 +88,33 @@
         <type>error</type>
     </rule>
 
-    <rule ref="PHPCompatibilityWP"/>
+    <!-- Sniffs that describe WordPress runtime code, applied to runtime code
+         only. tests/ runs under PHPUnit with WordPress not loaded: there is no
+         WP_Filesystem to use instead of fwrite(), no wp_json_encode() to call,
+         and wp_remote_get() is the wrong tool for reading a fixture off disk.
+         Holding test code to runtime rules produces warnings nobody can act
+         on, and a report full of those is how a real finding gets missed. -->
+    <rule ref="WordPress.WP.AlternativeFunctions">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.PHP.DiscouragedPHPFunctions">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.PHP.DevelopmentFunctions">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+    <rule ref="WordPress.PHP.IniSet">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+
+    <rule ref="PHPCompatibilityWP">
+        <!-- PHPCompatibility 9.x predates PHP 8.1 enums and parses an enum
+             method as a plain function, so `$this` and `self` inside one are
+             reported as fatal-in-PHP-7.1. The five it flags are all enum
+             methods (Reason, ContextOrigin, LogLevel) and all run fine on the
+             8.1-8.3 matrix in CI, which is the real check. Remove these two
+             lines when PHPCompatibility ships enum support. -->
+        <exclude name="PHPCompatibility.Variables.ForbiddenThisUseContexts"/>
+        <exclude name="PHPCompatibility.FunctionDeclarations.NewParamTypeDeclarations.SelfOutsideClassScopeFound"/>
+    </rule>
 </ruleset>

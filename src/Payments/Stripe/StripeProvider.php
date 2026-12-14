@@ -425,9 +425,9 @@ final class StripeProvider implements PaymentProviderInterface, DescribesCredent
 		$id   = is_string( $payload['id'] ?? null ) ? $payload['id'] : '';
 		$type = is_string( $payload['type'] ?? null ) ? $payload['type'] : '';
 
-		$object = $payload['data']['object'] ?? null;
+		$stripeObject = $payload['data']['object'] ?? null;
 
-		if ( '' === $id || ! is_array( $object ) ) {
+		if ( '' === $id || ! is_array( $stripeObject ) ) {
 			return null;
 		}
 
@@ -447,8 +447,8 @@ final class StripeProvider implements PaymentProviderInterface, DescribesCredent
 			return WebhookEvent::create(
 				$id,
 				$mapped,
-				$this->referenceFrom( $object ),
-				$this->amountFrom( $object ),
+				$this->referenceFrom( $stripeObject ),
+				$this->amountFrom( $stripeObject ),
 				[ 'stripe_type' => $type ]
 			);
 		} catch ( InvalidValueException $error ) {
@@ -463,24 +463,24 @@ final class StripeProvider implements PaymentProviderInterface, DescribesCredent
 	 *
 	 * A charge object names its intent; an intent object is its own reference.
 	 *
-	 * @param array<array-key, mixed> $object Stripe object from the event.
+	 * @param array<array-key, mixed> $stripeObject Stripe object from the event.
 	 */
-	private function referenceFrom( array $object ): string {
-		$intent = $object['payment_intent'] ?? null;
+	private function referenceFrom( array $stripeObject ): string {
+		$intent = $stripeObject['payment_intent'] ?? null;
 
 		if ( is_string( $intent ) && '' !== $intent ) {
 			return $intent;
 		}
 
-		return is_string( $object['id'] ?? null ) ? $object['id'] : '';
+		return is_string( $stripeObject['id'] ?? null ) ? $stripeObject['id'] : '';
 	}
 
 	/**
-	 * @param array<array-key, mixed> $object Stripe object from the event.
+	 * @param array<array-key, mixed> $stripeObject Stripe object from the event.
 	 */
-	private function amountFrom( array $object ): ?Money {
-		$amount   = $object['amount'] ?? null;
-		$currency = $object['currency'] ?? null;
+	private function amountFrom( array $stripeObject ): ?Money {
+		$amount   = $stripeObject['amount'] ?? null;
+		$currency = $stripeObject['currency'] ?? null;
 
 		if ( ! is_int( $amount ) || ! is_string( $currency ) ) {
 			return null;

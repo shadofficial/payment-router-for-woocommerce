@@ -39,11 +39,11 @@ final class CheckoutController {
 	) {}
 
 	/**
-	 * @param non-falsy-string $namespace REST namespace to register under.
+	 * @param non-falsy-string $restNamespace REST namespace to register under.
 	 */
-	public function registerRoutes( string $namespace ): void {
+	public function registerRoutes( string $restNamespace ): void {
 		register_rest_route(
-			$namespace,
+			$restNamespace,
 			'/checkout/confirm',
 			[
 				[

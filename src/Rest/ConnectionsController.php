@@ -37,11 +37,11 @@ final class ConnectionsController {
 	) {}
 
 	/**
-	 * @param non-falsy-string $namespace REST namespace to register under.
+	 * @param non-falsy-string $restNamespace REST namespace to register under.
 	 */
-	public function registerRoutes( string $namespace ): void {
+	public function registerRoutes( string $restNamespace ): void {
 		register_rest_route(
-			$namespace,
+			$restNamespace,
 			'/connections',
 			[
 				[
@@ -58,7 +58,7 @@ final class ConnectionsController {
 		);
 
 		register_rest_route(
-			$namespace,
+			$restNamespace,
 			'/connections/(?P<uuid>[a-zA-Z0-9\-]{1,36})',
 			[
 				[
@@ -80,7 +80,7 @@ final class ConnectionsController {
 		);
 
 		register_rest_route(
-			$namespace,
+			$restNamespace,
 			'/connections/(?P<uuid>[a-zA-Z0-9\-]{1,36})/credentials',
 			[
 				[

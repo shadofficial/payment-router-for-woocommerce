@@ -17,18 +17,18 @@ if ( is_readable( $wpr_root . '/vendor/autoload.php' ) ) {
 	require_once $wpr_root . '/vendor/autoload.php';
 } else {
 	spl_autoload_register(
-		static function ( string $class ) use ( $wpr_root ): void {
+		static function ( string $className ) use ( $wpr_root ): void {
 			$prefixes = [
 				'WPR\\Tests\\' => $wpr_root . '/tests/',
 				'WPR\\'        => $wpr_root . '/src/',
 			];
 
 			foreach ( $prefixes as $prefix => $directory ) {
-				if ( ! str_starts_with( $class, $prefix ) ) {
+				if ( ! str_starts_with( $className, $prefix ) ) {
 					continue;
 				}
 
-				$relative = substr( $class, strlen( $prefix ) );
+				$relative = substr( $className, strlen( $prefix ) );
 				$path     = $directory . str_replace( '\\', '/', $relative ) . '.php';
 
 				if ( is_readable( $path ) ) {

@@ -117,12 +117,12 @@ final class RoutingContext {
 	 * One add-on supplied value.
 	 *
 	 * @param string $key     Vendor-prefixed key.
-	 * @param mixed  $default Returned when the key is absent.
+	 * @param mixed  $fallback Returned when the key is absent.
 	 *
 	 * @return mixed
 	 */
-	public function extraValue( string $key, mixed $default = null ): mixed {
-		return array_key_exists( $key, $this->extra ) ? $this->extra[ $key ] : $default;
+	public function extraValue( string $key, mixed $fallback = null ): mixed {
+		return array_key_exists( $key, $this->extra ) ? $this->extra[ $key ] : $fallback;
 	}
 
 	/**

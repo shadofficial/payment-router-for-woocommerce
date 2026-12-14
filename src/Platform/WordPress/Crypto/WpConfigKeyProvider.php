@@ -101,6 +101,11 @@ final class WpConfigKeyProvider implements KeyProviderInterface {
 			);
 		}
 
+		// The key constant is written base64 so it survives wp-config.php as a
+		// printable string. Strict mode is on, so anything malformed fails below
+		// rather than silently decoding to garbage that would then be used as an
+		// encryption key.
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- see above.
 		$decoded = base64_decode( $raw, true );
 
 		if ( false === $decoded ) {

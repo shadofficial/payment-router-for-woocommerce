@@ -24,11 +24,11 @@ final class RulesController {
 	) {}
 
 	/**
-	 * @param non-falsy-string $namespace REST namespace to register under.
+	 * @param non-falsy-string $restNamespace REST namespace to register under.
 	 */
-	public function registerRoutes( string $namespace ): void {
+	public function registerRoutes( string $restNamespace ): void {
 		register_rest_route(
-			$namespace,
+			$restNamespace,
 			'/rules',
 			[
 				[
@@ -45,7 +45,7 @@ final class RulesController {
 		);
 
 		register_rest_route(
-			$namespace,
+			$restNamespace,
 			'/rules/reorder',
 			[
 				[
@@ -57,7 +57,7 @@ final class RulesController {
 		);
 
 		register_rest_route(
-			$namespace,
+			$restNamespace,
 			'/rules/(?P<uuid>[a-zA-Z0-9\-]{1,36})',
 			[
 				[
