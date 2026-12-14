@@ -308,7 +308,9 @@ function StripeFields( {
 	return (
 		<div className="prwc-payment-fields">
 			{ state === 'loading' ? (
-				<p className="prwc-payment-loading">Preparing secure payment…</p>
+				<p className="prwc-payment-loading">
+					Preparing secure payment…
+				</p>
 			) : null }
 			<div ref={ mountPoint } />
 		</div>

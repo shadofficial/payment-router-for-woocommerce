@@ -251,7 +251,9 @@ function ExtensionRow( { extension }: { extension: PromotedExtension } ) {
 	let badge = null;
 
 	if ( extension.active ) {
-		badge = <span className="prwc-badge prwc-badge-success">Installed</span>;
+		badge = (
+			<span className="prwc-badge prwc-badge-success">Installed</span>
+		);
 	} else if ( extension.badge !== '' ) {
 		badge = (
 			<span className="prwc-badge prwc-badge-neutral">

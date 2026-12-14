@@ -171,7 +171,9 @@ export function ConditionFields( {
 								onChange={ ( next ) => set( key, next ) }
 							/>
 							{ field.help ? (
-								<span className="prwc-hint">{ field.help }</span>
+								<span className="prwc-hint">
+									{ field.help }
+								</span>
 							) : null }
 						</div>
 					);
@@ -194,7 +196,9 @@ export function ConditionFields( {
 								onChange={ ( next ) => set( key, next ) }
 							/>
 							{ field.help ? (
-								<span className="prwc-hint">{ field.help }</span>
+								<span className="prwc-hint">
+									{ field.help }
+								</span>
 							) : null }
 						</div>
 					);
@@ -230,7 +234,9 @@ export function ConditionFields( {
 								}
 							/>
 							{ field.help ? (
-								<span className="prwc-hint">{ field.help }</span>
+								<span className="prwc-hint">
+									{ field.help }
+								</span>
 							) : null }
 						</div>
 					);
@@ -258,7 +264,9 @@ export function ConditionFields( {
 								}
 							/>
 							{ field.help ? (
-								<span className="prwc-hint">{ field.help }</span>
+								<span className="prwc-hint">
+									{ field.help }
+								</span>
 							) : null }
 						</div>
 					);
