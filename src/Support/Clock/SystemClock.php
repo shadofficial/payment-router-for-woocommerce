@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Support\Clock;
+namespace PRWC\Support\Clock;
 
 use DateTimeImmutable;
 use DateTimeZone;

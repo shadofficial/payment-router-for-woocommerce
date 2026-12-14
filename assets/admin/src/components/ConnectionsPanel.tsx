@@ -228,10 +228,10 @@ export function ConnectionsPanel( {
 						return (
 							<div
 								key={ connection.uuid }
-								className={ `wpr-card flex flex-col p-5 transition-shadow hover:shadow-[0_4px_16px_0_rgba(16,24,40,0.08)] ${ ring }` }
+								className={ `prwc-card flex flex-col p-5 transition-shadow hover:shadow-[0_4px_16px_0_rgba(16,24,40,0.08)] ${ ring }` }
 							>
 								<div className="flex items-start gap-3">
-									<span className="wpr-icon-tile">
+									<span className="prwc-icon-tile">
 										<Icon
 											icon={ keyIcon as never }
 											size={ 20 }
@@ -245,7 +245,7 @@ export function ConnectionsPanel( {
 													'(untitled)' }
 											</h3>
 											{ connection.is_default ? (
-												<span className="wpr-badge wpr-badge-accent">
+												<span className="prwc-badge prwc-badge-accent">
 													Default
 												</span>
 											) : null }
@@ -260,10 +260,10 @@ export function ConnectionsPanel( {
 											     visible by opening the
 											     credentials form. */ }
 											<span
-												className={ `wpr-badge ${
+												className={ `prwc-badge ${
 													connection.mode === 'live'
-														? 'wpr-badge-warning'
-														: 'wpr-badge-neutral'
+														? 'prwc-badge-warning'
+														: 'prwc-badge-neutral'
 												}` }
 											>
 												{ connection.mode === 'live'
@@ -277,10 +277,10 @@ export function ConnectionsPanel( {
 								<dl className="mt-4 space-y-2.5 text-[13px]">
 									<Detail label="Status">
 										<span
-											className={ `wpr-badge ${
+											className={ `prwc-badge ${
 												connection.enabled
-													? 'wpr-badge-success'
-													: 'wpr-badge-neutral'
+													? 'prwc-badge-success'
+													: 'prwc-badge-neutral'
 											}` }
 										>
 											{ connection.enabled
@@ -291,10 +291,10 @@ export function ConnectionsPanel( {
 
 									<Detail label="Credentials">
 										<span
-											className={ `wpr-badge ${
+											className={ `prwc-badge ${
 												connection.has_credentials
-													? 'wpr-badge-success'
-													: 'wpr-badge-danger'
+													? 'prwc-badge-success'
+													: 'prwc-badge-danger'
 											}` }
 										>
 											{ connection.has_credentials
@@ -319,7 +319,7 @@ export function ConnectionsPanel( {
 												].map( ( code ) => (
 													<span
 														key={ code }
-														className="wpr-badge wpr-badge-neutral"
+														className="prwc-badge prwc-badge-neutral"
 													>
 														{ code }
 													</span>
@@ -609,13 +609,13 @@ function ConnectionForm( {
 									</p>
 									<div>
 										<label
-											htmlFor="wpr-connection-currencies"
-											className="wpr-label"
+											htmlFor="prwc-connection-currencies"
+											className="prwc-label"
 										>
 											Restrict to certain currencies
 										</label>
 										<CodeSelect
-											id="wpr-connection-currencies"
+											id="prwc-connection-currencies"
 											options={ currencies }
 											values={
 												draft.supported_currencies
@@ -629,7 +629,7 @@ function ConnectionForm( {
 												)
 											}
 										/>
-										<span className="wpr-hint">
+										<span className="prwc-hint">
 											Leave this empty unless the account
 											genuinely cannot settle some
 											currencies. Anything listed here
@@ -645,13 +645,13 @@ function ConnectionForm( {
 
 									<div>
 										<label
-											htmlFor="wpr-connection-countries"
-											className="wpr-label"
+											htmlFor="prwc-connection-countries"
+											className="prwc-label"
 										>
 											Restrict to certain countries
 										</label>
 										<CodeSelect
-											id="wpr-connection-countries"
+											id="prwc-connection-countries"
 											options={ countries }
 											values={ draft.supported_countries }
 											placeholder="Search countries — empty serves any"
@@ -663,7 +663,7 @@ function ConnectionForm( {
 												)
 											}
 										/>
-										<span className="wpr-hint">
+										<span className="prwc-hint">
 											Leave empty unless the account is
 											genuinely limited. A
 											country-restricted account also

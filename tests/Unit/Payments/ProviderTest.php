@@ -1,23 +1,23 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Payments;
+namespace PRWC\Tests\Unit\Payments;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\PaymentRequest;
-use WPR\Domain\PaymentResult;
-use WPR\Domain\PaymentStatus;
-use WPR\Payments\FakeProvider;
-use WPR\Payments\ProviderRegistry;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\PaymentRequest;
+use PRWC\Domain\PaymentResult;
+use PRWC\Domain\PaymentStatus;
+use PRWC\Payments\FakeProvider;
+use PRWC\Payments\ProviderRegistry;
 
 /**
- * @covers \WPR\Payments\ProviderRegistry
- * @covers \WPR\Payments\FakeProvider
- * @covers \WPR\Domain\PaymentRequest
- * @covers \WPR\Domain\PaymentResult
+ * @covers \PRWC\Payments\ProviderRegistry
+ * @covers \PRWC\Payments\FakeProvider
+ * @covers \PRWC\Domain\PaymentRequest
+ * @covers \PRWC\Domain\PaymentResult
  */
 final class ProviderTest extends TestCase {
 

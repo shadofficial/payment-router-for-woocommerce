@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
 /**
  * Who may touch routing configuration.

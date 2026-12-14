@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
-use WPR\Domain\RoutingContext;
+use PRWC\Domain\RoutingContext;
 
 /**
  * One thing a rule can test about a cart.

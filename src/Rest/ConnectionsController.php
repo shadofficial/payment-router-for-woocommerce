@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Contracts\SupportsWebhooks;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Persistence\PersistenceException;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Contracts\SupportsWebhooks;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Persistence\PersistenceException;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -240,7 +240,7 @@ final class ConnectionsController {
 
 		if ( ! is_array( $secrets ) || [] === $secrets ) {
 			return new WP_Error(
-				'wpr_missing_secrets',
+				'prwc_missing_secrets',
 				__( 'The "secrets" field must be a non-empty object.', 'payment-router-for-woocommerce' ),
 				[ 'status' => 400 ]
 			);
@@ -318,7 +318,7 @@ final class ConnectionsController {
 
 	private function notFound(): WP_Error {
 		return new WP_Error(
-			'wpr_connection_not_found',
+			'prwc_connection_not_found',
 			__( 'No connection with that identifier.', 'payment-router-for-woocommerce' ),
 			[ 'status' => 404 ]
 		);
@@ -336,7 +336,7 @@ final class ConnectionsController {
 		unset( $error );
 
 		return new WP_Error(
-			'wpr_storage_error',
+			'prwc_storage_error',
 			__( 'The change could not be saved.', 'payment-router-for-woocommerce' ),
 			[ 'status' => 500 ]
 		);

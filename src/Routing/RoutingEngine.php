@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Routing;
+namespace PRWC\Routing;
 
-use WPR\Domain\Connection;
-use WPR\Domain\Reason;
-use WPR\Domain\RoutingContext;
-use WPR\Domain\RoutingDecision;
-use WPR\Domain\RoutingTrace;
-use WPR\Domain\Rule;
-use WPR\Domain\TraceEntry;
-use WPR\Domain\TraceOutcome;
+use PRWC\Domain\Connection;
+use PRWC\Domain\Reason;
+use PRWC\Domain\RoutingContext;
+use PRWC\Domain\RoutingDecision;
+use PRWC\Domain\RoutingTrace;
+use PRWC\Domain\Rule;
+use PRWC\Domain\TraceEntry;
+use PRWC\Domain\TraceOutcome;
 
 /**
  * Chooses the connection a payment should go to.

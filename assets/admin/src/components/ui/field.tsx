@@ -34,7 +34,7 @@ export function Field( {
 	return (
 		<div className={ className }>
 			{ label ? (
-				<label className="wpr-label" htmlFor={ htmlFor }>
+				<label className="prwc-label" htmlFor={ htmlFor }>
 					{ label }
 					{ required ? (
 						<span className="ml-0.5 text-danger-700">*</span>
@@ -42,7 +42,7 @@ export function Field( {
 				</label>
 			) : null }
 			{ children }
-			{ hint ? <span className="wpr-hint">{ hint }</span> : null }
+			{ hint ? <span className="prwc-hint">{ hint }</span> : null }
 		</div>
 	);
 }
@@ -150,7 +150,7 @@ export function Toggle( {
 					{ label }
 				</span>
 				{ description ? (
-					<span className="wpr-hint">{ description }</span>
+					<span className="prwc-hint">{ description }</span>
 				) : null }
 			</span>
 		</button>

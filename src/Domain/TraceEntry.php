@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Domain;
+namespace PRWC\Domain;
 
 /**
  * What the engine did with one rule, and why.

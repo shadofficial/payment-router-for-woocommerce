@@ -271,7 +271,7 @@ export function RuleEditPage( {
 											>
 												<div className="mb-3 flex items-center justify-between gap-2">
 													<Picker
-														id={ `wpr-condition-${ index }` }
+														id={ `prwc-condition-${ index }` }
 														label={ `Condition ${
 															index + 1
 														} type` }

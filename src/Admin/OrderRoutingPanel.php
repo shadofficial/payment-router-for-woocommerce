@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Admin;
+namespace PRWC\Admin;
 
 use WC_Order;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\RuleRepository;
-use WPR\Platform\WordPress\Checkout\PaymentCoordinator;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\RuleRepository;
+use PRWC\Platform\WordPress\Checkout\PaymentCoordinator;
 use WP_Post;
 
 /**
@@ -31,7 +31,7 @@ use WP_Post;
  */
 final class OrderRoutingPanel {
 
-	private const COLUMN = 'wpr_routed_to';
+	private const COLUMN = 'prwc_routed_to';
 
 	public function __construct(
 		private readonly ConnectionRepository $connections,
@@ -65,7 +65,7 @@ final class OrderRoutingPanel {
 		}
 
 		add_meta_box(
-			'wpr-order-routing',
+			'prwc-order-routing',
 			__( 'Payment routing', 'payment-router-for-woocommerce' ),
 			[ $this, 'renderMetaBox' ],
 			$screen,
@@ -123,8 +123,8 @@ final class OrderRoutingPanel {
 
 		foreach (
 			[
-				'_wpr_fee' => __( 'Provider fee', 'payment-router-for-woocommerce' ),
-				'_wpr_net' => __( 'Net to account', 'payment-router-for-woocommerce' ),
+				'_prwc_fee' => __( 'Provider fee', 'payment-router-for-woocommerce' ),
+				'_prwc_net' => __( 'Net to account', 'payment-router-for-woocommerce' ),
 			] as $meta => $title
 		) {
 			$value = (string) $order->get_meta( $meta );
@@ -138,7 +138,7 @@ final class OrderRoutingPanel {
 			? __( 'None recorded', 'payment-router-for-woocommerce' )
 			: $summary->reference();
 
-		$charge = (string) $order->get_meta( '_wpr_charge_id' );
+		$charge = (string) $order->get_meta( '_prwc_charge_id' );
 
 		if ( '' !== $charge ) {
 			$rows[ __( 'Charge', 'payment-router-for-woocommerce' ) ] = $charge;
@@ -160,7 +160,7 @@ final class OrderRoutingPanel {
 
 		echo '</ul>';
 
-		$receipt = (string) $order->get_meta( '_wpr_receipt_url' );
+		$receipt = (string) $order->get_meta( '_prwc_receipt_url' );
 
 		if ( '' !== $receipt ) {
 			printf(
@@ -189,8 +189,8 @@ final class OrderRoutingPanel {
 	 * say where to look for it.
 	 */
 	private function cardText( WC_Order $order ): string {
-		$brand = (string) $order->get_meta( '_wpr_card_brand' );
-		$last4 = (string) $order->get_meta( '_wpr_card_last4' );
+		$brand = (string) $order->get_meta( '_prwc_card_brand' );
+		$last4 = (string) $order->get_meta( '_prwc_card_last4' );
 
 		if ( '' === $brand && '' === $last4 ) {
 			return '';

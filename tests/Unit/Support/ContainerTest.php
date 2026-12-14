@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Support;
+namespace PRWC\Tests\Unit\Support;
 
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use WPR\Support\Container;
-use WPR\Support\Exception\ServiceNotFoundException;
+use PRWC\Support\Container;
+use PRWC\Support\Exception\ServiceNotFoundException;
 
 /**
- * @covers \WPR\Support\Container
+ * @covers \PRWC\Support\Container
  */
 final class ContainerTest extends TestCase {
 

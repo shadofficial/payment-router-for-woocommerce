@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Support\Clock;
+namespace PRWC\Tests\Unit\Support\Clock;
 
 use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\TestCase;
-use WPR\Support\Clock\FrozenClock;
-use WPR\Support\Clock\SystemClock;
+use PRWC\Support\Clock\FrozenClock;
+use PRWC\Support\Clock\SystemClock;
 
 /**
- * @covers \WPR\Support\Clock\FrozenClock
- * @covers \WPR\Support\Clock\SystemClock
+ * @covers \PRWC\Support\Clock\FrozenClock
+ * @covers \PRWC\Support\Clock\SystemClock
  */
 final class FrozenClockTest extends TestCase {
 

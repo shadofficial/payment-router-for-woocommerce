@@ -7,7 +7,7 @@
  *
  * Usage: php bin/verify-architecture.php
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );
@@ -16,7 +16,7 @@ $root = dirname( __DIR__ );
 
 require_once $root . '/tests/Architecture/DependencyChecker.php';
 
-$violations = ( new WPR\Tests\Architecture\DependencyChecker() )->check( $root );
+$violations = ( new PRWC\Tests\Architecture\DependencyChecker() )->check( $root );
 
 if ( [] !== $violations ) {
 	fwrite( STDERR, sprintf( "Architecture verification FAILED (%d violations):\n\n", count( $violations ) ) );

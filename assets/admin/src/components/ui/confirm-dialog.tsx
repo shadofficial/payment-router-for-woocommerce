@@ -135,12 +135,12 @@ export function ConfirmDialog( {
 
 	return createPortal(
 		/*
-		 * `wpr-admin` on the wrapper is load-bearing: the stylesheet is
+		 * `prwc-admin` on the wrapper is load-bearing: the stylesheet is
 		 * scoped under it so it cannot leak into wp-admin, and a portal
 		 * renders outside the app's tree. Without the class the dialog
 		 * arrives unstyled.
 		 */
-		<div className="wpr-admin fixed inset-0 z-[100001] flex items-center justify-center p-4">
+		<div className="prwc-admin fixed inset-0 z-[100001] flex items-center justify-center p-4">
 			{ /* A button, not a div with a click handler: a natively
 			     interactive element gets keyboard and touch behaviour for
 			     free. Hidden from assistive tech and taken out of the tab
@@ -160,9 +160,9 @@ export function ConfirmDialog( {
 				ref={ panel }
 				role="alertdialog"
 				aria-modal="true"
-				aria-labelledby="wpr-confirm-title"
+				aria-labelledby="prwc-confirm-title"
 				aria-describedby={
-					description ? 'wpr-confirm-description' : undefined
+					description ? 'prwc-confirm-description' : undefined
 				}
 				className="relative w-full max-w-md rounded-2xl border border-surface-200 bg-surface-0 p-6 shadow-[0_24px_48px_-12px_rgba(16,24,40,0.25)]"
 			>
@@ -173,7 +173,7 @@ export function ConfirmDialog( {
 
 					<div className="min-w-0 flex-1">
 						<h2
-							id="wpr-confirm-title"
+							id="prwc-confirm-title"
 							className="m-0 text-base font-semibold text-ink-900"
 						>
 							{ title }
@@ -181,7 +181,7 @@ export function ConfirmDialog( {
 
 						{ description ? (
 							<p
-								id="wpr-confirm-description"
+								id="prwc-confirm-description"
 								className="mt-2 text-sm leading-relaxed text-ink-500"
 							>
 								{ description }

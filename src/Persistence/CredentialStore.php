@@ -1,12 +1,20 @@
 <?php
 declare( strict_types=1 );
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- these
+// messages are developer-facing and never reach a response body. The REST layer
+// catches domain exceptions and rethrows with literal-only text, and storage
+// failures return a generic string, so no value taken from a request is ever
+// echoed back; see Rest\InvalidRequestException and the controllers'
+// storageError(). What the messages do reach is the log, where esc_html()
+// would turn every quote and arrow into an entity and make the record harder
+// to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Crypto\CryptoException;
-use WPR\Support\Crypto\SecretStoreInterface;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Crypto\CryptoException;
+use PRWC\Support\Crypto\SecretStoreInterface;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * The only way to reach a connection's credentials.
@@ -306,6 +314,7 @@ final class CredentialStore {
 	public function hasSecrets( string $uuid ): bool {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
 		$found = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT 1 FROM %i WHERE uuid = %s AND secrets IS NOT NULL AND secrets != %s',
@@ -313,7 +322,7 @@ final class CredentialStore {
 				$uuid,
 				''
 			)
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
+		);
 
 		return null !== $found;
 	}
@@ -382,11 +391,12 @@ final class CredentialStore {
 
 		$data['updated_at'] = gmdate( 'Y-m-d H:i:s', $this->clock->timestamp() );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
 		$written = $wpdb->update(
 			TableNames::prefixed( TableNames::CONNECTIONS ),
 			$data,
 			[ 'uuid' => $uuid ]
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
+		);
 
 		if ( false === $written ) {
 			throw PersistenceException::writeFailed( TableNames::CONNECTIONS, 'store credentials' );
@@ -407,9 +417,10 @@ final class CredentialStore {
 		// neither is interpolated. $column is already a literal chosen by this
 		// class rather than a caller's string; binding it as well means that
 		// stays true even if a future caller is less careful.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
 		$value = $wpdb->get_var(
 			$wpdb->prepare( 'SELECT %i FROM %i WHERE uuid = %s', $column, $table, $uuid )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
+		);
 
 		return is_string( $value ) ? $value : null;
 	}
@@ -422,12 +433,15 @@ final class CredentialStore {
 
 		$table = TableNames::prefixed( TableNames::CONNECTIONS );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
 		$found = $wpdb->get_var(
 			$wpdb->prepare( 'SELECT id FROM %i WHERE uuid = %s', $table, $uuid )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
+		);
 
 		if ( null === $found ) {
 			throw PersistenceException::unknownConnection( $uuid );
 		}
 	}
 }
+
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

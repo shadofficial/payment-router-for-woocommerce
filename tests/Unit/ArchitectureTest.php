@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit;
+namespace PRWC\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Tests\Architecture\DependencyChecker;
+use PRWC\Tests\Architecture\DependencyChecker;
 
 /**
  * The layering rules, asserted.
@@ -12,12 +12,12 @@ use WPR\Tests\Architecture\DependencyChecker;
  * This is the test that keeps the architecture from eroding. A plan in a
  * document describes intent; this describes what is true.
  *
- * @covers \WPR\Tests\Architecture\DependencyChecker
+ * @covers \PRWC\Tests\Architecture\DependencyChecker
  */
 final class ArchitectureTest extends TestCase {
 
 	public function test_layering_rules_hold(): void {
-		$violations = ( new DependencyChecker() )->check( WPR_TESTS_ROOT );
+		$violations = ( new DependencyChecker() )->check( PRWC_TESTS_ROOT );
 
 		$this->assertSame(
 			[],
@@ -33,12 +33,12 @@ final class ArchitectureTest extends TestCase {
 	 * protecting nothing.
 	 */
 	public function test_checker_detects_a_planted_violation(): void {
-		$sandbox = sys_get_temp_dir() . '/wpr-arch-' . bin2hex( random_bytes( 6 ) );
+		$sandbox = sys_get_temp_dir() . '/prwc-arch-' . bin2hex( random_bytes( 6 ) );
 
 		mkdir( $sandbox . '/src/Domain', 0777, true );
 		file_put_contents(
 			$sandbox . '/src/Domain/Offender.php',
-			"<?php\nnamespace WPR\\Domain;\nfinal class Offender { public function x() { return get_option('a'); } }\n"
+			"<?php\nnamespace PRWC\\Domain;\nfinal class Offender { public function x() { return get_option('a'); } }\n"
 		);
 
 		$violations = ( new DependencyChecker() )->check( $sandbox );

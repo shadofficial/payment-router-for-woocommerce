@@ -2,18 +2,18 @@
 /**
  * PHP-Scoper configuration.
  *
- * Third-party dependencies are prefixed into WPR\Vendor so that this plugin can
+ * Third-party dependencies are prefixed into PRWC\Vendor so that this plugin can
  * coexist with any other plugin shipping the same library. This is not
  * hypothetical: the official WooCommerce Stripe gateway bundles its own copy of
  * the Stripe PHP SDK, and two unprefixed copies in one process is a fatal
  * class-redeclaration.
  *
  * Our OWN namespaces are excluded from prefixing. Add-ons compile against
- * \WPR\Contracts\PaymentProviderInterface; rewriting that FQCN at build time
+ * \PRWC\Contracts\PaymentProviderInterface; rewriting that FQCN at build time
  * would break every add-on on every release. bin/verify-public-api.php asserts
  * this held after a build.
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );
@@ -21,7 +21,7 @@ declare( strict_types=1 );
 use Isolated\Symfony\Component\Finder\Finder;
 
 return [
-	'prefix' => 'WPR\\Vendor',
+	'prefix' => 'PRWC\\Vendor',
 
 	'finders' => [
 		Finder::create()
@@ -46,12 +46,12 @@ return [
 	/**
 	 * Namespaces left untouched.
 	 *
-	 * WPR          - our own code; see the file header.
+	 * PRWC          - our own code; see the file header.
 	 * Automattic   - WooCommerce, provided by the host site, never bundled.
 	 * Composer     - the autoloader's own runtime.
 	 */
 	'exclude-namespaces' => [
-		'WPR',
+		'PRWC',
 		'Automattic',
 		'Composer',
 	],
@@ -67,7 +67,7 @@ return [
 		'/^ABSPATH$/',
 		'/^WP_[A-Z_]+$/',
 		'/^WC_[A-Z_]+$/',
-		'/^WPR_[A-Z_]+$/',
+		'/^PRWC_[A-Z_]+$/',
 	],
 
 	'exclude-functions' => [

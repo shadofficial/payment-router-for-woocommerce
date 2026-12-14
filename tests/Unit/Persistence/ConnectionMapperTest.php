@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Persistence;
+namespace PRWC\Tests\Unit\Persistence;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\Connection;
-use WPR\Domain\CurrencyCode;
-use WPR\Persistence\ConnectionMapper;
-use WPR\Persistence\PersistenceException;
+use PRWC\Domain\Connection;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Persistence\ConnectionMapper;
+use PRWC\Persistence\PersistenceException;
 
 /**
- * @covers \WPR\Persistence\ConnectionMapper
- * @covers \WPR\Persistence\PersistenceException
+ * @covers \PRWC\Persistence\ConnectionMapper
+ * @covers \PRWC\Persistence\PersistenceException
  */
 final class ConnectionMapperTest extends TestCase {
 

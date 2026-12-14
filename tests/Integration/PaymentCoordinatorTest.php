@@ -1,19 +1,19 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Integration;
+namespace PRWC\Tests\Integration;
 
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\Connection;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\MatchType;
-use WPR\Domain\PaymentStatus;
-use WPR\Domain\Rule;
-use WPR\Payments\FakeProvider;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Persistence\RuleRepository;
-use WPR\Platform\WordPress\Checkout\PaymentCoordinator;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\Connection;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\PaymentStatus;
+use PRWC\Domain\Rule;
+use PRWC\Payments\FakeProvider;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Persistence\RuleRepository;
+use PRWC\Platform\WordPress\Checkout\PaymentCoordinator;
 
 /**
  * Exercises the code that decides whose account money lands in.
@@ -24,9 +24,9 @@ use WPR\Platform\WordPress\Checkout\PaymentCoordinator;
  * fetches real encrypted credentials, and calls a real provider. Testing that
  * against mocks would test the mocks.
  *
- * @covers \WPR\Platform\WordPress\Checkout\PaymentCoordinator
- * @covers \WPR\Platform\WordPress\Routing\RoutingService
- * @covers \WPR\Platform\WordPress\Routing\ContextFactory
+ * @covers \PRWC\Platform\WordPress\Checkout\PaymentCoordinator
+ * @covers \PRWC\Platform\WordPress\Routing\RoutingService
+ * @covers \PRWC\Platform\WordPress\Routing\ContextFactory
  */
 final class PaymentCoordinatorTest extends IntegrationTestCase {
 
@@ -121,7 +121,7 @@ final class PaymentCoordinatorTest extends IntegrationTestCase {
 	}
 
 	public function test_a_disabled_account_is_refused(): void {
-		$uuid = 'wpr-test-' . uniqid();
+		$uuid = 'prwc-test-' . uniqid();
 
 		$this->connections->save(
 			Connection::create( $uuid, FakeProvider::ID, 'Disabled account', false, true )
@@ -209,14 +209,14 @@ final class PaymentCoordinatorTest extends IntegrationTestCase {
 		$stored = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT secrets FROM %i WHERE uuid = %s',
-				$wpdb->prefix . 'wpr_connections',
+				$wpdb->prefix . 'prwc_connections',
 				$uuid
 			)
 		);
 
 		$this->assertIsString( $stored );
 		$this->assertStringNotContainsString( 'sk_test_integration', $stored );
-		$this->assertStringStartsWith( 'wpr1.', $stored );
+		$this->assertStringStartsWith( 'prwc1.', $stored );
 	}
 
 	private function givenDefaultAccount(
@@ -231,7 +231,7 @@ final class PaymentCoordinatorTest extends IntegrationTestCase {
 		string $providerId = FakeProvider::ID,
 		bool $isDefault = false
 	): string {
-		$uuid = 'wpr-test-' . uniqid();
+		$uuid = 'prwc-test-' . uniqid();
 
 		$this->connections->save(
 			Connection::create( $uuid, $providerId, $label, true, $isDefault )
@@ -245,7 +245,7 @@ final class PaymentCoordinatorTest extends IntegrationTestCase {
 	 * @param array<string, mixed> $value Condition configuration.
 	 */
 	private function givenRule( string $connectionUuid, string $conditionId, array $value ): string {
-		$uuid = 'wpr-test-rule-' . uniqid();
+		$uuid = 'prwc-test-rule-' . uniqid();
 
 		$this->rules->save(
 			Rule::create(

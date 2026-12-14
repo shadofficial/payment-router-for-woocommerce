@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit;
+namespace PRWC\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
-use WPR\Contracts\ConnectionDirectoryInterface;
-use WPR\Domain\TraceEntry;
-use WPR\Domain\TraceOutcome;
-use WPR\Persistence\ConnectionRepository;
+use PRWC\Contracts\ConnectionDirectoryInterface;
+use PRWC\Domain\TraceEntry;
+use PRWC\Domain\TraceOutcome;
+use PRWC\Persistence\ConnectionRepository;
 
 /**
  * The two extension points the free plugin ships but does not itself use.
@@ -16,14 +16,14 @@ use WPR\Persistence\ConnectionRepository;
  * Nothing in this plugin calls TraceEntry::forExtension() or type-hints
  * ConnectionDirectoryInterface. They exist so that an add-on which overrides a
  * routing decision can see the merchant's accounts and then say what it did --
- * and they are here rather than in the add-on because WPR\Contracts freezes at
+ * and they are here rather than in the add-on because PRWC\Contracts freezes at
  * 1.0, and a seam that is missing then cannot be added without breaking every
  * add-on already written against it.
  *
  * An unused seam is exactly the kind of code a later cleanup deletes as dead.
  * This test is the note explaining why it must not be.
  *
- * @covers \WPR\Domain\TraceEntry
+ * @covers \PRWC\Domain\TraceEntry
  */
 final class AddonSeamsTest extends TestCase {
 

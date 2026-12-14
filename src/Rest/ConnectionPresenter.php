@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Domain\Connection;
-use WPR\Domain\CountryCode;
-use WPR\Domain\CurrencyCode;
+use PRWC\Domain\Connection;
+use PRWC\Domain\CountryCode;
+use PRWC\Domain\CurrencyCode;
 
 /**
  * Shapes a Connection for an API response.

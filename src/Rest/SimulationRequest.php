@@ -1,14 +1,22 @@
 <?php
 declare( strict_types=1 );
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- these
+// messages are developer-facing and never reach a response body. The REST layer
+// catches domain exceptions and rethrows with literal-only text, and storage
+// failures return a generic string, so no value taken from a request is ever
+// echoed back; see Rest\InvalidRequestException and the controllers'
+// storageError(). What the messages do reach is the log, where esc_html()
+// would turn every quote and arrow into an entity and make the record harder
+// to read than the failure it describes.
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Domain\ContextOrigin;
-use WPR\Domain\CountryCode;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\RoutingContext;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Domain\CountryCode;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\RoutingContext;
 
 /**
  * Builds a RoutingContext from a simulator request body.
@@ -215,3 +223,5 @@ final class SimulationRequest {
 		return $extra;
 	}
 }
+
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

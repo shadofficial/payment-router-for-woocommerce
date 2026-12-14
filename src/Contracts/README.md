@@ -1,4 +1,4 @@
-# `WPR\Contracts` — public API
+# `PRWC\Contracts` — public API
 
 Everything in this namespace is **public, frozen API**. Third-party add-ons
 compile against these fully-qualified names.
@@ -18,7 +18,7 @@ compile against these fully-qualified names.
    break every one of them on every release. `bin/verify-public-api.php`
    enforces this in CI.
 
-`WPR\Domain` is public on the same terms: add-ons receive and return those value
+`PRWC\Domain` is public on the same terms: add-ons receive and return those value
 objects.
 
 Everything else in `src/` is marked `@internal` and may change in any release.
@@ -27,7 +27,7 @@ Everything else in `src/` is marked `@internal` and may change in any release.
 
 [`examples/acme-pay`](../../examples/acme-pay) is a complete add-on written
 against these interfaces and nothing else. `tests/Unit/ExampleAddonTest.php`
-asserts it imports only `WPR\Contracts` and `WPR\Domain`, and runs it through
+asserts it imports only `PRWC\Contracts` and `PRWC\Domain`, and runs it through
 the real engine — so if a change here would break a third-party add-on, it
 breaks the suite first. That is the point of it: the rules above are enforced
 by a test rather than by memory.

@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Routing;
+namespace PRWC\Tests\Unit\Routing;
 
 use RuntimeException;
-use WPR\Domain\RoutingContext;
-use WPR\Contracts\ConditionInterface;
+use PRWC\Domain\RoutingContext;
+use PRWC\Contracts\ConditionInterface;
 
 /**
  * A condition that does exactly what a test tells it to.

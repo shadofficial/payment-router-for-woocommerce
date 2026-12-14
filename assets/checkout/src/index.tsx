@@ -1,7 +1,7 @@
 /**
  * Registers the router's payment method with the block checkout.
  *
- * Two responsibilities, both driven by `extensions.wpr` on the cart:
+ * Two responsibilities, both driven by `extensions.prwc` on the cart:
  *
  *   1. canMakePayment returns false when nothing can route, so an uncovered
  *      cart hides the payment method instead of failing at the end of
@@ -18,7 +18,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { routingFrom } from './types';
 import { PaymentFields, PaymentFieldsPreview } from './PaymentFields';
 
-const PAYMENT_METHOD_NAME = 'wpr_router';
+const PAYMENT_METHOD_NAME = 'prwc_router';
 
 interface MethodSettings {
 	title?: string;
@@ -26,7 +26,7 @@ interface MethodSettings {
 	supports?: string[];
 }
 
-const settings = getSetting( 'wpr_router_data', {} ) as MethodSettings;
+const settings = getSetting( 'prwc_router_data', {} ) as MethodSettings;
 
 const Label = () => <span>{ decodeEntities( settings.title ?? 'Card' ) }</span>;
 

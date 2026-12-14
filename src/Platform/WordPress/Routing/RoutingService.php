@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Routing;
+namespace PRWC\Platform\WordPress\Routing;
 
 use WC_Order;
-use WPR\Contracts\ConnectionDirectoryInterface;
-use WPR\Contracts\Hooks;
-use WPR\Domain\RoutingContext;
-use WPR\Domain\RoutingDecision;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\RuleRepository;
-use WPR\Routing\RoutingEngine;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ConnectionDirectoryInterface;
+use PRWC\Contracts\Hooks;
+use PRWC\Domain\RoutingContext;
+use PRWC\Domain\RoutingDecision;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\RuleRepository;
+use PRWC\Routing\RoutingEngine;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Runs the engine for WooCommerce, and fires the extension points around it.
@@ -87,6 +87,7 @@ final class RoutingService {
 		 * @param RoutingDecision $decision The decision.
 		 * @param RoutingContext  $context  What it was decided from.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the name is a Hooks:: constant, which the sniff cannot resolve; PRWC\Tests\Unit\Contracts\HooksTest asserts every one of them is prefixed.
 		do_action( Hooks::ROUTING_DECIDED, $decision, $context );
 
 		return $decision;
@@ -107,6 +108,7 @@ final class RoutingService {
 		 *
 		 * @param RoutingContext $context The context.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the name is a Hooks:: constant, which the sniff cannot resolve; PRWC\Tests\Unit\Contracts\HooksTest asserts every one of them is prefixed.
 		$filtered = apply_filters( Hooks::FILTER_ROUTING_CONTEXT, $context );
 
 		if ( $filtered instanceof RoutingContext ) {
@@ -135,6 +137,7 @@ final class RoutingService {
 		 * @param RoutingContext               $context     What it was decided from.
 		 * @param ConnectionDirectoryInterface $connections Every configured account, read-only.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the name is a Hooks:: constant, which the sniff cannot resolve; PRWC\Tests\Unit\Contracts\HooksTest asserts every one of them is prefixed.
 		$filtered = apply_filters( Hooks::FILTER_ROUTING_DECISION, $decision, $context, $this->connections );
 
 		if ( $filtered instanceof RoutingDecision ) {

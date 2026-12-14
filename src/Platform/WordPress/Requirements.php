@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress;
+namespace PRWC\Platform\WordPress;
 
 /**
  * Verifies WooCommerce is present and new enough.

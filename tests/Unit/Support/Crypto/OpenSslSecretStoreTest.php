@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Support\Crypto;
+namespace PRWC\Tests\Unit\Support\Crypto;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Support\Crypto\CryptoException;
-use WPR\Support\Crypto\OpenSslSecretStore;
-use WPR\Support\Crypto\StaticKeyProvider;
+use PRWC\Support\Crypto\CryptoException;
+use PRWC\Support\Crypto\OpenSslSecretStore;
+use PRWC\Support\Crypto\StaticKeyProvider;
 
 /**
- * @covers \WPR\Support\Crypto\OpenSslSecretStore
- * @covers \WPR\Support\Crypto\StaticKeyProvider
+ * @covers \PRWC\Support\Crypto\OpenSslSecretStore
+ * @covers \PRWC\Support\Crypto\StaticKeyProvider
  */
 final class OpenSslSecretStoreTest extends TestCase {
 
@@ -47,8 +47,8 @@ final class OpenSslSecretStoreTest extends TestCase {
 	public function test_envelope_is_versioned_and_column_safe(): void {
 		$envelope = $this->store->encrypt( 'secret' );
 
-		$this->assertStringStartsWith( 'wpr1.', $envelope );
-		$this->assertMatchesRegularExpression( '/^wpr1\.[A-Za-z0-9_-]+$/', $envelope );
+		$this->assertStringStartsWith( 'prwc1.', $envelope );
+		$this->assertMatchesRegularExpression( '/^prwc1\.[A-Za-z0-9_-]+$/', $envelope );
 	}
 
 	public function test_plaintext_does_not_appear_in_the_envelope(): void {
@@ -86,7 +86,7 @@ final class OpenSslSecretStoreTest extends TestCase {
 
 		$this->expectException( CryptoException::class );
 
-		$this->store->decrypt( 'wpr0.' . substr( $envelope, 5 ) );
+		$this->store->decrypt( 'prwc0.' . substr( $envelope, 5 ) );
 	}
 
 	/**
@@ -105,9 +105,9 @@ final class OpenSslSecretStoreTest extends TestCase {
 		return [
 			'empty'             => [ '' ],
 			'no separator'      => [ 'garbage' ],
-			'empty payload'     => [ 'wpr1.' ],
-			'not base64'        => [ 'wpr1.!!!!' ],
-			'payload too short' => [ 'wpr1.AAAA' ],
+			'empty payload'     => [ 'prwc1.' ],
+			'not base64'        => [ 'prwc1.!!!!' ],
+			'payload too short' => [ 'prwc1.AAAA' ],
 			'unknown version'   => [ 'xxxx.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' ],
 		];
 	}

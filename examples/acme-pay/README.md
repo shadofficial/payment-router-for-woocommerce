@@ -5,8 +5,8 @@ nothing but the public API. Copy this directory as the starting point for a
 real one.
 
 It is not a sample that drifted out of date: `tests/Unit/ExampleAddonTest.php`
-loads these files, asserts they import nothing outside `WPR\Contracts` and
-`WPR\Domain`, and runs the condition through the real routing engine. If the
+loads these files, asserts they import nothing outside `PRWC\Contracts` and
+`PRWC\Domain`, and runs the condition through the real routing engine. If the
 API changes under it, the suite fails.
 
 ## What it demonstrates
@@ -64,7 +64,7 @@ need to check whether it is active first.
 
 ## What you may rely on
 
-`WPR\Contracts` and `WPR\Domain`, and nothing else. Both are excluded from
+`PRWC\Contracts` and `PRWC\Domain`, and nothing else. Both are excluded from
 PHP-Scoper prefixing so the names stay stable across releases. Everything else
 under `src/` is `@internal` and may change in any release — see
 [`src/Contracts/README.md`](../../src/Contracts/README.md) for the rules the

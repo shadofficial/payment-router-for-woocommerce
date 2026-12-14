@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Support\Http;
+namespace PRWC\Support\Http;
 
 use RuntimeException;
 

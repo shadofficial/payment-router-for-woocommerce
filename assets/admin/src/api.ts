@@ -1,5 +1,5 @@
 /**
- * Thin REST client for wpr/v1.
+ * Thin REST client for prwc/v1.
  *
  * Uses fetch directly rather than @wordpress/api-fetch to keep the admin
  * bundle's externals to react alone. The only thing api-fetch would add here
@@ -68,7 +68,7 @@ export class Api {
 			const error = ( payload ?? {} ) as WordPressError;
 
 			throw new ApiError(
-				error.code ?? 'wpr_request_failed',
+				error.code ?? 'prwc_request_failed',
 				error.message ?? 'The request failed.',
 				response.status
 			);

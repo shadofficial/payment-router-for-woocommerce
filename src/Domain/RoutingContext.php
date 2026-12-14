@@ -1,7 +1,17 @@
 <?php
 declare( strict_types=1 );
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- these
+// messages are developer-facing and never reach a response body. The REST layer
+// catches domain exceptions and rethrows with literal-only text, and storage
+// failures return a generic string, so no value taken from a request is ever
+// echoed back; see Rest\InvalidRequestException and the controllers'
+// storageError(). What the messages do reach is the log, where esc_html()
+// would turn every quote and arrow into an entity and make the record harder
+// to read than the failure it describes.
+// esc_html() is also unavailable here: this directory is framework-free, and
+// bin/verify-architecture.php fails the build on any WordPress call.
 
-namespace WPR\Domain;
+namespace PRWC\Domain;
 
 /**
  * Everything the engine is allowed to know about a cart or an order.
@@ -191,7 +201,7 @@ final class RoutingContext {
 
 		// Not wp_json_encode: this value is hashed, and the two differ on
 		// depth limits and on invalid UTF-8, so swapping them would change
-		// every hash. WPR\Domain is also kept free of WordPress functions,
+		// every hash. PRWC\Domain is also kept free of WordPress functions,
 		// which bin/verify-architecture.php enforces.
 		$encoded = json_encode( $payload ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
 
@@ -221,3 +231,5 @@ final class RoutingContext {
 		return $value;
 	}
 }
+
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

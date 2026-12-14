@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Webhooks;
+namespace PRWC\Platform\WordPress\Webhooks;
 
 use Throwable;
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Contracts\SupportsWebhooks;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Persistence\PersistenceException;
-use WPR\Persistence\WebhookEventRepository;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Contracts\SupportsWebhooks;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Persistence\PersistenceException;
+use PRWC\Persistence\WebhookEventRepository;
+use PRWC\Support\Logging\LoggerInterface;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -81,13 +81,13 @@ final class WebhookController {
 		if ( null === $connection ) {
 			// Deliberately indistinguishable from any other unknown route. An
 			// endpoint that said "no such connection" would enumerate them.
-			return new WP_Error( 'wpr_not_found', __( 'Not found.', 'payment-router-for-woocommerce' ), [ 'status' => 404 ] );
+			return new WP_Error( 'prwc_not_found', __( 'Not found.', 'payment-router-for-woocommerce' ), [ 'status' => 404 ] );
 		}
 
 		$provider = $this->providers->get( $connection->providerId() );
 
 		if ( ! $provider instanceof SupportsWebhooks ) {
-			return new WP_Error( 'wpr_not_found', __( 'Not found.', 'payment-router-for-woocommerce' ), [ 'status' => 404 ] );
+			return new WP_Error( 'prwc_not_found', __( 'Not found.', 'payment-router-for-woocommerce' ), [ 'status' => 404 ] );
 		}
 
 		try {
@@ -182,7 +182,7 @@ final class WebhookController {
 		);
 
 		return new WP_Error(
-			'wpr_webhook_rejected',
+			'prwc_webhook_rejected',
 			__( 'Signature verification failed.', 'payment-router-for-woocommerce' ),
 			[ 'status' => 401 ]
 		);

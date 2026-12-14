@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Support\Logging;
+namespace PRWC\Support\Logging;
 
 /**
  * Strips secrets and personal data out of log context.

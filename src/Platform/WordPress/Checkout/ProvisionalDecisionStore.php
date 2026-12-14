@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Checkout;
+namespace PRWC\Platform\WordPress\Checkout;
 
 /**
  * Remembers what the cart last hashed to.

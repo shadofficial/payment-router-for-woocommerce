@@ -1,7 +1,15 @@
 <?php
 declare( strict_types=1 );
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- these
+// messages are developer-facing and never reach a response body. The REST layer
+// catches domain exceptions and rethrows with literal-only text, and storage
+// failures return a generic string, so no value taken from a request is ever
+// echoed back; see Rest\InvalidRequestException and the controllers'
+// storageError(). What the messages do reach is the log, where esc_html()
+// would turn every quote and arrow into an entity and make the record harder
+// to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
 /**
  * Resolves this plugin's table names against the site prefix.
@@ -18,10 +26,10 @@ namespace WPR\Persistence;
  */
 final class TableNames {
 
-	public const CONNECTIONS     = 'wpr_connections';
-	public const RULES           = 'wpr_rules';
-	public const RULE_CONDITIONS = 'wpr_rule_conditions';
-	public const WEBHOOK_EVENTS  = 'wpr_webhook_events';
+	public const CONNECTIONS     = 'prwc_connections';
+	public const RULES           = 'prwc_rules';
+	public const RULE_CONDITIONS = 'prwc_rule_conditions';
+	public const WEBHOOK_EVENTS  = 'prwc_webhook_events';
 
 	/**
 	 * Every table this plugin owns, unprefixed.
@@ -67,3 +75,5 @@ final class TableNames {
 		);
 	}
 }
+
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

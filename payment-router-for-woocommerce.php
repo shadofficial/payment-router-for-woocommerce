@@ -16,12 +16,12 @@
  * WC requires at least: 9.0
  * WC tested up to:      11.3
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );
 
-namespace WPR;
+namespace PRWC;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -136,7 +136,7 @@ function bootstrap(): void {
 	//
 	// Priority 5 is deliberate: it runs after WooCommerce (priority 10 on
 	// `plugins_loaded` for its own init is later still) but leaves room for
-	// provider add-ons to register on `wpr_register_providers` at the default
+	// provider add-ons to register on `prwc_register_providers` at the default
 	// priority without racing core's own registration.
 	add_action( 'plugins_loaded', __NAMESPACE__ . '\\boot', 5 );
 

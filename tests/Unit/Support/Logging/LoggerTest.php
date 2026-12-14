@@ -1,22 +1,22 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Support\Logging;
+namespace PRWC\Tests\Unit\Support\Logging;
 
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use WPR\Support\Clock\FrozenClock;
-use WPR\Support\Logging\CollectingHandler;
-use WPR\Support\Logging\LogHandlerInterface;
-use WPR\Support\Logging\LogLevel;
-use WPR\Support\Logging\Logger;
-use WPR\Support\Logging\LogRecord;
-use WPR\Support\Logging\Redactor;
+use PRWC\Support\Clock\FrozenClock;
+use PRWC\Support\Logging\CollectingHandler;
+use PRWC\Support\Logging\LogHandlerInterface;
+use PRWC\Support\Logging\LogLevel;
+use PRWC\Support\Logging\Logger;
+use PRWC\Support\Logging\LogRecord;
+use PRWC\Support\Logging\Redactor;
 
 /**
- * @covers \WPR\Support\Logging\Logger
- * @covers \WPR\Support\Logging\LogLevel
- * @covers \WPR\Support\Logging\LogRecord
+ * @covers \PRWC\Support\Logging\Logger
+ * @covers \PRWC\Support\Logging\LogLevel
+ * @covers \PRWC\Support\Logging\LogRecord
  */
 final class LoggerTest extends TestCase {
 
@@ -74,9 +74,9 @@ final class LoggerTest extends TestCase {
 	}
 
 	public function test_correlation_id_is_stamped_on_derived_loggers(): void {
-		$this->logger->withCorrelationId( 'WPR-20261017-4821-1' )->info( 'Payment created.' );
+		$this->logger->withCorrelationId( 'PRWC-20261017-4821-1' )->info( 'Payment created.' );
 
-		$this->assertSame( 'WPR-20261017-4821-1', $this->handler->records()[0]->correlationId );
+		$this->assertSame( 'PRWC-20261017-4821-1', $this->handler->records()[0]->correlationId );
 	}
 
 	public function test_deriving_a_logger_does_not_mutate_the_original(): void {
@@ -87,9 +87,9 @@ final class LoggerTest extends TestCase {
 	}
 
 	public function test_channel_can_be_derived(): void {
-		$this->logger->withChannel( 'wpr-webhooks' )->info( 'Event received.' );
+		$this->logger->withChannel( 'prwc-webhooks' )->info( 'Event received.' );
 
-		$this->assertSame( 'wpr-webhooks', $this->handler->records()[0]->channel );
+		$this->assertSame( 'prwc-webhooks', $this->handler->records()[0]->channel );
 	}
 
 	public function test_a_failing_handler_never_propagates(): void {

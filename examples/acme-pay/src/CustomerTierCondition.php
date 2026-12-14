@@ -3,8 +3,8 @@ declare( strict_types=1 );
 
 namespace Acme\Pay;
 
-use WPR\Contracts\ConditionInterface;
-use WPR\Domain\RoutingContext;
+use PRWC\Contracts\ConditionInterface;
+use PRWC\Domain\RoutingContext;
 
 /**
  * Route on a fact the router itself knows nothing about.
@@ -12,7 +12,7 @@ use WPR\Domain\RoutingContext;
  * The point of this example: a condition can be written against data this
  * plugin has never heard of. "Customer tier" comes from some CRM or
  * membership plugin, which puts it on the routing context through the
- * wpr_routing_context filter. The router stores the rule, shows it in the
+ * prwc_routing_context filter. The router stores the rule, shows it in the
  * builder and evaluates it, without a line of code about tiers.
  *
  * It also demonstrates the three-state return, which is the part most easily

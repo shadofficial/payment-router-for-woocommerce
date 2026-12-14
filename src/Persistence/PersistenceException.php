@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
 use RuntimeException;
 

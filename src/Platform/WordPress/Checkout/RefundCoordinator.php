@@ -1,22 +1,22 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Checkout;
+namespace PRWC\Platform\WordPress\Checkout;
 
 use Throwable;
 use WC_Order;
 use WC_Order_Refund;
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Contracts\SupportsRefunds;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\RefundRequest;
-use WPR\Domain\RefundResult;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Persistence\PersistenceException;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Contracts\SupportsRefunds;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\RefundRequest;
+use PRWC\Domain\RefundResult;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Persistence\PersistenceException;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Sends money back to the account it came from.

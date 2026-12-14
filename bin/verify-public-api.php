@@ -2,8 +2,8 @@
 /**
  * Guards the add-on contract.
  *
- * Third-party add-ons compile against fully-qualified names in WPR\Contracts
- * and WPR\Domain. Two things would break them silently:
+ * Third-party add-ons compile against fully-qualified names in PRWC\Contracts
+ * and PRWC\Domain. Two things would break them silently:
  *
  *   1. PHP-Scoper prefixing those namespaces during a distribution build.
  *      Nothing errors at build time -- add-ons simply stop matching.
@@ -14,7 +14,7 @@
  *
  * Usage: php bin/verify-public-api.php
  *
- * @package WPR
+ * @package PRWC
  */
 
 declare( strict_types=1 );
@@ -25,8 +25,8 @@ $root = dirname( __DIR__ );
  * Directory => namespace that files inside it must declare.
  */
 const PUBLIC_NAMESPACES = [
-	'src/Contracts' => 'WPR\\Contracts',
-	'src/Domain'    => 'WPR\\Domain',
+	'src/Contracts' => 'PRWC\\Contracts',
+	'src/Domain'    => 'PRWC\\Domain',
 ];
 
 
@@ -38,7 +38,7 @@ const PUBLIC_NAMESPACES = [
  *
  * @param string $source PHP source code.
  */
-function wpr_strip_php_comments( string $source ): string {
+function prwc_strip_php_comments( string $source ): string {
 	$stripped = '';
 
 	foreach ( token_get_all( $source ) as $token ) {
@@ -112,12 +112,12 @@ if ( ! is_readable( $scoperConfig ) ) {
 	// Parsed as text rather than require'd: the config references the scoper
 	// PHAR's bundled Finder, which is not present outside a build. This check
 	// must run on a plain checkout.
-	$configSource = wpr_strip_php_comments( (string) file_get_contents( $scoperConfig ) );
+	$configSource = prwc_strip_php_comments( (string) file_get_contents( $scoperConfig ) );
 
 	if ( ! preg_match( '/[\'"]exclude-namespaces[\'"]\s*=>\s*\[(.*?)\]/s', $configSource, $matches ) ) {
 		$errors[] = 'scoper.inc.php declares no exclude-namespaces list.';
-	} elseif ( ! preg_match( '/[\'"]WPR[\'"]/', $matches[1] ) ) {
-		$errors[] = 'scoper.inc.php must list "WPR" in exclude-namespaces, or add-ons will break on every build.';
+	} elseif ( ! preg_match( '/[\'"]PRWC[\'"]/', $matches[1] ) ) {
+		$errors[] = 'scoper.inc.php must list "PRWC" in exclude-namespaces, or add-ons will break on every build.';
 	}
 }
 
@@ -140,7 +140,7 @@ if ( is_dir( $build ) ) {
 
 		$source = (string) file_get_contents( $file->getPathname() );
 
-		if ( preg_match( '/WPR\\\\\\\\?Vendor\\\\\\\\?(Contracts|Domain)\\b/', $source ) ) {
+		if ( preg_match( '/PRWC\\\\\\\\?Vendor\\\\\\\\?(Contracts|Domain)\\b/', $source ) ) {
 			++$prefixed;
 
 			if ( $prefixed <= 5 ) {

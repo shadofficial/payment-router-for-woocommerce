@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Contracts\ConditionInterface;
-use WPR\Contracts\ConditionRegistryInterface;
+use PRWC\Contracts\ConditionInterface;
+use PRWC\Contracts\ConditionRegistryInterface;
 use WP_REST_Response;
 
 /**

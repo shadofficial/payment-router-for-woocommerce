@@ -12,7 +12,7 @@
  * the right, where it is available without being in the way.
  *
  * Nothing here is hardcoded marketing. The list comes from the
- * wpr_promoted_extensions filter via WPR\Admin\PromotedExtensions, so adding
+ * prwc_promoted_extensions filter via PRWC\Admin\PromotedExtensions, so adding
  * one is a PHP callback rather than a change to this bundle.
  */
 
@@ -58,7 +58,7 @@ export function HomePage( {
 	return (
 		<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
 			<div className="space-y-5">
-				<section className="wpr-card p-6 sm:p-8">
+				<section className="prwc-card p-6 sm:p-8">
 					{ userName !== '' ? (
 						<p className="m-0 text-sm text-ink-500">
 							Hello { userName }
@@ -70,10 +70,10 @@ export function HomePage( {
 							Payment Router
 						</h2>
 						<span
-							className={ `wpr-badge ${
+							className={ `prwc-badge ${
 								blocking === 0
-									? 'wpr-badge-success'
-									: 'wpr-badge-danger'
+									? 'prwc-badge-success'
+									: 'prwc-badge-danger'
 							}` }
 						>
 							{ blocking === 0 ? 'Routing' : 'Needs setup' }
@@ -109,7 +109,7 @@ export function HomePage( {
 
 				{ /* The setup verdict, stated here rather than only as a
 				     banner above a table the merchant has not asked for. */ }
-				<section className="wpr-card p-6">
+				<section className="prwc-card p-6">
 					<h3 className="m-0 text-base font-semibold text-ink-900">
 						{ problems.length === 0
 							? 'Everything is ready'
@@ -143,7 +143,7 @@ export function HomePage( {
 					) }
 				</section>
 
-				<section className="wpr-card p-6">
+				<section className="prwc-card p-6">
 					<h3 className="m-0 text-base font-semibold text-ink-900">
 						Where to go next
 					</h3>
@@ -177,7 +177,7 @@ export function HomePage( {
 								onClick={ () => onGoTo( card.id ) }
 								className="flex cursor-pointer flex-col gap-2 rounded-xl border border-surface-200 bg-surface-0 p-4 text-left transition-colors hover:border-accent-200 hover:bg-accent-50"
 							>
-								<span className="wpr-icon-tile">
+								<span className="prwc-icon-tile">
 									<Icon
 										icon={ card.icon as never }
 										size={ 20 }
@@ -221,7 +221,7 @@ function ExtensionsSidebar( {
 
 	return (
 		<aside className="space-y-5">
-			<section className="wpr-card overflow-hidden">
+			<section className="prwc-card overflow-hidden">
 				<div className="bg-gradient-to-br from-accent-600 to-accent-700 px-6 py-7 text-center">
 					<span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/15 text-white">
 						<Icon icon={ shuffle as never } size={ 24 } />
@@ -251,10 +251,12 @@ function ExtensionRow( { extension }: { extension: PromotedExtension } ) {
 	let badge = null;
 
 	if ( extension.active ) {
-		badge = <span className="wpr-badge wpr-badge-success">Installed</span>;
+		badge = (
+			<span className="prwc-badge prwc-badge-success">Installed</span>
+		);
 	} else if ( extension.badge !== '' ) {
 		badge = (
-			<span className="wpr-badge wpr-badge-neutral">
+			<span className="prwc-badge prwc-badge-neutral">
 				{ extension.badge }
 			</span>
 		);

@@ -14,7 +14,6 @@ assets/checkout/src
 bin
 build
 components.json
-composer.json
 composer.lock
 dist
 examples

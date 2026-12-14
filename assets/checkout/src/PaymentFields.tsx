@@ -112,7 +112,7 @@ function StripeFields( {
 		'loading'
 	);
 
-	const settings = getSetting< MethodSettings >( 'wpr_router_data', {} );
+	const settings = getSetting< MethodSettings >( 'prwc_router_data', {} );
 	const total = billing?.cartTotal?.value ?? 0;
 	const currency = billing?.currency?.code ?? 'USD';
 
@@ -235,11 +235,11 @@ function StripeFields( {
 			);
 
 			// The server settled it outright -- no authentication needed.
-			if ( details.wpr_requires_action !== '1' ) {
+			if ( details.prwc_requires_action !== '1' ) {
 				return true;
 			}
 
-			const secret = details.wpr_client_secret ?? '';
+			const secret = details.prwc_client_secret ?? '';
 			const instance = stripe.current;
 			const group = elements.current;
 
@@ -278,8 +278,8 @@ function StripeFields( {
 			await confirmOrder(
 				settings.confirm_url ?? '',
 				settings.nonce ?? '',
-				details.wpr_order_id ?? '',
-				details.wpr_order_key ?? ''
+				details.prwc_order_id ?? '',
+				details.prwc_order_key ?? ''
 			);
 
 			// Proceed regardless of what confirmation reported. Stripe has
@@ -298,7 +298,7 @@ function StripeFields( {
 
 	if ( state === 'unavailable' ) {
 		return (
-			<p className="wpr-payment-unavailable">
+			<p className="prwc-payment-unavailable">
 				Card payments are temporarily unavailable. Please choose another
 				method or try again shortly.
 			</p>
@@ -306,9 +306,11 @@ function StripeFields( {
 	}
 
 	return (
-		<div className="wpr-payment-fields">
+		<div className="prwc-payment-fields">
 			{ state === 'loading' ? (
-				<p className="wpr-payment-loading">Preparing secure payment…</p>
+				<p className="prwc-payment-loading">
+					Preparing secure payment…
+				</p>
 			) : null }
 			<div ref={ mountPoint } />
 		</div>
@@ -325,7 +327,7 @@ export function PaymentFields( props: PaymentMethodProps ) {
 		props.emitResponse === undefined
 	) {
 		return (
-			<p className="wpr-payment-unavailable">
+			<p className="prwc-payment-unavailable">
 				Card payments are temporarily unavailable.
 			</p>
 		);
@@ -336,7 +338,7 @@ export function PaymentFields( props: PaymentMethodProps ) {
 		// belt to its braces, for the moment between a cart update landing and
 		// the registry re-evaluating.
 		return (
-			<p className="wpr-payment-unavailable">
+			<p className="prwc-payment-unavailable">
 				This payment method is not available for your current cart.
 			</p>
 		);
@@ -367,7 +369,7 @@ export function PaymentFields( props: PaymentMethodProps ) {
  */
 export function PaymentFieldsPreview() {
 	return (
-		<div className="wpr-payment-fields wpr-payment-preview">
+		<div className="prwc-payment-fields prwc-payment-preview">
 			<p>
 				Card details are collected here, through the account your
 				routing rules select for each order.

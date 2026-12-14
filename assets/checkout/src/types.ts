@@ -1,5 +1,5 @@
 /**
- * The `extensions.wpr` payload the Store API adds to every cart response.
+ * The `extensions.prwc` payload the Store API adds to every cart response.
  *
  * Mirrors CartExtension::schema(). Everything here is public to anyone who can
  * see their own cart: the connection uuid is an opaque identifier, and
@@ -21,7 +21,7 @@ export interface RoutingExtension {
 
 export interface CartLike {
 	extensions?: {
-		wpr?: RoutingExtension;
+		prwc?: RoutingExtension;
 	};
 }
 
@@ -49,7 +49,7 @@ export function routingFrom( cart: unknown ): RoutingExtension | null {
 		return null;
 	}
 
-	const routing = extensions.wpr;
+	const routing = extensions.prwc;
 
 	if ( typeof routing !== 'object' || routing === null ) {
 		return null;

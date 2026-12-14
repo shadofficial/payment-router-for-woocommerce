@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Routing\Conditions;
+namespace PRWC\Routing\Conditions;
 
 /**
  * Safe reader for a stored condition value.

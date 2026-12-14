@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Rest;
+namespace PRWC\Tests\Unit\Rest;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\ContextOrigin;
-use WPR\Rest\InvalidRequestException;
-use WPR\Rest\SimulationRequest;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Rest\InvalidRequestException;
+use PRWC\Rest\SimulationRequest;
 
 /**
- * @covers \WPR\Rest\SimulationRequest
- * @covers \WPR\Rest\InvalidRequestException
+ * @covers \PRWC\Rest\SimulationRequest
+ * @covers \PRWC\Rest\InvalidRequestException
  */
 final class SimulationRequestTest extends TestCase {
 
@@ -133,28 +133,28 @@ final class SimulationRequestTest extends TestCase {
 	 */
 	public static function badPayloads(): array {
 		return [
-			'no currency'       => [ [ 'total' => '10.00' ], 'wpr_missing_currency' ],
+			'no currency'       => [ [ 'total' => '10.00' ], 'prwc_missing_currency' ],
 			'bad currency'      => [
 				[
 					'currency' => 'DOLLARS',
 					'total'    => '10.00',
 				],
-				'wpr_invalid_currency',
+				'prwc_invalid_currency',
 			],
-			'no total'          => [ [ 'currency' => 'USD' ], 'wpr_missing_total' ],
+			'no total'          => [ [ 'currency' => 'USD' ], 'prwc_missing_total' ],
 			'words as total'    => [
 				[
 					'currency' => 'USD',
 					'total'    => 'free',
 				],
-				'wpr_invalid_total',
+				'prwc_invalid_total',
 			],
 			'over precise'      => [
 				[
 					'currency' => 'USD',
 					'total'    => '10.001',
 				],
-				'wpr_invalid_total',
+				'prwc_invalid_total',
 			],
 			'bad country'       => [
 				[
@@ -162,7 +162,7 @@ final class SimulationRequestTest extends TestCase {
 					'total'           => '10.00',
 					'billing_country' => 'USA',
 				],
-				'wpr_invalid_billing_country',
+				'prwc_invalid_billing_country',
 			],
 			'categories scalar' => [
 				[
@@ -170,7 +170,7 @@ final class SimulationRequestTest extends TestCase {
 					'total'                => '10.00',
 					'product_category_ids' => 12,
 				],
-				'wpr_invalid_product_category_ids',
+				'prwc_invalid_product_category_ids',
 			],
 			'categories words'  => [
 				[
@@ -178,7 +178,7 @@ final class SimulationRequestTest extends TestCase {
 					'total'                => '10.00',
 					'product_category_ids' => [ 'shoes' ],
 				],
-				'wpr_invalid_product_category_ids',
+				'prwc_invalid_product_category_ids',
 			],
 			'negative items'    => [
 				[
@@ -186,7 +186,7 @@ final class SimulationRequestTest extends TestCase {
 					'total'      => '10.00',
 					'item_count' => -1,
 				],
-				'wpr_invalid_item_count',
+				'prwc_invalid_item_count',
 			],
 			'extra scalar'      => [
 				[
@@ -194,7 +194,7 @@ final class SimulationRequestTest extends TestCase {
 					'total'    => '10.00',
 					'extra'    => 'gold',
 				],
-				'wpr_invalid_extra',
+				'prwc_invalid_extra',
 			],
 		];
 	}

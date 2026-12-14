@@ -1,12 +1,20 @@
 <?php
 declare( strict_types=1 );
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- these
+// messages are developer-facing and never reach a response body. The REST layer
+// catches domain exceptions and rethrows with literal-only text, and storage
+// failures return a generic string, so no value taken from a request is ever
+// echoed back; see Rest\InvalidRequestException and the controllers'
+// storageError(). What the messages do reach is the log, where esc_html()
+// would turn every quote and arrow into an entity and make the record harder
+// to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Domain\Connection;
-use WPR\Domain\CountryCode;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
+use PRWC\Domain\Connection;
+use PRWC\Domain\CountryCode;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
 
 /**
  * Translates between a connections row and a Connection.
@@ -205,3 +213,5 @@ final class ConnectionMapper {
 		return in_array( $value, [ 1, '1', true ], true );
 	}
 }
+
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

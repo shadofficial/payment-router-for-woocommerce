@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Routing;
+namespace PRWC\Platform\WordPress\Routing;
 
 use WC_Order;
-use WPR\Domain\ContextOrigin;
-use WPR\Domain\CountryCode;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\RoutingContext;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Domain\CountryCode;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\RoutingContext;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Turns a WooCommerce cart or order into a RoutingContext.

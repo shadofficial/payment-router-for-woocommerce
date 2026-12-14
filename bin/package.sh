@@ -25,6 +25,12 @@ STAGE="${ROOT}/dist/${SLUG}"
 
 cd "${ROOT}"
 
+# Checked before anything is built. The zip is the last point at which
+# a version that disagrees with readme.txt's Stable tag is cheap to fix;
+# after upload, WordPress.org is already serving the wrong thing.
+echo "==> Verifying release metadata"
+php bin/verify-release.php
+
 echo "==> Building admin and checkout assets"
 npm ci
 npm run build
@@ -37,7 +43,12 @@ rm -rf "${ROOT}/dist"
 mkdir -p "${STAGE}"
 
 # Runtime files only. Anything not named here does not ship.
-cp "${SLUG}.php" uninstall.php readme.txt LICENSE "${STAGE}/"
+#
+# composer.json ships even though nothing at runtime reads it: Plugin
+# Check warns (missing_composer_json_file) when vendor/autoload.php is
+# present without it, because a reviewer looking at a vendor directory
+# has no other way to see what was vendored and why.
+cp "${SLUG}.php" uninstall.php readme.txt LICENSE composer.json "${STAGE}/"
 cp -R src "${STAGE}/src"
 cp -R languages "${STAGE}/languages"
 cp -R vendor "${STAGE}/vendor"

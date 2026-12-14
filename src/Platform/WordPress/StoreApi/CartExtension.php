@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\StoreApi;
+namespace PRWC\Platform\WordPress\StoreApi;
 
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Platform\WordPress\Checkout\ProvisionalDecisionStore;
-use WPR\Platform\WordPress\Routing\RoutingService;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Platform\WordPress\Checkout\ProvisionalDecisionStore;
+use PRWC\Platform\WordPress\Routing\RoutingService;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Puts the provisional routing decision on the cart response.
@@ -16,7 +16,7 @@ use WPR\Support\Logging\LoggerInterface;
  * @internal
  *
  * This is the first half of two-phase routing. Routing data rides along on
- * `wc/store/v1/cart` under `extensions.wpr`, so every cart mutation refreshes
+ * `wc/store/v1/cart` under `extensions.prwc`, so every cart mutation refreshes
  * it for free -- no extra endpoint, no polling, and no window in which the
  * client's idea of the cart and its idea of the routing disagree.
  *
@@ -35,7 +35,7 @@ use WPR\Support\Logging\LoggerInterface;
  */
 final class CartExtension {
 
-	public const NAMESPACE = 'wpr';
+	public const NAMESPACE = 'prwc';
 
 	public function __construct(
 		private readonly RoutingService $routing,

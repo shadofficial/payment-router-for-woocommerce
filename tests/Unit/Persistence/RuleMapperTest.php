@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Persistence;
+namespace PRWC\Tests\Unit\Persistence;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\MatchType;
-use WPR\Domain\Rule;
-use WPR\Persistence\PersistenceException;
-use WPR\Persistence\RuleMapper;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\Rule;
+use PRWC\Persistence\PersistenceException;
+use PRWC\Persistence\RuleMapper;
 
 /**
- * @covers \WPR\Persistence\RuleMapper
+ * @covers \PRWC\Persistence\RuleMapper
  */
 final class RuleMapperTest extends TestCase {
 

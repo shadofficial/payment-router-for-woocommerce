@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Admin;
+namespace PRWC\Admin;
 
 /**
  * What an order's routing meta says, as facts rather than sentences.

@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Routing;
+namespace PRWC\Routing;
 
-use WPR\Domain\TraceOutcome;
+use PRWC\Domain\TraceOutcome;
 
 /**
  * Outcome of evaluating one rule, with enough detail to explain itself.

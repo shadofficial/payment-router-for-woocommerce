@@ -1,22 +1,22 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Platform\WordPress\Checkout;
+namespace PRWC\Platform\WordPress\Checkout;
 
 use Throwable;
 use WC_Order;
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\PaymentRequest;
-use WPR\Domain\PaymentResult;
-use WPR\Domain\RoutingDecision;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Persistence\PersistenceException;
-use WPR\Platform\WordPress\Routing\RoutingService;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\PaymentRequest;
+use PRWC\Domain\PaymentResult;
+use PRWC\Domain\RoutingDecision;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Persistence\PersistenceException;
+use PRWC\Platform\WordPress\Routing\RoutingService;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Decides, checks, and then pays -- in that order.
@@ -40,10 +40,10 @@ final class PaymentCoordinator {
 	 * reconciliation. Written before the provider is called, so an order that
 	 * fails mid-payment still says what it was attempting.
 	 */
-	public const META_CONNECTION = '_wpr_connection_uuid';
-	public const META_RULE       = '_wpr_rule_uuid';
-	public const META_HASH       = '_wpr_context_hash';
-	public const META_REFERENCE  = '_wpr_payment_reference';
+	public const META_CONNECTION = '_prwc_connection_uuid';
+	public const META_RULE       = '_prwc_rule_uuid';
+	public const META_HASH       = '_prwc_context_hash';
+	public const META_REFERENCE  = '_prwc_payment_reference';
 
 	/**
 	 * Which key set took the money: 'test' or 'live'.
@@ -52,7 +52,7 @@ final class PaymentCoordinator {
 	 * the account's mode can be switched afterwards -- and then every past
 	 * order would claim to have been paid through whichever set is current.
 	 */
-	public const META_MODE = '_wpr_mode';
+	public const META_MODE = '_prwc_mode';
 
 	/**
 	 * Provider details worth keeping, as meta key => result-context key.
@@ -66,12 +66,12 @@ final class PaymentCoordinator {
 	 * @var array<string, string>
 	 */
 	public const META_DETAILS = [
-		'_wpr_charge_id'   => 'charge_id',
-		'_wpr_card_brand'  => 'card_brand',
-		'_wpr_card_last4'  => 'card_last4',
-		'_wpr_fee'         => 'fee',
-		'_wpr_net'         => 'net',
-		'_wpr_receipt_url' => 'receipt_url',
+		'_prwc_charge_id'   => 'charge_id',
+		'_prwc_card_brand'  => 'card_brand',
+		'_prwc_card_last4'  => 'card_last4',
+		'_prwc_fee'         => 'fee',
+		'_prwc_net'         => 'net',
+		'_prwc_receipt_url' => 'receipt_url',
 	];
 
 	/**

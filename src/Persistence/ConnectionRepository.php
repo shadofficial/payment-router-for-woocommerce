@@ -1,12 +1,20 @@
 <?php
 declare( strict_types=1 );
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- these
+// messages are developer-facing and never reach a response body. The REST layer
+// catches domain exceptions and rethrows with literal-only text, and storage
+// failures return a generic string, so no value taken from a request is ever
+// echoed back; see Rest\InvalidRequestException and the controllers'
+// storageError(). What the messages do reach is the log, where esc_html()
+// would turn every quote and arrow into an entity and make the record harder
+// to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Contracts\ConnectionDirectoryInterface;
-use WPR\Domain\Connection;
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Contracts\ConnectionDirectoryInterface;
+use PRWC\Domain\Connection;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Reads and writes connections.
@@ -60,6 +68,7 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 		//
 		// %i binds the table name as an identifier (WordPress 6.2+; this plugin
 		// requires 6.4), so nothing in this statement is interpolated.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, memoised above.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT uuid, provider_id, label, enabled, is_default, supported_currencies, supported_countries
@@ -67,7 +76,7 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 				$table
 			),
 			ARRAY_A
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, memoised above.
+		);
 
 		$this->memoised = $this->mapRows( is_array( $rows ) ? $rows : [] );
 
@@ -153,13 +162,14 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 
 		$table = TableNames::prefixed( TableNames::CONNECTIONS );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, no cache to invalidate.
 		$wpdb->query(
 			$wpdb->prepare(
 				'UPDATE %i SET is_default = 0 WHERE uuid != %s AND is_default = 1',
 				$table,
 				$keepUuid
 			)
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, no cache to invalidate.
+		);
 	}
 
 	private function rowId( string $uuid ): ?int {
@@ -167,9 +177,10 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 
 		$table = TableNames::prefixed( TableNames::CONNECTIONS );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
 		$id = $wpdb->get_var(
 			$wpdb->prepare( 'SELECT id FROM %i WHERE uuid = %s', $table, $uuid )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
+		);
 
 		return null === $id ? null : (int) $id;
 	}
@@ -203,3 +214,5 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 		return gmdate( 'Y-m-d H:i:s', $this->clock->timestamp() );
 	}
 }
+
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

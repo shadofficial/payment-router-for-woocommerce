@@ -2,9 +2,9 @@
 #
 # Produce a distributable, dependency-scoped build in build/.
 #
-# Vendor code is prefixed into WPR\Vendor so this plugin can coexist with any
+# Vendor code is prefixed into PRWC\Vendor so this plugin can coexist with any
 # other plugin shipping the same library. Our own namespaces are NOT prefixed:
-# add-ons compile against \WPR\Contracts\*, and rewriting those names would
+# add-ons compile against \PRWC\Contracts\*, and rewriting those names would
 # break every add-on on every release. verify-public-api.php asserts that.
 #
 set -euo pipefail

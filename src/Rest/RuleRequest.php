@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\MatchType;
-use WPR\Domain\Rule;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\Rule;
 
 /**
  * Builds a Rule from a write request body.

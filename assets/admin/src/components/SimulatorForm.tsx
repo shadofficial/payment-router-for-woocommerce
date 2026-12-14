@@ -75,13 +75,13 @@ export function SimulatorForm( {
 					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						<div>
 							<label
-								htmlFor="wpr-sim-currency"
-								className="wpr-label"
+								htmlFor="prwc-sim-currency"
+								className="prwc-label"
 							>
 								Currency
 							</label>
 							<Picker
-								id="wpr-sim-currency"
+								id="prwc-sim-currency"
 								value={ currency }
 								options={ Object.entries( currencies ).map(
 									( [ code, name ] ) => ( {
@@ -96,13 +96,13 @@ export function SimulatorForm( {
 
 						<div>
 							<label
-								htmlFor="wpr-sim-total"
-								className="wpr-label"
+								htmlFor="prwc-sim-total"
+								className="prwc-label"
 							>
 								Cart total
 							</label>
 							<input
-								id="wpr-sim-total"
+								id="prwc-sim-total"
 								type="text"
 								className={ field }
 								value={ total }
@@ -114,13 +114,13 @@ export function SimulatorForm( {
 
 						<div>
 							<label
-								htmlFor="wpr-sim-items"
-								className="wpr-label"
+								htmlFor="prwc-sim-items"
+								className="prwc-label"
 							>
 								Items
 							</label>
 							<input
-								id="wpr-sim-items"
+								id="prwc-sim-items"
 								type="number"
 								min="0"
 								className={ field }
@@ -133,13 +133,13 @@ export function SimulatorForm( {
 
 						<div>
 							<label
-								htmlFor="wpr-sim-billing"
-								className="wpr-label"
+								htmlFor="prwc-sim-billing"
+								className="prwc-label"
 							>
 								Billing country
 							</label>
 							<Picker
-								id="wpr-sim-billing"
+								id="prwc-sim-billing"
 								value={ billingCountry }
 								placeholder="Not known yet"
 								options={ [
@@ -162,7 +162,7 @@ export function SimulatorForm( {
 							     case rather than a gap in the form: an account
 							     restricted by country refuses a cart whose
 							     country is still unknown. */ }
-							<span className="wpr-hint">
+							<span className="prwc-hint">
 								Leave empty to test an early checkout, before
 								the customer has entered an address.
 							</span>
@@ -170,13 +170,13 @@ export function SimulatorForm( {
 
 						<div>
 							<label
-								htmlFor="wpr-sim-shipping"
-								className="wpr-label"
+								htmlFor="prwc-sim-shipping"
+								className="prwc-label"
 							>
 								Shipping country
 							</label>
 							<Picker
-								id="wpr-sim-shipping"
+								id="prwc-sim-shipping"
 								value={ shippingCountry }
 								placeholder="Not known yet"
 								options={ [
@@ -199,20 +199,20 @@ export function SimulatorForm( {
 
 						<div>
 							<label
-								htmlFor="wpr-sim-categories"
-								className="wpr-label"
+								htmlFor="prwc-sim-categories"
+								className="prwc-label"
 							>
 								Product categories
 							</label>
 							<CodeSelect
-								id="wpr-sim-categories"
+								id="prwc-sim-categories"
 								options={ categories }
 								values={ categoryIds }
 								placeholder="Search categories"
 								emptyLabel="This store has no product categories yet."
 								onChange={ setCategoryIds }
 							/>
-							<span className="wpr-hint">
+							<span className="prwc-hint">
 								Pick the categories a cart would contain.
 							</span>
 						</div>
@@ -246,7 +246,7 @@ export function SimulatorForm( {
 							</Button>
 						) : null }
 
-						<span className="wpr-hint !mt-0">
+						<span className="prwc-hint !mt-0">
 							Nothing is saved and no order is created.
 						</span>
 					</div>

@@ -1,22 +1,22 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Domain;
+namespace PRWC\Tests\Unit\Domain;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\ContextOrigin;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\Reason;
-use WPR\Domain\RoutingContext;
-use WPR\Domain\RoutingDecision;
-use WPR\Domain\RoutingTrace;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\Reason;
+use PRWC\Domain\RoutingContext;
+use PRWC\Domain\RoutingDecision;
+use PRWC\Domain\RoutingTrace;
 
 /**
- * @covers \WPR\Domain\RoutingDecision
- * @covers \WPR\Domain\RoutingTrace
- * @covers \WPR\Domain\Reason
+ * @covers \PRWC\Domain\RoutingDecision
+ * @covers \PRWC\Domain\RoutingTrace
+ * @covers \PRWC\Domain\Reason
  */
 final class RoutingDecisionTest extends TestCase {
 

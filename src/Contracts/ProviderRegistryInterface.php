@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
 /**
  * The set of payment providers available to the router.
@@ -19,7 +19,7 @@ interface ProviderRegistryInterface {
 	 * providers claiming one id would make every connection using it depend on
 	 * plugin load order.
 	 *
-	 * @throws \WPR\Domain\InvalidValueException When the id is empty or taken.
+	 * @throws \PRWC\Domain\InvalidValueException When the id is empty or taken.
 	 */
 	public function register( PaymentProviderInterface $provider ): void;
 

@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Support\Logging;
+namespace PRWC\Support\Logging;
 
 /**
  * Destination for log records.

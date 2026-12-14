@@ -3,7 +3,7 @@
  *
  * The screen owns its own admin page and routes on a `path` query argument:
  *
- *     admin.php?page=wpr-payment-router&path=rules
+ *     admin.php?page=prwc-payment-router&path=rules
  *
  * One driver, not two. An earlier version registered this as a set of routes
  * inside WooCommerce Admin's single-page app, which forced the URL into
@@ -36,7 +36,7 @@ export type Route =
 const DEFAULT_ROUTE: Route = { name: 'home' };
 
 /** The admin page this screen lives on. */
-export const PAGE_SLUG = 'wpr-payment-router';
+export const PAGE_SLUG = 'prwc-payment-router';
 
 /**
  * The `path` value for a route. '' is the landing page.
@@ -153,7 +153,7 @@ export function navigate( route: Route ): void {
 	window.dispatchEvent( new Event( ROUTE_CHANGED ) );
 }
 
-const ROUTE_CHANGED = 'wpr:routechange';
+const ROUTE_CHANGED = 'prwc:routechange';
 
 /**
  * The current route, kept in step with the address bar.

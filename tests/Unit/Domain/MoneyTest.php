@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Domain;
+namespace PRWC\Tests\Unit\Domain;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
 
 /**
- * @covers \WPR\Domain\Money
- * @covers \WPR\Domain\CurrencyCode
+ * @covers \PRWC\Domain\Money
+ * @covers \PRWC\Domain\CurrencyCode
  */
 final class MoneyTest extends TestCase {
 

@@ -1,5 +1,5 @@
 {
-    "name": "wpr/payment-router-for-woocommerce",
+    "name": "prwc/payment-router-for-woocommerce",
     "description": "Route WooCommerce payments to the right provider account using configurable business rules.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0-or-later",
@@ -19,12 +19,12 @@
     },
     "autoload": {
         "psr-4": {
-            "WPR\\": "src/"
+            "PRWC\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "WPR\\Tests\\": "tests/",
+            "PRWC\\Tests\\": "tests/",
             "Acme\\Pay\\": "examples/acme-pay/src/"
         }
     },
@@ -47,13 +47,15 @@
         "test:all": "phpunit",
         "test:integration": "phpunit --bootstrap tests/Integration/bootstrap.php --testsuite=integration",
         "verify:api": "@php bin/verify-public-api.php",
+        "verify:release": "@php bin/verify-release.php",
         "check": [
             "@lint",
             "@phpcs",
             "@phpstan",
             "@phpstan:strict",
             "@test",
-            "@verify:api"
+            "@verify:api",
+            "@verify:release"
         ]
     }
 }

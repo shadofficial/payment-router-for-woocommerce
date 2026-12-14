@@ -21,7 +21,7 @@
  * app and exactly right here -- it is what Tailwind recommends for adding it
  * to a page that already has opinionated CSS, which wp-admin certainly does.
  *
- * Everything is still scoped under `.wpr-admin` so none of it escapes into
+ * Everything is still scoped under `.prwc-admin` so none of it escapes into
  * the admin bar, the sidebar menu, or anyone else's screen.
  */
 
@@ -124,13 +124,13 @@
  * Every utility Tailwind generates assumes preflight has run. It cannot be
  * imported here, because preflight targets bare elements and `*` -- loading
  * it would reset the whole of wp-admin, every other plugin's screen included.
- * So this is preflight's substance, confined to `.wpr-admin`.
+ * So this is preflight's substance, confined to `.prwc-admin`.
  *
  * Leaving it out was the bug behind four redesigns that all "looked broken".
  * Without it, utilities applied correctly on top of foreign base styles:
  * headings kept core's margins and font sizes, <p> kept `margin: 1em 0`, <ul>
  * kept its bullets and indent, and <button> kept native chrome underneath
- * .wpr-btn. Each component was half wp-admin and half this stylesheet, which
+ * .prwc-btn. Each component was half wp-admin and half this stylesheet, which
  * is exactly what it looked like.
  *
  * This matters more, not less, since the screen moved inside WooCommerce
@@ -143,10 +143,10 @@
  * comes first. Utilities are imported `important` and outrank both.
  */
 
-.wpr-admin,
-.wpr-admin *,
-.wpr-admin *::before,
-.wpr-admin *::after {
+.prwc-admin,
+.prwc-admin *,
+.prwc-admin *::before,
+.prwc-admin *::after {
 	box-sizing: border-box;
 	margin: 0;
 	padding: 0;
@@ -154,36 +154,36 @@
 	border: 0 solid;
 }
 
-.wpr-admin h1,
-.wpr-admin h2,
-.wpr-admin h3,
-.wpr-admin h4,
-.wpr-admin h5,
-.wpr-admin h6 {
+.prwc-admin h1,
+.prwc-admin h2,
+.prwc-admin h3,
+.prwc-admin h4,
+.prwc-admin h5,
+.prwc-admin h6 {
 	font-size: inherit;
 	font-weight: inherit;
 }
 
-.wpr-admin a {
+.prwc-admin a {
 	color: inherit;
 	text-decoration: inherit;
 }
 
-.wpr-admin b,
-.wpr-admin strong {
+.prwc-admin b,
+.prwc-admin strong {
 	font-weight: bolder;
 }
 
-.wpr-admin ol,
-.wpr-admin ul,
-.wpr-admin menu {
+.prwc-admin ol,
+.prwc-admin ul,
+.prwc-admin menu {
 	list-style: none;
 }
 
-.wpr-admin img,
-.wpr-admin svg,
-.wpr-admin video,
-.wpr-admin canvas {
+.prwc-admin img,
+.prwc-admin svg,
+.prwc-admin video,
+.prwc-admin canvas {
 	display: block;
 	vertical-align: middle;
 }
@@ -196,12 +196,12 @@
  * sounds. wp-admin supplies this rule for its own components; this bundle
  * deliberately does not load that stylesheet, so it has to supply it itself.
  */
-.wpr-admin :where( svg ) {
+.prwc-admin :where( svg ) {
 	fill: currentColor;
 }
 
-.wpr-admin img,
-.wpr-admin video {
+.prwc-admin img,
+.prwc-admin video {
 	max-width: 100%;
 	height: auto;
 }
@@ -209,14 +209,14 @@
 /* wp-admin styles bare buttons and form controls; without this they arrive
    with native chrome and core's font under whatever class we add.
    
-   :where() is load-bearing, not decoration. Written plainly, `.wpr-admin
-   button` is (0,1,1) and outranks `.wpr-btn-primary` at (0,1,0) -- so this
+   :where() is load-bearing, not decoration. Written plainly, `.prwc-admin
+   button` is (0,1,1) and outranks `.prwc-btn-primary` at (0,1,0) -- so this
    block's `background: transparent` silently erased the fill from every
    primary button on the screen. :where() contributes nothing to specificity,
    leaving this at (0,1,0): still enough to beat wp-admin's bare-element
    rules, and a tie with the component classes below, which source order
    then resolves in their favour. */
-.wpr-admin :where( button, input, select, optgroup, textarea ) {
+.prwc-admin :where( button, input, select, optgroup, textarea ) {
 	font: inherit;
 	color: inherit;
 	letter-spacing: inherit;
@@ -225,7 +225,7 @@
 	opacity: 1;
 }
 
-.wpr-admin :where( button ) {
+.prwc-admin :where( button ) {
 	cursor: pointer;
 	background-image: none;
 	box-shadow: none;
@@ -234,27 +234,27 @@
 	appearance: button;
 }
 
-.wpr-admin :where( button:disabled ) {
+.prwc-admin :where( button:disabled ) {
 	cursor: not-allowed;
 }
 
-.wpr-admin :where( textarea ) {
+.prwc-admin :where( textarea ) {
 	resize: vertical;
 }
 
-.wpr-admin [hidden] {
+.prwc-admin [hidden] {
 	display: none !important;
 }
 
 /* Base -------------------------------------------------------------------- */
 
-.wpr-admin {
+.prwc-admin {
 	font-family: var( --font-sans );
 	color: var( --color-ink-700 );
 	-webkit-font-smoothing: antialiased;
 }
 
-.wpr-admin table {
+.prwc-admin table {
 	border-collapse: collapse;
 }
 
@@ -268,7 +268,7 @@
    Those inputs matched nothing here, so they fell through to the reset above
    -- transparent, no border -- and rendered as bare text sitting on the card
    with no box around them. */
-.wpr-admin
+.prwc-admin
 	:where(
 		input:not( [ type='checkbox' ] ):not( [ type='radio' ] ):not(
 				[ type='submit' ]
@@ -293,13 +293,13 @@
 	margin: 0;
 }
 
-.wpr-admin :where( input, select, textarea ):focus {
+.prwc-admin :where( input, select, textarea ):focus {
 	border-color: var( --color-ring );
 	box-shadow: 0 0 0 3px color-mix( in oklab, var( --color-ring ) 35%, transparent );
 	outline: 2px solid transparent;
 }
 
-.wpr-admin :where( input, textarea )::placeholder {
+.prwc-admin :where( input, textarea )::placeholder {
 	color: var( --color-ink-400 );
 }
 
@@ -315,9 +315,9 @@
  */
 
 @media ( prefers-reduced-motion: reduce ) {
-	.wpr-admin *,
-	.wpr-admin *::before,
-	.wpr-admin *::after {
+	.prwc-admin *,
+	.prwc-admin *::before,
+	.prwc-admin *::after {
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
@@ -351,12 +351,12 @@
  * :focus-visible, because clicking into a field should show it too.
  */
 
-.wpr-admin
+.prwc-admin
 	:where( a, button, summary, [ role='button' ], [ role='option' ], [ tabindex ] ):focus {
 	outline: none;
 }
 
-.wpr-admin
+.prwc-admin
 	:where( a, button, summary, [ role='button' ], [ role='option' ], [ tabindex ] ):focus-visible {
 	outline: 2px solid var( --color-ring );
 	outline-offset: 2px;
@@ -370,54 +370,54 @@
  * wp-admin's 4px corners and hard hairlines are most of what reads as dated.
  */
 
-.wpr-btn {
+.prwc-btn {
 	@apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center
 		gap-2 whitespace-nowrap rounded-lg border border-transparent px-4
 		text-sm font-medium transition-all
 		disabled:pointer-events-none disabled:opacity-50;
 }
 
-.wpr-btn-primary {
+.prwc-btn-primary {
 	@apply bg-primary text-primary-foreground
 		shadow-[0_1px_2px_0_rgba(76,29,149,0.25)]
 		hover:bg-accent-600 hover:shadow-[0_4px_12px_0_rgba(108,50,232,0.3)];
 }
 
-.wpr-btn-secondary {
+.prwc-btn-secondary {
 	@apply border-border bg-card text-foreground shadow-xs
 		hover:border-accent-200 hover:bg-accent-50 hover:text-accent-700;
 }
 
-.wpr-btn-danger {
+.prwc-btn-danger {
 	@apply border-border bg-card text-destructive shadow-xs
 		hover:border-danger-500/30 hover:bg-danger-50;
 }
 
-.wpr-btn-destructive {
+.prwc-btn-destructive {
 	@apply bg-destructive text-destructive-foreground shadow-sm
 		hover:bg-danger-700;
 }
 
-.wpr-btn-ghost {
+.prwc-btn-ghost {
 	@apply h-9 rounded-lg px-2.5 text-muted-foreground
 		hover:bg-accent-50 hover:text-accent-700;
 }
 
-.wpr-card {
+.prwc-card {
 	@apply rounded-2xl border border-border bg-card text-card-foreground
 		shadow-[0_1px_2px_0_rgba(16,24,40,0.04),0_1px_3px_0_rgba(16,24,40,0.04)];
 }
 
-.wpr-label {
+.prwc-label {
 	@apply mb-2 flex select-none items-center gap-2 text-sm font-medium
 		leading-none text-foreground;
 }
 
-.wpr-hint {
+.prwc-hint {
 	@apply mt-2 block text-[13px] leading-relaxed text-muted-foreground;
 }
 
-.wpr-badge {
+.prwc-badge {
 	@apply inline-flex w-fit shrink-0 items-center justify-center gap-1
 		overflow-hidden whitespace-nowrap rounded-full border px-2.5 py-1
 		text-[11px] font-semibold uppercase tracking-wide;
@@ -428,43 +428,43 @@
  * Uppercasing a status is fine -- PAUSED, LIVE, SAVED are labels. Uppercasing
  * an account the merchant named turns "Account test ffec" into shouting, and
  * loses the capitalisation they chose. */
-.wpr-badge-name {
+.prwc-badge-name {
 	@apply normal-case tracking-normal;
 }
 
-.wpr-badge-accent {
+.prwc-badge-accent {
 	@apply border-transparent bg-accent text-accent-foreground;
 }
 
-.wpr-badge-success {
+.prwc-badge-success {
 	@apply border-transparent bg-success-50 text-success-700;
 }
 
-.wpr-badge-warning {
+.prwc-badge-warning {
 	@apply border-transparent bg-warning-50 text-warning-700;
 }
 
-.wpr-badge-danger {
+.prwc-badge-danger {
 	@apply border-transparent bg-danger-50 text-danger-700;
 }
 
-.wpr-badge-neutral {
+.prwc-badge-neutral {
 	@apply border-transparent bg-muted text-muted-foreground;
 }
 
-.wpr-chip {
+.prwc-chip {
 	@apply inline-flex items-center gap-1 rounded-lg border border-transparent
 		bg-accent py-1 pl-2.5 pr-1.5 text-xs font-medium text-accent-foreground;
 }
 
-.wpr-chip-remove {
+.prwc-chip-remove {
 	@apply flex h-4 w-4 cursor-pointer items-center justify-center rounded
 		text-sm leading-none opacity-60 hover:bg-accent-100 hover:opacity-100;
 }
 
 /* A product-looking icon tile: the reference uses these everywhere, and they
    do most of the work of making a dense admin list feel designed. */
-.wpr-icon-tile {
+.prwc-icon-tile {
 	@apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl
 		bg-accent-50 text-accent-600;
 }

@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Contracts;
+namespace PRWC\Contracts;
 
-use WPR\Domain\WebhookEvent;
+use PRWC\Domain\WebhookEvent;
 
 /**
  * A provider that sends asynchronous notifications.

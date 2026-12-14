@@ -1,11 +1,19 @@
 <?php
 declare( strict_types=1 );
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- these
+// messages are developer-facing and never reach a response body. The REST layer
+// catches domain exceptions and rethrows with literal-only text, and storage
+// failures return a generic string, so no value taken from a request is ever
+// echoed back; see Rest\InvalidRequestException and the controllers'
+// storageError(). What the messages do reach is the log, where esc_html()
+// would turn every quote and arrow into an entity and make the record harder
+// to read than the failure it describes.
 
-namespace WPR\Persistence;
+namespace PRWC\Persistence;
 
-use WPR\Domain\Rule;
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Logging\LoggerInterface;
+use PRWC\Domain\Rule;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Logging\LoggerInterface;
 
 /**
  * Reads and writes rules together with their conditions.
@@ -50,6 +58,7 @@ final class RuleRepository {
 
 		// %i binds the table name as an identifier (WordPress 6.2+; this plugin
 		// requires 6.4), so nothing here is interpolated into SQL.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, memoised above.
 		$ruleRows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT uuid, label, position, enabled, connection_uuid, match_type
@@ -57,8 +66,9 @@ final class RuleRepository {
 				$rulesTable
 			),
 			ARRAY_A
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, memoised above.
+		);
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, memoised above.
 		$conditionRows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT rule_uuid, condition_id, value
@@ -66,7 +76,7 @@ final class RuleRepository {
 				$conditionsTable
 			),
 			ARRAY_A
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, memoised above.
+		);
 
 		$this->memoised = $this->stitch(
 			is_array( $ruleRows ) ? $ruleRows : [],
@@ -135,10 +145,11 @@ final class RuleRepository {
 	public function delete( string $uuid ): void {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$deleted = $wpdb->delete(
 			TableNames::prefixed( TableNames::RULES ),
 			[ 'uuid' => $uuid ]
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		);
 
 		if ( false === $deleted ) {
 			throw PersistenceException::writeFailed( TableNames::RULES, 'delete a rule' );
@@ -148,10 +159,11 @@ final class RuleRepository {
 		// orphaned conditions rather than a rule with no conditions. An orphan
 		// is invisible; a rule with no conditions matches nothing and would look
 		// like a bug to the merchant.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->delete(
 			TableNames::prefixed( TableNames::RULE_CONDITIONS ),
 			[ 'rule_uuid' => $uuid ]
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		);
 
 		$this->forgetMemo();
 	}
@@ -205,9 +217,10 @@ final class RuleRepository {
 
 		$table = TableNames::prefixed( TableNames::RULES );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
 		$id = $wpdb->get_var(
 			$wpdb->prepare( 'SELECT id FROM %i WHERE uuid = %s', $table, $uuid )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
+		);
 
 		return null === $id ? null : (int) $id;
 	}
@@ -216,3 +229,5 @@ final class RuleRepository {
 		return gmdate( 'Y-m-d H:i:s', $this->clock->timestamp() );
 	}
 }
+
+// phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped

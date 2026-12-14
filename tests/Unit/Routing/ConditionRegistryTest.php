@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Routing;
+namespace PRWC\Tests\Unit\Routing;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\InvalidValueException;
-use WPR\Routing\ConditionRegistry;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Routing\ConditionRegistry;
 
 /**
- * @covers \WPR\Routing\ConditionRegistry
+ * @covers \PRWC\Routing\ConditionRegistry
  */
 final class ConditionRegistryTest extends TestCase {
 

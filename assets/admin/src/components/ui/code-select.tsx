@@ -162,12 +162,12 @@ export function CodeSelect( {
 				) }
 			>
 				{ values.map( ( code ) => (
-					<span key={ code } className="wpr-chip">
+					<span key={ code } className="prwc-chip">
 						{ options[ code ] ?? code }
 						<span className="opacity-60">{ code }</span>
 						<button
 							type="button"
-							className="wpr-chip-remove"
+							className="prwc-chip-remove"
 							onClick={ () => remove( code ) }
 						>
 							<span className="sr-only">

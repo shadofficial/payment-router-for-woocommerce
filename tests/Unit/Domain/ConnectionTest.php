@@ -1,19 +1,19 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Domain;
+namespace PRWC\Tests\Unit\Domain;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\Connection;
-use WPR\Domain\ContextOrigin;
-use WPR\Domain\CountryCode;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\InvalidValueException;
-use WPR\Domain\Money;
-use WPR\Domain\RoutingContext;
+use PRWC\Domain\Connection;
+use PRWC\Domain\ContextOrigin;
+use PRWC\Domain\CountryCode;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\InvalidValueException;
+use PRWC\Domain\Money;
+use PRWC\Domain\RoutingContext;
 
 /**
- * @covers \WPR\Domain\Connection
+ * @covers \PRWC\Domain\Connection
  */
 final class ConnectionTest extends TestCase {
 

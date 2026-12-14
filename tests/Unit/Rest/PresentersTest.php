@@ -1,27 +1,27 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Rest;
+namespace PRWC\Tests\Unit\Rest;
 
 use PHPUnit\Framework\TestCase;
-use WPR\Domain\ConditionAssignment;
-use WPR\Domain\Connection;
-use WPR\Domain\CurrencyCode;
-use WPR\Domain\MatchType;
-use WPR\Domain\Reason;
-use WPR\Domain\RoutingDecision;
-use WPR\Domain\RoutingTrace;
-use WPR\Domain\Rule;
-use WPR\Domain\TraceEntry;
-use WPR\Domain\TraceOutcome;
-use WPR\Rest\ConnectionPresenter;
-use WPR\Rest\DecisionPresenter;
-use WPR\Rest\RulePresenter;
+use PRWC\Domain\ConditionAssignment;
+use PRWC\Domain\Connection;
+use PRWC\Domain\CurrencyCode;
+use PRWC\Domain\MatchType;
+use PRWC\Domain\Reason;
+use PRWC\Domain\RoutingDecision;
+use PRWC\Domain\RoutingTrace;
+use PRWC\Domain\Rule;
+use PRWC\Domain\TraceEntry;
+use PRWC\Domain\TraceOutcome;
+use PRWC\Rest\ConnectionPresenter;
+use PRWC\Rest\DecisionPresenter;
+use PRWC\Rest\RulePresenter;
 
 /**
- * @covers \WPR\Rest\ConnectionPresenter
- * @covers \WPR\Rest\RulePresenter
- * @covers \WPR\Rest\DecisionPresenter
+ * @covers \PRWC\Rest\ConnectionPresenter
+ * @covers \PRWC\Rest\RulePresenter
+ * @covers \PRWC\Rest\DecisionPresenter
  */
 final class PresentersTest extends TestCase {
 

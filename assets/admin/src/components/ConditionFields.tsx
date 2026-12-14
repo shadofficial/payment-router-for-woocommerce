@@ -147,7 +147,7 @@ export function ConditionFields( {
 					return null;
 				}
 
-				const id = `wpr-field-${ key }`;
+				const id = `prwc-field-${ key }`;
 				const label = `${ field.label ?? key }${
 					field.required ? ' *' : ''
 				}`;
@@ -160,7 +160,7 @@ export function ConditionFields( {
 				) {
 					return (
 						<div key={ key } className={ wrapperClass }>
-							<label htmlFor={ id } className="wpr-label">
+							<label htmlFor={ id } className="prwc-label">
 								{ label }
 							</label>
 							<CodeSelect
@@ -171,7 +171,9 @@ export function ConditionFields( {
 								onChange={ ( next ) => set( key, next ) }
 							/>
 							{ field.help ? (
-								<span className="wpr-hint">{ field.help }</span>
+								<span className="prwc-hint">
+									{ field.help }
+								</span>
 							) : null }
 						</div>
 					);
@@ -183,7 +185,7 @@ export function ConditionFields( {
 				) {
 					return (
 						<div key={ key } className={ wrapperClass }>
-							<label htmlFor={ id } className="wpr-label">
+							<label htmlFor={ id } className="prwc-label">
 								{ label }
 							</label>
 							<CodeSelect
@@ -194,7 +196,9 @@ export function ConditionFields( {
 								onChange={ ( next ) => set( key, next ) }
 							/>
 							{ field.help ? (
-								<span className="wpr-hint">{ field.help }</span>
+								<span className="prwc-hint">
+									{ field.help }
+								</span>
 							) : null }
 						</div>
 					);
@@ -210,7 +214,7 @@ export function ConditionFields( {
 				) {
 					return (
 						<div key={ key } className={ wrapperClass }>
-							<label htmlFor={ id } className="wpr-label">
+							<label htmlFor={ id } className="prwc-label">
 								{ label }
 							</label>
 							<CodeSelect
@@ -230,7 +234,9 @@ export function ConditionFields( {
 								}
 							/>
 							{ field.help ? (
-								<span className="wpr-hint">{ field.help }</span>
+								<span className="prwc-hint">
+									{ field.help }
+								</span>
 							) : null }
 						</div>
 					);
@@ -239,7 +245,7 @@ export function ConditionFields( {
 				if ( field.type === 'array' ) {
 					return (
 						<div key={ key } className={ wrapperClass }>
-							<label htmlFor={ id } className="wpr-label">
+							<label htmlFor={ id } className="prwc-label">
 								{ label }
 							</label>
 							<TokenInput
@@ -258,7 +264,9 @@ export function ConditionFields( {
 								}
 							/>
 							{ field.help ? (
-								<span className="wpr-hint">{ field.help }</span>
+								<span className="prwc-hint">
+									{ field.help }
+								</span>
 							) : null }
 						</div>
 					);

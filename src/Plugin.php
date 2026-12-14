@@ -1,80 +1,80 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR;
+namespace PRWC;
 
 use Throwable;
-use WPR\Admin\AdminPage;
-use WPR\Admin\OrderRoutingPanel;
-use WPR\Admin\PromotedExtensions;
-use WPR\Contracts\ConditionRegistryInterface;
-use WPR\Contracts\ProviderRegistryInterface;
-use WPR\Contracts\ConnectionDirectoryInterface;
-use WPR\Contracts\Hooks;
-use WPR\Persistence\ConnectionMapper;
-use WPR\Persistence\ConnectionRepository;
-use WPR\Persistence\CredentialStore;
-use WPR\Persistence\RuleMapper;
-use WPR\Persistence\RuleRepository;
-use WPR\Persistence\WebhookEventRepository;
-use WPR\Persistence\Schema\Migrations\CreateConnectionsTable;
-use WPR\Persistence\Schema\Migrations\CreateRuleConditionsTable;
-use WPR\Persistence\Schema\Migrations\CreateRulesTable;
-use WPR\Persistence\Schema\Migrations\CreateWebhookEventsTable;
-use WPR\Persistence\Schema\Migrator;
-use WPR\Platform\WordPress\Crypto\WpConfigKeyProvider;
-use WPR\Payments\FakeProvider;
-use WPR\Payments\Stripe\StripeClient;
-use WPR\Payments\Stripe\StripeProvider;
-use WPR\Payments\Stripe\StripeWebhookVerifier;
-use WPR\Payments\ProviderRegistry;
-use WPR\Platform\WordPress\Checkout\BlocksPaymentMethod;
-use WPR\Platform\WordPress\Checkout\PaymentConfirmer;
-use WPR\Platform\WordPress\Checkout\PaymentCoordinator;
-use WPR\Platform\WordPress\Checkout\ReturnConfirmation;
-use WPR\Platform\WordPress\Checkout\RefundCoordinator;
-use WPR\Platform\WordPress\Checkout\RouterGateway;
-use WPR\Platform\WordPress\Checkout\ProvisionalDecisionStore;
-use WPR\Platform\WordPress\Checkout\SessionDecisionStore;
-use WPR\Platform\WordPress\Http\WordPressHttpClient;
-use WPR\Platform\WordPress\Logging\WooCommerceLogHandler;
-use WPR\Platform\WordPress\Routing\ContextFactory;
-use WPR\Platform\WordPress\Routing\RoutingService;
-use WPR\Platform\WordPress\StoreApi\CartExtension;
-use WPR\Platform\WordPress\Webhooks\WebhookController;
-use WPR\Platform\WordPress\Webhooks\WebhookProcessor;
-use WPR\Rest\CheckoutController;
-use WPR\Rest\ConditionsController;
-use WPR\Rest\ConnectionPresenter;
-use WPR\Rest\ConnectionRequest;
-use WPR\Rest\ConnectionsController;
-use WPR\Rest\DecisionPresenter;
-use WPR\Rest\ProvidersController;
-use WPR\Rest\RestRoutes;
-use WPR\Rest\RulePresenter;
-use WPR\Rest\RuleRequest;
-use WPR\Rest\RulesController;
-use WPR\Rest\SimulationRequest;
-use WPR\Rest\SimulatorController;
-use WPR\Routing\ConditionRegistry;
-use WPR\Routing\Conditions\CountryCondition;
-use WPR\Routing\Conditions\CurrencyCondition;
-use WPR\Routing\Conditions\OrderTotalCondition;
-use WPR\Routing\Conditions\ProductCategoryCondition;
-use WPR\Routing\RoutingEngine;
-use WPR\Routing\RuleEvaluator;
-use WPR\Support\Clock\ClockInterface;
-use WPR\Support\Clock\SystemClock;
-use WPR\Support\Container;
-use WPR\Support\Crypto\KeyProviderInterface;
-use WPR\Support\Crypto\OpenSslSecretStore;
-use WPR\Support\Crypto\SecretStoreInterface;
-use WPR\Support\Http\HttpClientInterface;
-use WPR\Support\Logging\LogHandlerInterface;
-use WPR\Support\Logging\LogLevel;
-use WPR\Support\Logging\Logger;
-use WPR\Support\Logging\LoggerInterface;
-use WPR\Support\Logging\Redactor;
+use PRWC\Admin\AdminPage;
+use PRWC\Admin\OrderRoutingPanel;
+use PRWC\Admin\PromotedExtensions;
+use PRWC\Contracts\ConditionRegistryInterface;
+use PRWC\Contracts\ProviderRegistryInterface;
+use PRWC\Contracts\ConnectionDirectoryInterface;
+use PRWC\Contracts\Hooks;
+use PRWC\Persistence\ConnectionMapper;
+use PRWC\Persistence\ConnectionRepository;
+use PRWC\Persistence\CredentialStore;
+use PRWC\Persistence\RuleMapper;
+use PRWC\Persistence\RuleRepository;
+use PRWC\Persistence\WebhookEventRepository;
+use PRWC\Persistence\Schema\Migrations\CreateConnectionsTable;
+use PRWC\Persistence\Schema\Migrations\CreateRuleConditionsTable;
+use PRWC\Persistence\Schema\Migrations\CreateRulesTable;
+use PRWC\Persistence\Schema\Migrations\CreateWebhookEventsTable;
+use PRWC\Persistence\Schema\Migrator;
+use PRWC\Platform\WordPress\Crypto\WpConfigKeyProvider;
+use PRWC\Payments\FakeProvider;
+use PRWC\Payments\Stripe\StripeClient;
+use PRWC\Payments\Stripe\StripeProvider;
+use PRWC\Payments\Stripe\StripeWebhookVerifier;
+use PRWC\Payments\ProviderRegistry;
+use PRWC\Platform\WordPress\Checkout\BlocksPaymentMethod;
+use PRWC\Platform\WordPress\Checkout\PaymentConfirmer;
+use PRWC\Platform\WordPress\Checkout\PaymentCoordinator;
+use PRWC\Platform\WordPress\Checkout\ReturnConfirmation;
+use PRWC\Platform\WordPress\Checkout\RefundCoordinator;
+use PRWC\Platform\WordPress\Checkout\RouterGateway;
+use PRWC\Platform\WordPress\Checkout\ProvisionalDecisionStore;
+use PRWC\Platform\WordPress\Checkout\SessionDecisionStore;
+use PRWC\Platform\WordPress\Http\WordPressHttpClient;
+use PRWC\Platform\WordPress\Logging\WooCommerceLogHandler;
+use PRWC\Platform\WordPress\Routing\ContextFactory;
+use PRWC\Platform\WordPress\Routing\RoutingService;
+use PRWC\Platform\WordPress\StoreApi\CartExtension;
+use PRWC\Platform\WordPress\Webhooks\WebhookController;
+use PRWC\Platform\WordPress\Webhooks\WebhookProcessor;
+use PRWC\Rest\CheckoutController;
+use PRWC\Rest\ConditionsController;
+use PRWC\Rest\ConnectionPresenter;
+use PRWC\Rest\ConnectionRequest;
+use PRWC\Rest\ConnectionsController;
+use PRWC\Rest\DecisionPresenter;
+use PRWC\Rest\ProvidersController;
+use PRWC\Rest\RestRoutes;
+use PRWC\Rest\RulePresenter;
+use PRWC\Rest\RuleRequest;
+use PRWC\Rest\RulesController;
+use PRWC\Rest\SimulationRequest;
+use PRWC\Rest\SimulatorController;
+use PRWC\Routing\ConditionRegistry;
+use PRWC\Routing\Conditions\CountryCondition;
+use PRWC\Routing\Conditions\CurrencyCondition;
+use PRWC\Routing\Conditions\OrderTotalCondition;
+use PRWC\Routing\Conditions\ProductCategoryCondition;
+use PRWC\Routing\RoutingEngine;
+use PRWC\Routing\RuleEvaluator;
+use PRWC\Support\Clock\ClockInterface;
+use PRWC\Support\Clock\SystemClock;
+use PRWC\Support\Container;
+use PRWC\Support\Crypto\KeyProviderInterface;
+use PRWC\Support\Crypto\OpenSslSecretStore;
+use PRWC\Support\Crypto\SecretStoreInterface;
+use PRWC\Support\Http\HttpClientInterface;
+use PRWC\Support\Logging\LogHandlerInterface;
+use PRWC\Support\Logging\LogLevel;
+use PRWC\Support\Logging\Logger;
+use PRWC\Support\Logging\LoggerInterface;
+use PRWC\Support\Logging\Redactor;
 
 /**
  * Composition root.
@@ -127,6 +127,7 @@ final class Plugin {
 		 * @param string                       $version     Plugin version.
 		 * @param ConnectionDirectoryInterface $connections Every configured account, read-only.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the name is a Hooks:: constant, which the sniff cannot resolve; PRWC\Tests\Unit\Contracts\HooksTest asserts every one of them is prefixed.
 		do_action( Hooks::BOOTED, $version, $container->typed( ConnectionRepository::class ) );
 
 		return $plugin;
@@ -382,17 +383,18 @@ final class Plugin {
 				// The fake provider is opt-in. It takes no money, so its
 				// presence on a live store would be a way to complete an order
 				// without paying for it.
-				if ( defined( 'WPR_ENABLE_FAKE_PROVIDER' ) && true === constant( 'WPR_ENABLE_FAKE_PROVIDER' ) ) {
+				if ( defined( 'PRWC_ENABLE_FAKE_PROVIDER' ) && true === constant( 'PRWC_ENABLE_FAKE_PROVIDER' ) ) {
 					$registry->register( new FakeProvider() );
 				}
 
 				// Contained for the same reason as REGISTER_CONDITIONS above.
 				try {
+					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the name is a Hooks:: constant, which the sniff cannot resolve; PRWC\Tests\Unit\Contracts\HooksTest asserts every one of them is prefixed.
 					do_action( Hooks::REGISTER_PROVIDERS, $registry );
 				} catch ( Throwable $error ) {
 					error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the logger needs the container, which is still being built.
 						sprintf(
-							'[wpr] A plugin failed to register a payment provider: %s',
+							'[prwc] A plugin failed to register a payment provider: %s',
 							$error->getMessage()
 						)
 					);
@@ -551,11 +553,12 @@ final class Plugin {
 				// than nothing and far better than a white screen, and it is
 				// logged loudly enough to diagnose.
 				try {
+					// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the name is a Hooks:: constant, which the sniff cannot resolve; PRWC\Tests\Unit\Contracts\HooksTest asserts every one of them is prefixed.
 					do_action( Hooks::REGISTER_CONDITIONS, $registry );
 				} catch ( Throwable $error ) {
 					error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the logger needs the container, which is still being built.
 						sprintf(
-							'[wpr] A plugin failed to register a routing condition: %s',
+							'[prwc] A plugin failed to register a routing condition: %s',
 							$error->getMessage()
 						)
 					);

@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Tests\Unit\Support\Logging;
+namespace PRWC\Tests\Unit\Support\Logging;
 
 use PHPUnit\Framework\TestCase;
 use stdClass;
-use WPR\Support\Logging\Redactor;
+use PRWC\Support\Logging\Redactor;
 
 /**
  * The redactor is the single enforcement point for "never log secrets or
  * personal data". These tests are the specification of that rule.
  *
- * @covers \WPR\Support\Logging\Redactor
+ * @covers \PRWC\Support\Logging\Redactor
  */
 final class RedactorTest extends TestCase {
 

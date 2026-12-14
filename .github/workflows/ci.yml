@@ -16,7 +16,7 @@ jobs:
   # Runs first and needs no dependencies, so a layering or contract break is
   # reported as itself rather than as a confusing downstream failure.
   guards:
-    name: Architecture & public API
+    name: Architecture, public API & release metadata
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +34,9 @@ jobs:
 
       - name: Public API contract
         run: php bin/verify-public-api.php
+
+      - name: Release metadata
+        run: php bin/verify-release.php
 
   static:
     name: Static analysis

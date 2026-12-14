@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace WPR\Rest;
+namespace PRWC\Rest;
 
-use WPR\Domain\Rule;
-use WPR\Persistence\PersistenceException;
-use WPR\Persistence\RuleRepository;
+use PRWC\Domain\Rule;
+use PRWC\Persistence\PersistenceException;
+use PRWC\Persistence\RuleRepository;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -168,7 +168,7 @@ final class RulesController {
 
 		if ( ! is_array( $order ) || [] === $order ) {
 			return new WP_Error(
-				'wpr_missing_order',
+				'prwc_missing_order',
 				__( 'The "order" field must be a non-empty array of rule identifiers.', 'payment-router-for-woocommerce' ),
 				[ 'status' => 400 ]
 			);
@@ -179,7 +179,7 @@ final class RulesController {
 		foreach ( $order as $uuid ) {
 			if ( ! is_string( $uuid ) ) {
 				return new WP_Error(
-					'wpr_invalid_order',
+					'prwc_invalid_order',
 					__( 'The "order" field must contain rule identifiers.', 'payment-router-for-woocommerce' ),
 					[ 'status' => 400 ]
 				);
@@ -235,7 +235,7 @@ final class RulesController {
 
 	private function notFound(): WP_Error {
 		return new WP_Error(
-			'wpr_rule_not_found',
+			'prwc_rule_not_found',
 			__( 'No rule with that identifier.', 'payment-router-for-woocommerce' ),
 			[ 'status' => 404 ]
 		);
@@ -249,7 +249,7 @@ final class RulesController {
 		unset( $error );
 
 		return new WP_Error(
-			'wpr_storage_error',
+			'prwc_storage_error',
 			__( 'The change could not be saved.', 'payment-router-for-woocommerce' ),
 			[ 'status' => 500 ]
 		);

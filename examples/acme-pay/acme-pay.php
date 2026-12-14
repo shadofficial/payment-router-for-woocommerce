@@ -13,9 +13,9 @@ declare( strict_types=1 );
 
 namespace Acme\Pay;
 
-use WPR\Contracts\ConditionRegistryInterface;
-use WPR\Contracts\Hooks;
-use WPR\Contracts\ProviderRegistryInterface;
+use PRWC\Contracts\ConditionRegistryInterface;
+use PRWC\Contracts\Hooks;
+use PRWC\Contracts\ProviderRegistryInterface;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * It exists to prove the contract is usable from outside, and to be the thing
  * a third-party developer reads first. Everything it imports comes from
- * WPR\Contracts or WPR\Domain; if it ever needs anything else, the public API
+ * PRWC\Contracts or PRWC\Domain; if it ever needs anything else, the public API
  * has a gap, and tests/Unit/ExampleAddonTest.php fails to say so.
  *
  * Two extension points are demonstrated:
