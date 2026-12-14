@@ -47,13 +47,15 @@
         "test:all": "phpunit",
         "test:integration": "phpunit --bootstrap tests/Integration/bootstrap.php --testsuite=integration",
         "verify:api": "@php bin/verify-public-api.php",
+        "verify:release": "@php bin/verify-release.php",
         "check": [
             "@lint",
             "@phpcs",
             "@phpstan",
             "@phpstan:strict",
             "@test",
-            "@verify:api"
+            "@verify:api",
+            "@verify:release"
         ]
     }
 }

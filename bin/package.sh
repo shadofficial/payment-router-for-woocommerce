@@ -25,6 +25,12 @@ STAGE="${ROOT}/dist/${SLUG}"
 
 cd "${ROOT}"
 
+# Checked before anything is built. The zip is the last point at which
+# a version that disagrees with readme.txt's Stable tag is cheap to fix;
+# after upload, WordPress.org is already serving the wrong thing.
+echo "==> Verifying release metadata"
+php bin/verify-release.php
+
 echo "==> Building admin and checkout assets"
 npm ci
 npm run build
