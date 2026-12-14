@@ -25,9 +25,10 @@ function wpr_uninstall_site(): void {
 	global $wpdb;
 
 	// Credentials always go.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall, no cache to invalidate.
 	$wpdb->query(
 		"DELETE FROM {$wpdb->prefix}wpr_connections WHERE 1 = 1"
-	); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall, no cache to invalidate.
+	);
 
 	$purge_everything = (bool) get_option( 'wpr_delete_data_on_uninstall', false );
 
@@ -45,12 +46,13 @@ function wpr_uninstall_site(): void {
 	];
 
 	foreach ( $tables as $table ) {
-		$name = $wpdb->prefix . $table;
-
-		// Table names cannot be bound as placeholders. The value is not
-		// user-supplied -- it comes from the hard-coded list above -- and is
-		// escaped defensively regardless.
-		$wpdb->query( 'DROP TABLE IF EXISTS `' . str_replace( '`', '', $name ) . '`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// %i binds the table name as an identifier (WordPress 6.2+; this plugin
+		// requires 6.4), so the name is quoted and escaped by the database
+		// layer. This replaced a hand-rolled str_replace() of backticks: the
+		// value was never user-supplied, but escaping an identifier by hand is
+		// the kind of thing that is correct until someone extends the list.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall, no cache to invalidate.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $table ) );
 	}
 
 	$options = [
