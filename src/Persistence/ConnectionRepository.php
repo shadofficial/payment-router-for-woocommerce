@@ -60,6 +60,7 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 		//
 		// %i binds the table name as an identifier (WordPress 6.2+; this plugin
 		// requires 6.4), so nothing in this statement is interpolated.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, memoised above.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT uuid, provider_id, label, enabled, is_default, supported_currencies, supported_countries
@@ -67,7 +68,7 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 				$table
 			),
 			ARRAY_A
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, memoised above.
+		);
 
 		$this->memoised = $this->mapRows( is_array( $rows ) ? $rows : [] );
 
@@ -153,13 +154,14 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 
 		$table = TableNames::prefixed( TableNames::CONNECTIONS );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, no cache to invalidate.
 		$wpdb->query(
 			$wpdb->prepare(
 				'UPDATE %i SET is_default = 0 WHERE uuid != %s AND is_default = 1',
 				$table,
 				$keepUuid
 			)
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, no cache to invalidate.
+		);
 	}
 
 	private function rowId( string $uuid ): ?int {
@@ -167,9 +169,10 @@ final class ConnectionRepository implements ConnectionDirectoryInterface {
 
 		$table = TableNames::prefixed( TableNames::CONNECTIONS );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
 		$id = $wpdb->get_var(
 			$wpdb->prepare( 'SELECT id FROM %i WHERE uuid = %s', $table, $uuid )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
+		);
 
 		return null === $id ? null : (int) $id;
 	}

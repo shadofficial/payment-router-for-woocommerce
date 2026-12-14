@@ -36,6 +36,7 @@ final class WebhookEventRepository {
 		$previous           = $wpdb->suppress_errors( true );
 		$previousShowErrors = $wpdb->hide_errors();
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, deduplication by unique index.
 		$inserted = $wpdb->insert(
 			TableNames::prefixed( TableNames::WEBHOOK_EVENTS ),
 			[
@@ -45,7 +46,7 @@ final class WebhookEventRepository {
 				'payment_reference' => $event->paymentReference(),
 				'received_at'       => gmdate( 'Y-m-d H:i:s', $this->clock->timestamp() ),
 			]
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, deduplication by unique index.
+		);
 
 		$wpdb->suppress_errors( $previous );
 		unset( $previousShowErrors );
@@ -62,6 +63,7 @@ final class WebhookEventRepository {
 	public function seen( string $connectionUuid, string $eventId ): bool {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, no cache to invalidate.
 		$found = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT id FROM %i WHERE connection_uuid = %s AND event_id = %s',
@@ -69,7 +71,7 @@ final class WebhookEventRepository {
 				$connectionUuid,
 				$eventId
 			)
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, no cache to invalidate.
+		);
 
 		return null !== $found;
 	}
@@ -88,13 +90,14 @@ final class WebhookEventRepository {
 
 		$cutoff = gmdate( 'Y-m-d H:i:s', $this->clock->timestamp() - ( $days * DAY_IN_SECONDS ) );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- maintenance, nothing to cache.
 		$deleted = $wpdb->query(
 			$wpdb->prepare(
 				'DELETE FROM %i WHERE received_at < %s',
 				TableNames::prefixed( TableNames::WEBHOOK_EVENTS ),
 				$cutoff
 			)
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- maintenance, nothing to cache.
+		);
 
 		return is_int( $deleted ) ? $deleted : 0;
 	}

@@ -306,6 +306,7 @@ final class CredentialStore {
 	public function hasSecrets( string $uuid ): bool {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
 		$found = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT 1 FROM %i WHERE uuid = %s AND secrets IS NOT NULL AND secrets != %s',
@@ -313,7 +314,7 @@ final class CredentialStore {
 				$uuid,
 				''
 			)
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
+		);
 
 		return null !== $found;
 	}
@@ -382,11 +383,12 @@ final class CredentialStore {
 
 		$data['updated_at'] = gmdate( 'Y-m-d H:i:s', $this->clock->timestamp() );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
 		$written = $wpdb->update(
 			TableNames::prefixed( TableNames::CONNECTIONS ),
 			$data,
 			[ 'uuid' => $uuid ]
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
+		);
 
 		if ( false === $written ) {
 			throw PersistenceException::writeFailed( TableNames::CONNECTIONS, 'store credentials' );
@@ -407,9 +409,10 @@ final class CredentialStore {
 		// neither is interpolated. $column is already a literal chosen by this
 		// class rather than a caller's string; binding it as well means that
 		// stays true even if a future caller is less careful.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
 		$value = $wpdb->get_var(
 			$wpdb->prepare( 'SELECT %i FROM %i WHERE uuid = %s', $column, $table, $uuid )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- credentials are never cached.
+		);
 
 		return is_string( $value ) ? $value : null;
 	}
@@ -422,9 +425,10 @@ final class CredentialStore {
 
 		$table = TableNames::prefixed( TableNames::CONNECTIONS );
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
 		$found = $wpdb->get_var(
 			$wpdb->prepare( 'SELECT id FROM %i WHERE uuid = %s', $table, $uuid )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, existence probe.
+		);
 
 		if ( null === $found ) {
 			throw PersistenceException::unknownConnection( $uuid );

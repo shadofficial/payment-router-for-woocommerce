@@ -62,9 +62,10 @@ final class CreateRuleConditionsTable implements MigrationInterface {
 	private function tableExists( string $table ): bool {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- schema check, nothing to cache.
 		$found = $wpdb->get_var(
 			$wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) )
-		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- schema check, nothing to cache.
+		);
 
 		return is_string( $found ) && $found === $table;
 	}
