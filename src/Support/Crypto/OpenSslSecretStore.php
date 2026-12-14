@@ -28,11 +28,11 @@ namespace WPR\Support\Crypto;
  */
 final class OpenSslSecretStore implements SecretStoreInterface {
 
-	private const CIPHER     = 'aes-256-gcm';
-	private const VERSION    = 'wpr1';
-	private const IV_BYTES   = 12;
-	private const TAG_BYTES  = 16;
-	private const SEPARATOR  = '.';
+	private const CIPHER    = 'aes-256-gcm';
+	private const VERSION   = 'wpr1';
+	private const IV_BYTES  = 12;
+	private const TAG_BYTES = 16;
+	private const SEPARATOR = '.';
 
 	public function __construct(
 		private readonly KeyProviderInterface $keyProvider

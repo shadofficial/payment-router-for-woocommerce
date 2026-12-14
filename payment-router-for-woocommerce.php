@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       WooCommerce Payment Router
- * Plugin URI:        https://example.com/woocommerce-payment-router
+ * Plugin Name:       Payment Router for WooCommerce
+ * Plugin URI:        https://wordpress.org/plugins/payment-router-for-woocommerce/
  * Description:       Route WooCommerce payments to the right provider account using configurable business rules.
  * Version:           0.1.0
  * Requires at least: 6.4
@@ -10,11 +10,11 @@
  * Author:            Shad Azmi
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       woocommerce-payment-router
+ * Text Domain:       payment-router-for-woocommerce
  * Domain Path:       /languages
  *
  * WC requires at least: 9.0
- * WC tested up to:      11.2
+ * WC tested up to:      11.3
  *
  * @package WPR
  */
@@ -85,7 +85,7 @@ function render_blocking_notice( string $message ): void {
 
 			printf(
 				'<div class="notice notice-error"><p><strong>%1$s</strong> %2$s</p></div>',
-				esc_html__( 'WooCommerce Payment Router', 'woocommerce-payment-router' ),
+				esc_html__( 'Payment Router for WooCommerce', 'payment-router-for-woocommerce' ),
 				esc_html( $message )
 			);
 		}
@@ -100,7 +100,7 @@ function bootstrap(): void {
 		render_blocking_notice(
 			sprintf(
 				/* translators: 1: required PHP version, 2: current PHP version */
-				__( 'requires PHP %1$s or newer. This site runs PHP %2$s.', 'woocommerce-payment-router' ),
+				__( 'requires PHP %1$s or newer. This site runs PHP %2$s.', 'payment-router-for-woocommerce' ),
 				REQUIREMENTS['php'],
 				PHP_VERSION
 			)
@@ -112,7 +112,7 @@ function bootstrap(): void {
 		render_blocking_notice(
 			sprintf(
 				/* translators: 1: required WordPress version, 2: current WordPress version */
-				__( 'requires WordPress %1$s or newer. This site runs WordPress %2$s.', 'woocommerce-payment-router' ),
+				__( 'requires WordPress %1$s or newer. This site runs WordPress %2$s.', 'payment-router-for-woocommerce' ),
 				REQUIREMENTS['wp'],
 				get_bloginfo( 'version' )
 			)
@@ -124,7 +124,7 @@ function bootstrap(): void {
 
 	if ( null === $autoloader ) {
 		render_blocking_notice(
-			__( 'is missing its dependencies. Run "composer install" in the plugin directory.', 'woocommerce-payment-router' )
+			__( 'is missing its dependencies. Run "composer install" in the plugin directory.', 'payment-router-for-woocommerce' )
 		);
 		return;
 	}

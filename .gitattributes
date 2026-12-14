@@ -1,15 +1,29 @@
 # Files excluded from a `git archive` distribution build.
+# bin/package.sh is the canonical packager; this keeps `git archive` honest.
+/.distignore        export-ignore
+/.editorconfig      export-ignore
 /.github            export-ignore
 /.gitattributes     export-ignore
 /.gitignore         export-ignore
-/.editorconfig      export-ignore
+/README.md          export-ignore
+/assets/admin/src   export-ignore
+/assets/checkout/src export-ignore
 /bin                export-ignore
-/tests              export-ignore
-/phpunit.xml.dist   export-ignore
-/phpstan.neon.dist  export-ignore
+/components.json    export-ignore
+/composer.json      export-ignore
+/composer.lock      export-ignore
+/examples           export-ignore
+/package-lock.json  export-ignore
+/package.json       export-ignore
 /phpcs.xml.dist     export-ignore
+/phpstan.neon.dist  export-ignore
+/phpstan-strict.neon.dist export-ignore
+/phpunit.xml.dist   export-ignore
+/postcss.config.js  export-ignore
 /scoper.inc.php     export-ignore
+/tests              export-ignore
 /tsconfig.json      export-ignore
+/webpack.config.js  export-ignore
 
 * text=auto eol=lf
 *.php  text diff=php

@@ -1,0 +1,20 @@
+# Level 9 for the framework-free core.
+#
+# src/Domain and src/Routing import nothing from outside themselves and touch no
+# WordPress symbol, so they have no excuse for a loose type. Level 9 turns
+# `mixed` from a type into a thing you must narrow before you use -- which is
+# exactly the discipline a stored condition value needs, since it arrives from
+# the database as whatever a previous version of the plugin wrote there.
+#
+# Separate file rather than a path-scoped level because PHPStan applies one
+# level per run.
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 9
+    paths:
+        - src/Domain
+        - src/Routing
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: true

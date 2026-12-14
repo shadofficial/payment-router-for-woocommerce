@@ -1,0 +1,33 @@
+# Everything here is excluded from a wp-cli `dist-archive` build.
+# bin/package.sh is the canonical packager; this file keeps wp-cli in step.
+.distignore
+.editorconfig
+.git
+.gitattributes
+.github
+.gitignore
+.phpunit.result.cache
+.tools
+README.md
+assets/admin/src
+assets/checkout/src
+bin
+build
+components.json
+composer.json
+composer.lock
+dist
+examples
+node_modules
+package-lock.json
+package.json
+phpcs.xml.dist
+phpstan-strict.neon.dist
+phpstan.neon
+phpstan.neon.dist
+phpunit.xml.dist
+postcss.config.js
+scoper.inc.php
+tests
+tsconfig.json
+webpack.config.js

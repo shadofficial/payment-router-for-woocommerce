@@ -1,0 +1,470 @@
+/**
+ * Design system for the admin screen.
+ *
+ * ---------------------------------------------------------------------------
+ * Why nothing here is wrapped in @layer
+ * ---------------------------------------------------------------------------
+ * Earlier versions imported Tailwind into cascade layers, the modern default:
+ *
+ *     @layer theme, base, components, utilities;
+ *     @import 'tailwindcss/utilities.css' layer(utilities);
+ *
+ * That silently broke the entire screen. Unlayered CSS beats layered CSS no
+ * matter how specific the layered rule is, and every stylesheet wp-admin
+ * ships is unlayered. So each utility here lost to core's own rules wherever
+ * the two touched the same element -- colors, padding, borders, font sizes --
+ * and the page rendered as a half-styled mess that looked like the CSS had
+ * failed to load. It had loaded; it was being outranked.
+ *
+ * So: utilities are imported unlayered and marked important, and everything
+ * below sits at the top level. `important` is heavy-handed in a greenfield
+ * app and exactly right here -- it is what Tailwind recommends for adding it
+ * to a page that already has opinionated CSS, which wp-admin certainly does.
+ *
+ * Everything is still scoped under `.wpr-admin` so none of it escapes into
+ * the admin bar, the sidebar menu, or anyone else's screen.
+ */
+
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/utilities.css' important;
+
+@source '../src/**/*.{ts,tsx}';
+@source '../../checkout/src/**/*.{ts,tsx}';
+
+/* PHP too. The admin page renders a skeleton placeholder server-side, before
+   any JavaScript has run, using these same utilities -- and Tailwind only
+   emits what it has seen. Without this, those classes compile to nothing and
+   the placeholder arrives as a column of unstyled spans. */
+@source '../../../src/**/*.php';
+
+/* `static` so every token is emitted even when nothing in this bundle uses
+   it yet. Tailwind tree-shakes unused theme variables by default, which
+   would silently drop the half of shadcn's palette this screen does not
+   reference -- and the next component added from the registry would come out
+   unstyled for a reason nothing on screen explains. */
+@theme static {
+	/* Surfaces: white cards on the faint gray wp-admin uses for its own
+	   canvas, so the panel sits on the page rather than on top of it. */
+	--color-surface-0: #ffffff;
+	--color-surface-50: #f6f7f7;
+	--color-surface-100: #f0f0f1;
+	--color-surface-200: #ebecef;
+	--color-surface-300: #c3c4c7;
+
+	/* Text, matching wp-admin's own near-black and muted grays. */
+	--color-ink-900: #1e1e1e;
+	--color-ink-700: #3c434a;
+	--color-ink-500: #646970;
+	--color-ink-400: #8c8f94;
+
+	/* Brand. A fixed violet rather than the admin colour scheme.
+	   Earlier this read --wp-admin-theme-color so a primary button matched
+	   "Publish". That made the screen recede into wp-admin; the brief is for
+	   it to look like a product, so the purple is ours and does not move. */
+	--color-accent-50: #f5f2ff;
+	--color-accent-100: #ebe4fe;
+	--color-accent-200: #d7c7fc;
+	--color-accent-300: #b99bf8;
+	--color-accent-500: #6c32e8;
+	--color-accent-600: #5b23d6;
+	--color-accent-700: #4a1cb0;
+
+	/* Status, copied from wp-admin/css/common.css's own notice colors. */
+	--color-success-50: #eff9f1;
+	--color-success-500: #4ab866;
+	--color-success-700: #1f7a3a;
+
+	--color-warning-50: #fef8ee;
+	--color-warning-500: #f0b849;
+	--color-warning-700: #8a5700;
+
+	--color-danger-50: #fcf0f0;
+	--color-danger-500: #cc1818;
+	--color-danger-700: #a40d0d;
+
+	/* shadcn/ui semantic tokens.
+	   components.json sets cssVariables: true, so anything pulled from the
+	   registry references these names. They are mapped onto the WordPress
+	   palette above rather than shadcn's default neutral, so a component
+	   added with `npx shadcn add` arrives already looking like WooCommerce
+	   instead of looking like shadcn. */
+	--color-background: var( --color-surface-50 );
+	--color-foreground: var( --color-ink-900 );
+	--color-card: var( --color-surface-0 );
+	--color-card-foreground: var( --color-ink-900 );
+	--color-popover: var( --color-surface-0 );
+	--color-popover-foreground: var( --color-ink-900 );
+	--color-primary: var( --color-accent-500 );
+	--color-primary-foreground: #ffffff;
+	--color-secondary: var( --color-surface-100 );
+	--color-secondary-foreground: var( --color-ink-900 );
+	--color-muted: var( --color-surface-100 );
+	--color-muted-foreground: var( --color-ink-500 );
+	--color-accent: var( --color-accent-50 );
+	--color-accent-foreground: var( --color-accent-700 );
+	--color-destructive: var( --color-danger-500 );
+	--color-destructive-foreground: #ffffff;
+	--color-border: var( --color-surface-200 );
+	--color-input: var( --color-surface-300 );
+	--color-ring: var( --color-accent-500 );
+
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 16px;
+	--radius-2xl: 20px;
+
+	--font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+		Helvetica, Arial, sans-serif;
+}
+
+/* Reset -------------------------------------------------------------------
+ *
+ * Tailwind's preflight, scoped.
+ *
+ * Every utility Tailwind generates assumes preflight has run. It cannot be
+ * imported here, because preflight targets bare elements and `*` -- loading
+ * it would reset the whole of wp-admin, every other plugin's screen included.
+ * So this is preflight's substance, confined to `.wpr-admin`.
+ *
+ * Leaving it out was the bug behind four redesigns that all "looked broken".
+ * Without it, utilities applied correctly on top of foreign base styles:
+ * headings kept core's margins and font sizes, <p> kept `margin: 1em 0`, <ul>
+ * kept its bullets and indent, and <button> kept native chrome underneath
+ * .wpr-btn. Each component was half wp-admin and half this stylesheet, which
+ * is exactly what it looked like.
+ *
+ * This matters more, not less, since the screen moved inside WooCommerce
+ * Admin: its base styles differ again from plain wp-admin's, so without a
+ * reset of our own the components inherit whichever of the two happens to
+ * reach them.
+ *
+ * Specificity note: these are all (0,1,0) or (0,2,0), the same as the
+ * component classes below, so source order decides -- which is why the reset
+ * comes first. Utilities are imported `important` and outrank both.
+ */
+
+.wpr-admin,
+.wpr-admin *,
+.wpr-admin *::before,
+.wpr-admin *::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	/* Zero-width but styled, so `border` utilities only need a width. */
+	border: 0 solid;
+}
+
+.wpr-admin h1,
+.wpr-admin h2,
+.wpr-admin h3,
+.wpr-admin h4,
+.wpr-admin h5,
+.wpr-admin h6 {
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+.wpr-admin a {
+	color: inherit;
+	text-decoration: inherit;
+}
+
+.wpr-admin b,
+.wpr-admin strong {
+	font-weight: bolder;
+}
+
+.wpr-admin ol,
+.wpr-admin ul,
+.wpr-admin menu {
+	list-style: none;
+}
+
+.wpr-admin img,
+.wpr-admin svg,
+.wpr-admin video,
+.wpr-admin canvas {
+	display: block;
+	vertical-align: middle;
+}
+
+/* Icons take the colour of the text around them.
+ *
+ * @wordpress/icons emits <Path d="..."/> with no fill attribute, and SVG's
+ * own default fill is black -- so every icon rendered black regardless of
+ * what it sat on, which on a violet primary button is exactly as wrong as it
+ * sounds. wp-admin supplies this rule for its own components; this bundle
+ * deliberately does not load that stylesheet, so it has to supply it itself.
+ */
+.wpr-admin :where( svg ) {
+	fill: currentColor;
+}
+
+.wpr-admin img,
+.wpr-admin video {
+	max-width: 100%;
+	height: auto;
+}
+
+/* wp-admin styles bare buttons and form controls; without this they arrive
+   with native chrome and core's font under whatever class we add.
+   
+   :where() is load-bearing, not decoration. Written plainly, `.wpr-admin
+   button` is (0,1,1) and outranks `.wpr-btn-primary` at (0,1,0) -- so this
+   block's `background: transparent` silently erased the fill from every
+   primary button on the screen. :where() contributes nothing to specificity,
+   leaving this at (0,1,0): still enough to beat wp-admin's bare-element
+   rules, and a tie with the component classes below, which source order
+   then resolves in their favour. */
+.wpr-admin :where( button, input, select, optgroup, textarea ) {
+	font: inherit;
+	color: inherit;
+	letter-spacing: inherit;
+	background: transparent;
+	border-radius: 0;
+	opacity: 1;
+}
+
+.wpr-admin :where( button ) {
+	cursor: pointer;
+	background-image: none;
+	box-shadow: none;
+	text-transform: none;
+	-webkit-appearance: button;
+	appearance: button;
+}
+
+.wpr-admin :where( button:disabled ) {
+	cursor: not-allowed;
+}
+
+.wpr-admin :where( textarea ) {
+	resize: vertical;
+}
+
+.wpr-admin [hidden] {
+	display: none !important;
+}
+
+/* Base -------------------------------------------------------------------- */
+
+.wpr-admin {
+	font-family: var( --font-sans );
+	color: var( --color-ink-700 );
+	-webkit-font-smoothing: antialiased;
+}
+
+.wpr-admin table {
+	border-collapse: collapse;
+}
+
+/* wp-admin styles these elements globally and unlayered; these are scoped
+   enough to win without needing !important of their own. */
+/* Matched by exclusion rather than by listing types.
+   
+   This was `input[type='text'], input[type='password'], ...`, which looks
+   equivalent and is not: React renders <input> with no type attribute unless
+   one is passed, and an attribute selector needs the attribute to be there.
+   Those inputs matched nothing here, so they fell through to the reset above
+   -- transparent, no border -- and rendered as bare text sitting on the card
+   with no box around them. */
+.wpr-admin
+	:where(
+		input:not( [ type='checkbox' ] ):not( [ type='radio' ] ):not(
+				[ type='submit' ]
+			):not( [ type='button' ] ):not( [ type='range' ] ):not(
+				[ type='file' ]
+			),
+		select,
+		textarea
+	) {
+	background-color: var( --color-surface-0 );
+	border: 1px solid var( --color-surface-300 );
+	border-radius: var( --radius-lg );
+	color: var( --color-ink-900 );
+	box-shadow: none;
+	min-height: 40px;
+	padding: 8px 14px;
+	font-size: 14px;
+	line-height: 1.4;
+	box-shadow: 0 1px 2px 0 rgb( 0 0 0 / 0.05 );
+	width: 100%;
+	max-width: 100%;
+	margin: 0;
+}
+
+.wpr-admin :where( input, select, textarea ):focus {
+	border-color: var( --color-ring );
+	box-shadow: 0 0 0 3px color-mix( in oklab, var( --color-ring ) 35%, transparent );
+	outline: 2px solid transparent;
+}
+
+.wpr-admin :where( input, textarea )::placeholder {
+	color: var( --color-ink-400 );
+}
+
+/* Motion -------------------------------------------------------------------
+ *
+ * Tailwind's animation utilities run regardless of what the reader has asked
+ * for. A whole screen of pulsing skeletons is precisely the case the
+ * preference exists for, so animation is turned off rather than merely
+ * shortened -- `animation: none` keeps the bones at their resting colour,
+ * which is still a legible placeholder.
+ *
+ * Scoped like everything else, so this cannot reach another plugin's screen.
+ */
+
+@media ( prefers-reduced-motion: reduce ) {
+	.wpr-admin *,
+	.wpr-admin *::before,
+	.wpr-admin *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* Focus --------------------------------------------------------------------
+ *
+ * One treatment for everything that can be focused.
+ *
+ * Clicking a tab used to leave a square outline behind it: anchors had no
+ * focus handling of their own, so the browser's default applied -- and
+ * browsers draw it on pointer interaction too, not only on keyboards.
+ *
+ * The fix is not to remove the indicator. A focus ring is the only thing
+ * telling someone navigating by keyboard where they are, and deleting it
+ * makes the screen unusable without a mouse. :focus-visible is the
+ * distinction that was missing: the browser raises it for keyboard and
+ * assistive input and withholds it for a plain click, which is exactly the
+ * behaviour wanted here.
+ *
+ * Applied centrally rather than per component so a tab, a link, a card and a
+ * button all answer "where am I?" the same way. Outline rather than a
+ * box-shadow ring, because an outline follows the element's own border
+ * radius and never takes part in layout -- a shadow on an element inside an
+ * `overflow: hidden` parent gets clipped, which is how half a focus ring
+ * ends up visible.
+ *
+ * Text inputs are deliberately not included. Their ring is on :focus, not
+ * :focus-visible, because clicking into a field should show it too.
+ */
+
+.wpr-admin
+	:where( a, button, summary, [ role='button' ], [ role='option' ], [ tabindex ] ):focus {
+	outline: none;
+}
+
+.wpr-admin
+	:where( a, button, summary, [ role='button' ], [ role='option' ], [ tabindex ] ):focus-visible {
+	outline: 2px solid var( --color-ring );
+	outline-offset: 2px;
+}
+
+/* Components --------------------------------------------------------------
+ *
+ * Measurements are shadcn/ui's, loosened a step: 40px controls rather than
+ * 36, 14px text, 12-16px corners, and a soft shadow carrying the elevation
+ * so a card reads as a surface rather than as a box drawn with a grey line.
+ * wp-admin's 4px corners and hard hairlines are most of what reads as dated.
+ */
+
+.wpr-btn {
+	@apply inline-flex h-10 shrink-0 cursor-pointer items-center justify-center
+		gap-2 whitespace-nowrap rounded-lg border border-transparent px-4
+		text-sm font-medium transition-all
+		disabled:pointer-events-none disabled:opacity-50;
+}
+
+.wpr-btn-primary {
+	@apply bg-primary text-primary-foreground
+		shadow-[0_1px_2px_0_rgba(76,29,149,0.25)]
+		hover:bg-accent-600 hover:shadow-[0_4px_12px_0_rgba(108,50,232,0.3)];
+}
+
+.wpr-btn-secondary {
+	@apply border-border bg-card text-foreground shadow-xs
+		hover:border-accent-200 hover:bg-accent-50 hover:text-accent-700;
+}
+
+.wpr-btn-danger {
+	@apply border-border bg-card text-destructive shadow-xs
+		hover:border-danger-500/30 hover:bg-danger-50;
+}
+
+.wpr-btn-destructive {
+	@apply bg-destructive text-destructive-foreground shadow-sm
+		hover:bg-danger-700;
+}
+
+.wpr-btn-ghost {
+	@apply h-9 rounded-lg px-2.5 text-muted-foreground
+		hover:bg-accent-50 hover:text-accent-700;
+}
+
+.wpr-card {
+	@apply rounded-2xl border border-border bg-card text-card-foreground
+		shadow-[0_1px_2px_0_rgba(16,24,40,0.04),0_1px_3px_0_rgba(16,24,40,0.04)];
+}
+
+.wpr-label {
+	@apply mb-2 flex select-none items-center gap-2 text-sm font-medium
+		leading-none text-foreground;
+}
+
+.wpr-hint {
+	@apply mt-2 block text-[13px] leading-relaxed text-muted-foreground;
+}
+
+.wpr-badge {
+	@apply inline-flex w-fit shrink-0 items-center justify-center gap-1
+		overflow-hidden whitespace-nowrap rounded-full border px-2.5 py-1
+		text-[11px] font-semibold uppercase tracking-wide;
+}
+
+/* A badge holding a name rather than a status.
+ *
+ * Uppercasing a status is fine -- PAUSED, LIVE, SAVED are labels. Uppercasing
+ * an account the merchant named turns "Account test ffec" into shouting, and
+ * loses the capitalisation they chose. */
+.wpr-badge-name {
+	@apply normal-case tracking-normal;
+}
+
+.wpr-badge-accent {
+	@apply border-transparent bg-accent text-accent-foreground;
+}
+
+.wpr-badge-success {
+	@apply border-transparent bg-success-50 text-success-700;
+}
+
+.wpr-badge-warning {
+	@apply border-transparent bg-warning-50 text-warning-700;
+}
+
+.wpr-badge-danger {
+	@apply border-transparent bg-danger-50 text-danger-700;
+}
+
+.wpr-badge-neutral {
+	@apply border-transparent bg-muted text-muted-foreground;
+}
+
+.wpr-chip {
+	@apply inline-flex items-center gap-1 rounded-lg border border-transparent
+		bg-accent py-1 pl-2.5 pr-1.5 text-xs font-medium text-accent-foreground;
+}
+
+.wpr-chip-remove {
+	@apply flex h-4 w-4 cursor-pointer items-center justify-center rounded
+		text-sm leading-none opacity-60 hover:bg-accent-100 hover:opacity-100;
+}
+
+/* A product-looking icon tile: the reference uses these everywhere, and they
+   do most of the work of making a dense admin list feel designed. */
+.wpr-icon-tile {
+	@apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl
+		bg-accent-50 text-accent-600;
+}

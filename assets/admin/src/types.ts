@@ -1,0 +1,165 @@
+/**
+ * Shapes returned by the wpr/v1 REST API.
+ *
+ * Hand-written rather than generated, and deliberately kept narrow: these
+ * mirror the presenters in src/Rest, which are the contract. If a field
+ * appears here that no presenter emits, the admin is reading something that
+ * does not exist.
+ *
+ * Note what is absent: there is no `secrets` field anywhere. Credentials are
+ * write-only over the API, so the admin can report whether an account is
+ * configured and can replace its keys, but has no type in which to hold one.
+ */
+
+export type MatchType = 'all' | 'any';
+
+export interface CredentialField {
+	label: string;
+	secret: boolean;
+	required: boolean;
+	help: string;
+}
+
+export interface Provider {
+	id: string;
+	label: string;
+	credential_fields: Record< string, CredentialField >;
+	supports_refunds: boolean;
+	supports_webhooks: boolean;
+}
+
+export interface Connection {
+	uuid: string;
+	provider_id: string;
+	label: string;
+	enabled: boolean;
+	is_default: boolean;
+	supported_currencies: string[];
+	supported_countries: string[];
+	has_credentials: boolean;
+	/** Which key set takes payments: 'test' or 'live'. */
+	mode: 'test' | 'live';
+	/** Modes that have credentials stored. */
+	stored_modes: Array< 'test' | 'live' >;
+	public_config: Record< string, unknown >;
+	webhook_url: string;
+}
+
+export interface ConditionAssignment {
+	condition_id: string;
+	value: unknown;
+}
+
+export interface Rule {
+	uuid: string;
+	label: string;
+	position: number;
+	enabled: boolean;
+	connection_uuid: string;
+	match_type: MatchType;
+	conditions: ConditionAssignment[];
+}
+
+/**
+ * One field in a condition's value schema.
+ *
+ * The builder renders from this without knowing what the condition means,
+ * which is what lets an add-on's condition appear with no UI code shipped
+ * for it.
+ */
+export interface SchemaField {
+	type: 'string' | 'array' | 'integer' | 'object';
+	label?: string;
+	help?: string;
+	required?: boolean;
+	enum?: string[];
+	default?: string;
+	format?: string;
+	items?: { type: string; format?: string };
+	appliesTo?: Record< string, string >;
+}
+
+export interface ConditionSchema {
+	type: 'object';
+	fields: Record< string, SchemaField >;
+}
+
+export interface ConditionDefinition {
+	id: string;
+	label: string;
+	schema: ConditionSchema;
+}
+
+export type TraceOutcome =
+	| 'matched'
+	| 'not_matched'
+	| 'disabled'
+	| 'connection_unusable'
+	| 'unevaluatable';
+
+export interface TraceEntry {
+	rule_uuid: string | null;
+	rule_label: string;
+	outcome: TraceOutcome;
+	detail: string;
+}
+
+export type Reason =
+	| 'rule_matched'
+	| 'default_connection'
+	| 'no_rule_matched'
+	| 'no_eligible_connection';
+
+export interface Decision {
+	routed: boolean;
+	connection_uuid: string | null;
+	rule_uuid: string | null;
+	reason: Reason;
+	context_hash: string;
+	trace: TraceEntry[];
+}
+
+export interface SimulationResult {
+	decision: Decision;
+	context: Record< string, unknown >;
+}
+
+/**
+ * One extension offered on the home screen.
+ *
+ * Validated server-side before it reaches here -- an entry missing an id,
+ * title or usable URL is dropped rather than sent -- so this shape can be
+ * trusted without re-checking every field at the point of render.
+ */
+export interface PromotedExtension {
+	id: string;
+	title: string;
+	description: string;
+	url: string;
+	badge: string;
+	active: boolean;
+	/** 'provider' for a payment service, otherwise 'feature'. */
+	kind: 'provider' | 'feature';
+}
+
+/**
+ * Injected by the PHP side via wp_add_inline_script.
+ */
+export interface AdminSettings {
+	restUrl: string;
+	nonce: string;
+	storeCurrency: string;
+	/** The store's base country, e.g. IN. '' when unknown. */
+	storeCountry: string;
+	/** Promoted extensions, from the wpr_promoted_extensions filter. */
+	extensions: PromotedExtension[];
+	/** Current user's display name, or '' to omit the greeting. */
+	userName: string;
+	docsUrl: string;
+	/** Every country WooCommerce knows, as code => name. */
+	countries: Record< string, string >;
+	/** Every currency WooCommerce knows, as code => name. */
+	currencies: Record< string, string >;
+	/** Product categories, as id => "Parent → Child". */
+	categories: Record< string, string >;
+}

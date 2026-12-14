@@ -4,7 +4,7 @@
 
     <file>src</file>
     <file>tests</file>
-    <file>woocommerce-payment-router.php</file>
+    <file>payment-router-for-woocommerce.php</file>
     <file>uninstall.php</file>
 
     <exclude-pattern>*/vendor/*</exclude-pattern>
@@ -24,8 +24,20 @@
              with WordPress's class-foo.php convention. PSR-4 wins: it is what
              Composer and every static analysis tool expect. -->
         <exclude name="WordPress.Files.FileName"/>
-        <!-- Short array syntax is used throughout. -->
+        <!-- Short array syntax is used throughout. Both names are listed on
+             purpose: the sniff moved from Generic to Universal, and for a
+             while only the old name was excluded here, so the rule fired 921
+             times against a style the project had already chosen. -->
         <exclude name="Generic.Arrays.DisallowShortArraySyntax"/>
+        <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+
+        <!-- camelCase methods, properties and variables, for the same reason
+             FileName is excluded above: this is a PSR-4 codebase with strict
+             types and typed properties, and WordPress-Core naming would leave
+             it half in one convention and half in the other. The choice is
+             deliberate and applies throughout. -->
+        <exclude name="WordPress.NamingConventions.ValidFunctionName"/>
+        <exclude name="WordPress.NamingConventions.ValidVariableName"/>
     </rule>
 
     <rule ref="WordPress.NamingConventions.PrefixAllGlobals">
@@ -40,7 +52,7 @@
     <rule ref="WordPress.WP.I18n">
         <properties>
             <property name="text_domain" type="array">
-                <element value="woocommerce-payment-router"/>
+                <element value="payment-router-for-woocommerce"/>
             </property>
         </properties>
     </rule>

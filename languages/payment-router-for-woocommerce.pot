@@ -1,0 +1,323 @@
+# Copyright (C) 2026 Shad Azmi
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Payment Router for WooCommerce 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/payment-router-for-woocommerce/\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-14 15:55\n"
+"X-Domain: payment-router-for-woocommerce\n"
+
+#. translators: 1: card brand, 2: last four digits.
+#: src/Admin/OrderRoutingPanel.php:213
+msgid "%1$s ending %2$s"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:102
+msgid "Account"
+msgstr ""
+
+#. translators: %s: link to the Payment Router screen.
+#: src/Platform/WordPress/Checkout/RouterGateway.php:114
+msgid "Accounts, rules and credentials are configured on the %s screen."
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:121 src/Platform/WordPress/Checkout/BlocksPaymentMethod.php:97 src/Platform/WordPress/Checkout/RouterGateway.php:99
+msgid "Card"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:147
+msgid "Cart fingerprint"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:144
+msgid "Charge"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:103
+msgid "Decided by"
+msgstr ""
+
+#. translators: %s: account identifier.
+#: src/Admin/OrderRoutingPanel.php:231
+msgid "Deleted account (%s)"
+msgstr ""
+
+#. translators: %s: rule identifier.
+#: src/Admin/OrderRoutingPanel.php:258
+msgid "Deleted rule (%s)"
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:103
+msgid "Description"
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:87
+msgid "Enable routed card payments"
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:85
+msgid "Enable/Disable"
+msgstr ""
+
+#. translators: %s: last four digits.
+#: src/Admin/OrderRoutingPanel.php:206
+msgid "Ending %s"
+msgstr ""
+
+#: src/Platform/WordPress/StoreApi/CartExtension.php:156
+msgid "Fingerprint of the cart facts this decision was made from."
+msgstr ""
+
+#: src/Platform/WordPress/StoreApi/CartExtension.php:150
+msgid "Identifier of the account this cart would settle to."
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:110
+msgid "Live"
+msgstr ""
+
+#: src/Admin/AdminPage.php:280
+msgid "Loading…"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:109
+msgid "Mode"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:127
+msgid "Net to account"
+msgstr ""
+
+#: src/Rest/ConnectionsController.php:322
+msgid "No connection with that identifier."
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:244
+msgid "No rule matched — used the default account"
+msgstr ""
+
+#: src/Rest/RulesController.php:239
+msgid "No rule with that identifier."
+msgstr ""
+
+#: src/Platform/WordPress/StoreApi/CartExtension.php:162
+msgid "Non-secret data the browser needs to present this provider."
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:138
+msgid "None recorded"
+msgstr ""
+
+#: src/Platform/WordPress/Webhooks/WebhookController.php:84 src/Platform/WordPress/Webhooks/WebhookController.php:90 src/Rest/CheckoutController.php:88
+msgid "Not found."
+msgstr ""
+
+#: src/Admin/AdminPage.php:101 src/Admin/AdminPage.php:102 src/Admin/AdminPage.php:196 src/Platform/WordPress/Checkout/RouterGateway.php:38 src/Platform/WordPress/Checkout/RouterGateway.php:118
+msgid "Payment Router"
+msgstr ""
+
+#: payment-router-for-woocommerce.php:88 src/Admin/AdminPage.php:303
+msgid "Payment Router for WooCommerce"
+msgstr ""
+
+#. translators: %s: provider's payment reference.
+#: src/Platform/WordPress/Checkout/RouterGateway.php:203
+msgid "Payment approved. Provider reference: %s"
+msgstr ""
+
+#: src/Platform/WordPress/Webhooks/WebhookProcessor.php:72
+msgid "Payment confirmed by the provider."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/PaymentConfirmer.php:165
+msgid "Payment confirmed with the provider after the customer completed authentication."
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:69
+msgid "Payment routing"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:126
+msgid "Provider fee"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:137
+msgid "Provider reference"
+msgstr ""
+
+#. translators: %s: provider's refund reference.
+#: src/Platform/WordPress/Checkout/RouterGateway.php:324
+msgid "Refunded through the payment router. Provider reference: %s"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:280 src/Admin/OrderRoutingPanel.php:287
+msgid "Routed to"
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:39
+msgid "Routes each payment to the account your rules select. Configure it under WooCommerce → Payment Router."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:110
+msgid "Routing"
+msgstr ""
+
+#: src/Admin/AdminPage.php:83
+msgid "Settings"
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:105
+msgid "Shown under the title at checkout. Leave empty for none."
+msgstr ""
+
+#: src/Platform/WordPress/Webhooks/WebhookController.php:186
+msgid "Signature verification failed."
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:176
+msgid "Some of this refers to configuration that has since been deleted, so the names above are reconstructed from identifiers."
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:111
+msgid "Test"
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:141 src/Platform/WordPress/Checkout/RouterGateway.php:292
+msgid "That order could not be found."
+msgstr ""
+
+#: src/Rest/RulesController.php:172
+msgid "The \"order\" field must be a non-empty array of rule identifiers."
+msgstr ""
+
+#: src/Rest/RulesController.php:183
+msgid "The \"order\" field must contain rule identifiers."
+msgstr ""
+
+#: src/Rest/ConnectionsController.php:244
+msgid "The \"secrets\" field must be a non-empty object."
+msgstr ""
+
+#: src/Rest/ConnectionsController.php:340 src/Rest/RulesController.php:253
+msgid "The change could not be saved."
+msgstr ""
+
+#: src/Platform/WordPress/Webhooks/WebhookProcessor.php:118
+msgid "The customer disputed this payment with their bank. Respond in the provider dashboard."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:338
+msgid "The payment could not be completed."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/PaymentCoordinator.php:224
+msgid "The payment could not be completed. Please try again."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:147 src/Platform/WordPress/Checkout/RouterGateway.php:298
+msgid "The payment router is not available."
+msgstr ""
+
+#: src/Platform/WordPress/Webhooks/WebhookProcessor.php:82
+msgid "The provider reported a failed payment attempt after this order was paid."
+msgstr ""
+
+#. translators: %s: refunded amount, or "unknown amount".
+#: src/Platform/WordPress/Webhooks/WebhookProcessor.php:108
+msgid "The provider reported a refund of %s. It was not made through WooCommerce, so no refund record was created here."
+msgstr ""
+
+#: src/Platform/WordPress/Webhooks/WebhookProcessor.php:90
+msgid "The provider reported that the payment failed."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/PaymentConfirmer.php:142
+msgid "The provider reported that the payment was not completed."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RefundCoordinator.php:122 src/Platform/WordPress/Checkout/RouterGateway.php:316
+msgid "The refund could not be completed."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/PaymentCoordinator.php:121 src/Platform/WordPress/Checkout/PaymentCoordinator.php:302
+msgid "This order cannot be paid for right now."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RefundCoordinator.php:183
+msgid "This order cannot be refunded automatically. Refund it in the provider dashboard instead."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/PaymentConfirmer.php:69
+msgid "This order has no payment to confirm."
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:92
+msgid "This order was not routed by the payment router."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:96
+msgid "Title"
+msgstr ""
+
+#: src/Admin/OrderRoutingPanel.php:169
+msgid "View provider receipt"
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/RouterGateway.php:98
+msgid "What the customer sees at checkout."
+msgstr ""
+
+#: src/Platform/WordPress/StoreApi/CartExtension.php:138
+msgid "Whether this cart can currently be routed to an account."
+msgstr ""
+
+#: src/Platform/WordPress/StoreApi/CartExtension.php:144
+msgid "Why the cart can or cannot be routed."
+msgstr ""
+
+#: src/Admin/AdminPage.php:230
+msgid "You are not allowed to configure payment routing."
+msgstr ""
+
+#: src/Platform/WordPress/Checkout/PaymentCoordinator.php:127
+msgid "Your cart changed while you were paying. Please review it and try again."
+msgstr ""
+
+#: src/Platform/WordPress/Webhooks/WebhookProcessor.php:109
+msgid "an unknown amount"
+msgstr ""
+
+#: src/Platform/WordPress/Requirements.php:35
+msgid "could not determine the installed WooCommerce version."
+msgstr ""
+
+#: src/Admin/AdminPage.php:304
+msgid "has no admin build. Run \"npm install && npm run build\" in the plugin directory."
+msgstr ""
+
+#: payment-router-for-woocommerce.php:127
+msgid "is missing its dependencies. Run \"composer install\" in the plugin directory."
+msgstr ""
+
+#. translators: 1: required PHP version, 2: current PHP version
+#: payment-router-for-woocommerce.php:103
+msgid "requires PHP %1$s or newer. This site runs PHP %2$s."
+msgstr ""
+
+#. translators: 1: required WooCommerce version, 2: installed WooCommerce version
+#: src/Platform/WordPress/Requirements.php:43
+msgid "requires WooCommerce %1$s or newer. This site runs WooCommerce %2$s."
+msgstr ""
+
+#: src/Platform/WordPress/Requirements.php:24
+msgid "requires WooCommerce to be installed and active."
+msgstr ""
+
+#. translators: 1: required WordPress version, 2: current WordPress version
+#: payment-router-for-woocommerce.php:115
+msgid "requires WordPress %1$s or newer. This site runs WordPress %2$s."
+msgstr ""

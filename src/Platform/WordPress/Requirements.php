@@ -21,7 +21,7 @@ final class Requirements {
 	public static function check( array $requirements ): RequirementsResult {
 		if ( ! class_exists( 'WooCommerce', false ) && ! defined( 'WC_VERSION' ) ) {
 			return RequirementsResult::failed(
-				__( 'requires WooCommerce to be installed and active.', 'woocommerce-payment-router' )
+				__( 'requires WooCommerce to be installed and active.', 'payment-router-for-woocommerce' )
 			);
 		}
 
@@ -32,7 +32,7 @@ final class Requirements {
 			// unsupported rather than guessing -- every integration point this
 			// plugin uses is version-sensitive.
 			return RequirementsResult::failed(
-				__( 'could not determine the installed WooCommerce version.', 'woocommerce-payment-router' )
+				__( 'could not determine the installed WooCommerce version.', 'payment-router-for-woocommerce' )
 			);
 		}
 
@@ -40,7 +40,7 @@ final class Requirements {
 			return RequirementsResult::failed(
 				sprintf(
 					/* translators: 1: required WooCommerce version, 2: installed WooCommerce version */
-					__( 'requires WooCommerce %1$s or newer. This site runs WooCommerce %2$s.', 'woocommerce-payment-router' ),
+					__( 'requires WooCommerce %1$s or newer. This site runs WooCommerce %2$s.', 'payment-router-for-woocommerce' ),
 					$requirements['wc'],
 					$installed
 				)

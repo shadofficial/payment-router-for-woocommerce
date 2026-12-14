@@ -65,12 +65,9 @@ final class OpenSslSecretStoreTest extends TestCase {
 	}
 
 	public function test_tampered_ciphertext_is_rejected(): void {
-		$envelope = $this->store->encrypt( 'secret' );
-		$tampered = substr( $envelope, 0, -1 ) . ( str_ends_with( $envelope, 'A' ) ? 'B' : 'A' );
-
 		$this->expectException( CryptoException::class );
 
-		$this->store->decrypt( $tampered );
+		$this->store->decrypt( $this->tamper( $this->store->encrypt( 'secret' ) ) );
 	}
 
 	public function test_a_different_key_cannot_decrypt(): void {
@@ -131,13 +128,38 @@ final class OpenSslSecretStoreTest extends TestCase {
 		$other    = new OpenSslSecretStore( StaticKeyProvider::random() );
 
 		$wrongKey = $this->captureMessage( fn (): string => $other->decrypt( $envelope ) );
-		$tampered = $this->captureMessage(
-			fn (): string => $this->store->decrypt(
-				substr( $envelope, 0, -1 ) . ( str_ends_with( $envelope, 'A' ) ? 'B' : 'A' )
-			)
-		);
+		$tampered = $this->captureMessage( fn (): string => $this->store->decrypt( $this->tamper( $envelope ) ) );
 
 		$this->assertSame( $wrongKey, $tampered );
+	}
+
+	/**
+	 * Flip one bit of the authentication tag.
+	 *
+	 * Both of these tests used to alter the last character of the envelope
+	 * instead, which failed roughly one run in four for a reason that has
+	 * nothing to do with the cipher: base64 encodes the final group with
+	 * spare bits, and a decoder ignores them. The payload here ends in a
+	 * one-byte group, so the last character carries four ignored bits, and
+	 * swapping it for 'A' left the decoded bytes identical about 15 times in
+	 * 64. Nothing had been tampered with, GCM correctly accepted it, and the
+	 * test called the cipher flaky.
+	 *
+	 * Working on the decoded bytes makes the change real, so the assertion is
+	 * now about the cipher rather than about base64.
+	 */
+	private function tamper( string $envelope ): string {
+		[ $version, $payload ] = explode( '.', $envelope, 2 );
+
+		$binary = base64_decode( strtr( $payload, '-_', '+/' ), true );
+
+		self::assertIsString( $binary, 'The envelope should carry decodable base64url.' );
+
+		// Byte 12 is the first byte of the tag: after the 12-byte IV, and
+		// always present whatever the plaintext length.
+		$binary[12] = chr( ord( $binary[12] ) ^ 0x01 );
+
+		return $version . '.' . rtrim( strtr( base64_encode( $binary ), '+/', '-_' ), '=' );
 	}
 
 	/**

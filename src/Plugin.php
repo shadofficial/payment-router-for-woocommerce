@@ -3,16 +3,73 @@ declare( strict_types=1 );
 
 namespace WPR;
 
+use Throwable;
+use WPR\Admin\AdminPage;
+use WPR\Admin\OrderRoutingPanel;
+use WPR\Admin\PromotedExtensions;
+use WPR\Contracts\ConditionRegistryInterface;
+use WPR\Contracts\ProviderRegistryInterface;
+use WPR\Contracts\ConnectionDirectoryInterface;
 use WPR\Contracts\Hooks;
+use WPR\Persistence\ConnectionMapper;
+use WPR\Persistence\ConnectionRepository;
+use WPR\Persistence\CredentialStore;
+use WPR\Persistence\RuleMapper;
+use WPR\Persistence\RuleRepository;
+use WPR\Persistence\WebhookEventRepository;
+use WPR\Persistence\Schema\Migrations\CreateConnectionsTable;
+use WPR\Persistence\Schema\Migrations\CreateRuleConditionsTable;
+use WPR\Persistence\Schema\Migrations\CreateRulesTable;
+use WPR\Persistence\Schema\Migrations\CreateWebhookEventsTable;
 use WPR\Persistence\Schema\Migrator;
 use WPR\Platform\WordPress\Crypto\WpConfigKeyProvider;
+use WPR\Payments\FakeProvider;
+use WPR\Payments\Stripe\StripeClient;
+use WPR\Payments\Stripe\StripeProvider;
+use WPR\Payments\Stripe\StripeWebhookVerifier;
+use WPR\Payments\ProviderRegistry;
+use WPR\Platform\WordPress\Checkout\BlocksPaymentMethod;
+use WPR\Platform\WordPress\Checkout\PaymentConfirmer;
+use WPR\Platform\WordPress\Checkout\PaymentCoordinator;
+use WPR\Platform\WordPress\Checkout\ReturnConfirmation;
+use WPR\Platform\WordPress\Checkout\RefundCoordinator;
+use WPR\Platform\WordPress\Checkout\RouterGateway;
+use WPR\Platform\WordPress\Checkout\ProvisionalDecisionStore;
+use WPR\Platform\WordPress\Checkout\SessionDecisionStore;
+use WPR\Platform\WordPress\Http\WordPressHttpClient;
 use WPR\Platform\WordPress\Logging\WooCommerceLogHandler;
+use WPR\Platform\WordPress\Routing\ContextFactory;
+use WPR\Platform\WordPress\Routing\RoutingService;
+use WPR\Platform\WordPress\StoreApi\CartExtension;
+use WPR\Platform\WordPress\Webhooks\WebhookController;
+use WPR\Platform\WordPress\Webhooks\WebhookProcessor;
+use WPR\Rest\CheckoutController;
+use WPR\Rest\ConditionsController;
+use WPR\Rest\ConnectionPresenter;
+use WPR\Rest\ConnectionRequest;
+use WPR\Rest\ConnectionsController;
+use WPR\Rest\DecisionPresenter;
+use WPR\Rest\ProvidersController;
+use WPR\Rest\RestRoutes;
+use WPR\Rest\RulePresenter;
+use WPR\Rest\RuleRequest;
+use WPR\Rest\RulesController;
+use WPR\Rest\SimulationRequest;
+use WPR\Rest\SimulatorController;
+use WPR\Routing\ConditionRegistry;
+use WPR\Routing\Conditions\CountryCondition;
+use WPR\Routing\Conditions\CurrencyCondition;
+use WPR\Routing\Conditions\OrderTotalCondition;
+use WPR\Routing\Conditions\ProductCategoryCondition;
+use WPR\Routing\RoutingEngine;
+use WPR\Routing\RuleEvaluator;
 use WPR\Support\Clock\ClockInterface;
 use WPR\Support\Clock\SystemClock;
 use WPR\Support\Container;
 use WPR\Support\Crypto\KeyProviderInterface;
 use WPR\Support\Crypto\OpenSslSecretStore;
 use WPR\Support\Crypto\SecretStoreInterface;
+use WPR\Support\Http\HttpClientInterface;
 use WPR\Support\Logging\LogHandlerInterface;
 use WPR\Support\Logging\LogLevel;
 use WPR\Support\Logging\Logger;
@@ -61,11 +118,16 @@ final class Plugin {
 		/**
 		 * Fires once the plugin has finished wiring itself.
 		 *
+		 * The connection directory is passed because an add-on's own settings
+		 * screens need to list the merchant's accounts, and there is no other
+		 * supported way to reach them from PHP.
+		 *
 		 * @since 0.1.0
 		 *
-		 * @param string $version Plugin version.
+		 * @param string                       $version     Plugin version.
+		 * @param ConnectionDirectoryInterface $connections Every configured account, read-only.
 		 */
-		do_action( Hooks::BOOTED, $version );
+		do_action( Hooks::BOOTED, $version, $container->typed( ConnectionRepository::class ) );
 
 		return $plugin;
 	}
@@ -116,8 +178,7 @@ final class Plugin {
 	/**
 	 * Wire the object graph.
 	 *
-	 * Phase 0 registers the cross-cutting services only. Routing, persistence,
-	 * REST and the Stripe provider are added here as their phases land.
+	 * Phase 7 adds refunds and webhooks.
 	 */
 	private function registerServices(): void {
 		$container = $this->container;
@@ -164,10 +225,362 @@ final class Plugin {
 		$container->set(
 			Migrator::class,
 			static fn ( Container $c ): Migrator => new Migrator(
-				// Migrations are registered in Phase 2.
-				[],
+				// Ordered by version string, not by position in this list --
+				// Migrator sorts. Listed in creation order for readability.
+				[
+					new CreateConnectionsTable(),
+					new CreateRulesTable(),
+					new CreateRuleConditionsTable(),
+					new CreateWebhookEventsTable(),
+				],
 				$c->typed( LoggerInterface::class ),
 				$c->typed( ClockInterface::class )
+			)
+		);
+
+		$container->set(
+			ConnectionMapper::class,
+			static fn (): ConnectionMapper => new ConnectionMapper()
+		);
+
+		$container->set(
+			RuleMapper::class,
+			static fn (): RuleMapper => new RuleMapper()
+		);
+
+		$container->set(
+			ConnectionRepository::class,
+			static fn ( Container $c ): ConnectionRepository => new ConnectionRepository(
+				$c->typed( ConnectionMapper::class ),
+				$c->typed( LoggerInterface::class ),
+				$c->typed( ClockInterface::class )
+			)
+		);
+
+		$container->set(
+			RuleRepository::class,
+			static fn ( Container $c ): RuleRepository => new RuleRepository(
+				$c->typed( RuleMapper::class ),
+				$c->typed( LoggerInterface::class ),
+				$c->typed( ClockInterface::class )
+			)
+		);
+
+		// Credentials are wired separately from the connection repository so
+		// that the dependency graph itself shows which collaborators can reach
+		// a secret. Only this service holds the SecretStore.
+		$container->set(
+			CredentialStore::class,
+			static fn ( Container $c ): CredentialStore => new CredentialStore(
+				$c->typed( SecretStoreInterface::class ),
+				$c->typed( LoggerInterface::class ),
+				$c->typed( ClockInterface::class )
+			)
+		);
+
+		// REST. None of this is constructed unless rest_api_init fires, so a
+		// cart request pays nothing for its existence.
+		$container->set( ConnectionPresenter::class, static fn (): ConnectionPresenter => new ConnectionPresenter() );
+		$container->set( RulePresenter::class, static fn (): RulePresenter => new RulePresenter() );
+		$container->set( DecisionPresenter::class, static fn (): DecisionPresenter => new DecisionPresenter() );
+		$container->set( ConnectionRequest::class, static fn (): ConnectionRequest => new ConnectionRequest() );
+		$container->set( RuleRequest::class, static fn (): RuleRequest => new RuleRequest() );
+		$container->set( SimulationRequest::class, static fn (): SimulationRequest => new SimulationRequest() );
+
+		$container->set(
+			ConnectionsController::class,
+			static fn ( Container $c ): ConnectionsController => new ConnectionsController(
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( CredentialStore::class ),
+				$c->typed( ConnectionPresenter::class ),
+				$c->typed( ConnectionRequest::class ),
+				$c->typed( ProviderRegistryInterface::class )
+			)
+		);
+
+		$container->set(
+			RulesController::class,
+			static fn ( Container $c ): RulesController => new RulesController(
+				$c->typed( RuleRepository::class ),
+				$c->typed( RulePresenter::class ),
+				$c->typed( RuleRequest::class )
+			)
+		);
+
+		$container->set(
+			ConditionsController::class,
+			static fn ( Container $c ): ConditionsController => new ConditionsController(
+				$c->typed( ConditionRegistryInterface::class )
+			)
+		);
+
+		$container->set(
+			ProvidersController::class,
+			static fn ( Container $c ): ProvidersController => new ProvidersController(
+				$c->typed( ProviderRegistryInterface::class )
+			)
+		);
+
+		$container->set(
+			SimulatorController::class,
+			static fn ( Container $c ): SimulatorController => new SimulatorController(
+				$c->typed( RoutingEngine::class ),
+				$c->typed( RuleRepository::class ),
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( SimulationRequest::class ),
+				$c->typed( DecisionPresenter::class )
+			)
+		);
+
+		$container->set(
+			CheckoutController::class,
+			static fn ( Container $c ): CheckoutController => new CheckoutController(
+				$c->typed( PaymentConfirmer::class )
+			)
+		);
+
+		$container->set(
+			RestRoutes::class,
+			static fn ( Container $c ): RestRoutes => new RestRoutes(
+				$c->typed( WebhookController::class ),
+				$c->typed( ConnectionsController::class ),
+				$c->typed( RulesController::class ),
+				$c->typed( ConditionsController::class ),
+				$c->typed( ProvidersController::class ),
+				$c->typed( SimulatorController::class ),
+				$c->typed( CheckoutController::class )
+			)
+		);
+
+		$container->set(
+			HttpClientInterface::class,
+			static fn (): HttpClientInterface => new WordPressHttpClient()
+		);
+
+		$container->set(
+			StripeClient::class,
+			static fn ( Container $c ): StripeClient => new StripeClient(
+				$c->typed( HttpClientInterface::class )
+			)
+		);
+
+		// Providers. Built-ins first, then add-ons, so a duplicate id fails at
+		// registration rather than quietly at payment time.
+		$container->set(
+			ProviderRegistryInterface::class,
+			static function ( Container $c ): ProviderRegistryInterface {
+				$registry = new ProviderRegistry();
+
+				$registry->register(
+					new StripeProvider(
+						$c->typed( StripeClient::class ),
+						new StripeWebhookVerifier(),
+						$c->typed( ClockInterface::class )
+					)
+				);
+
+				// The fake provider is opt-in. It takes no money, so its
+				// presence on a live store would be a way to complete an order
+				// without paying for it.
+				if ( defined( 'WPR_ENABLE_FAKE_PROVIDER' ) && true === constant( 'WPR_ENABLE_FAKE_PROVIDER' ) ) {
+					$registry->register( new FakeProvider() );
+				}
+
+				// Contained for the same reason as REGISTER_CONDITIONS above.
+				try {
+					do_action( Hooks::REGISTER_PROVIDERS, $registry );
+				} catch ( Throwable $error ) {
+					error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the logger needs the container, which is still being built.
+						sprintf(
+							'[wpr] A plugin failed to register a payment provider: %s',
+							$error->getMessage()
+						)
+					);
+				}
+
+				return $registry;
+			}
+		);
+
+		$container->set(
+			ContextFactory::class,
+			static fn ( Container $c ): ContextFactory => new ContextFactory(
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			RoutingService::class,
+			static fn ( Container $c ): RoutingService => new RoutingService(
+				$c->typed( RoutingEngine::class ),
+				$c->typed( RuleRepository::class ),
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( ContextFactory::class ),
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			ProvisionalDecisionStore::class,
+			static fn (): ProvisionalDecisionStore => new SessionDecisionStore()
+		);
+
+		$container->set(
+			CartExtension::class,
+			static fn ( Container $c ): CartExtension => new CartExtension(
+				$c->typed( RoutingService::class ),
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( CredentialStore::class ),
+				$c->typed( ProviderRegistryInterface::class ),
+				$c->typed( ProvisionalDecisionStore::class ),
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			PaymentCoordinator::class,
+			static fn ( Container $c ): PaymentCoordinator => new PaymentCoordinator(
+				$c->typed( RoutingService::class ),
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( CredentialStore::class ),
+				$c->typed( ProviderRegistryInterface::class ),
+				$c->typed( ProvisionalDecisionStore::class ),
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			PaymentConfirmer::class,
+			static fn ( Container $c ): PaymentConfirmer => new PaymentConfirmer(
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( CredentialStore::class ),
+				$c->typed( ProviderRegistryInterface::class ),
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			ReturnConfirmation::class,
+			static fn ( Container $c ): ReturnConfirmation => new ReturnConfirmation(
+				$c->typed( PaymentConfirmer::class )
+			)
+		);
+
+		$container->set(
+			RefundCoordinator::class,
+			static fn ( Container $c ): RefundCoordinator => new RefundCoordinator(
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( CredentialStore::class ),
+				$c->typed( ProviderRegistryInterface::class ),
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			WebhookEventRepository::class,
+			static fn ( Container $c ): WebhookEventRepository => new WebhookEventRepository(
+				$c->typed( ClockInterface::class )
+			)
+		);
+
+		$container->set(
+			WebhookProcessor::class,
+			static fn ( Container $c ): WebhookProcessor => new WebhookProcessor(
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			WebhookController::class,
+			static fn ( Container $c ): WebhookController => new WebhookController(
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( CredentialStore::class ),
+				$c->typed( ProviderRegistryInterface::class ),
+				$c->typed( WebhookEventRepository::class ),
+				$c->typed( WebhookProcessor::class ),
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			OrderRoutingPanel::class,
+			static fn ( Container $c ): OrderRoutingPanel => new OrderRoutingPanel(
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( RuleRepository::class )
+			)
+		);
+
+		$container->set(
+			PromotedExtensions::class,
+			static fn (): PromotedExtensions => new PromotedExtensions()
+		);
+
+		$container->set(
+			AdminPage::class,
+			fn ( Container $c ): AdminPage => new AdminPage(
+				$this->pluginFile,
+				$this->version,
+				$c->typed( PromotedExtensions::class )
+			)
+		);
+
+		// Built-in conditions first, then add-ons, so that an add-on can see
+		// what already exists and a duplicate id fails loudly at registration
+		// rather than quietly at evaluation.
+		//
+		// Resolved lazily: a request that never reaches checkout never builds
+		// the registry, and REGISTER_CONDITIONS never fires.
+		$container->set(
+			ConditionRegistry::class,
+			static function (): ConditionRegistry {
+				$registry = new ConditionRegistry();
+
+				$registry->register( new CurrencyCondition() );
+				$registry->register( new CountryCondition() );
+				$registry->register( new OrderTotalCondition() );
+				$registry->register( new ProductCategoryCondition() );
+
+				// An add-on registering a duplicate id throws, and an
+				// exception escaping do_action() here would fatal every
+				// request on the site. One badly written add-on must not take
+				// a store down -- the same rule RuleEvaluator applies to a
+				// condition that throws during evaluation.
+				//
+				// WordPress offers no way to isolate individual callbacks, so
+				// a throw does stop the add-ons queued after it. That is worse
+				// than nothing and far better than a white screen, and it is
+				// logged loudly enough to diagnose.
+				try {
+					do_action( Hooks::REGISTER_CONDITIONS, $registry );
+				} catch ( Throwable $error ) {
+					error_log( // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the logger needs the container, which is still being built.
+						sprintf(
+							'[wpr] A plugin failed to register a routing condition: %s',
+							$error->getMessage()
+						)
+					);
+				}
+
+				return $registry;
+			}
+		);
+
+		$container->set(
+			ConditionRegistryInterface::class,
+			static fn ( Container $c ): ConditionRegistryInterface => $c->typed( ConditionRegistry::class )
+		);
+
+		$container->set(
+			RuleEvaluator::class,
+			static fn ( Container $c ): RuleEvaluator => new RuleEvaluator(
+				$c->typed( ConditionRegistryInterface::class )
+			)
+		);
+
+		$container->set(
+			RoutingEngine::class,
+			static fn ( Container $c ): RoutingEngine => new RoutingEngine(
+				$c->typed( RuleEvaluator::class )
 			)
 		);
 	}
@@ -181,6 +594,65 @@ final class Plugin {
 		// migration, and a checkout request is the worst possible place to
 		// discover that an ALTER TABLE is slow.
 		add_action( 'admin_init', [ $this, 'maybeMigrate' ] );
+
+		// Resolved inside the callback rather than here, so that the REST
+		// object graph is only built on REST requests.
+		add_action(
+			'rest_api_init',
+			function (): void {
+				$this->container->typed( RestRoutes::class )->register();
+			}
+		);
+
+		// The gateway WooCommerce sees. One gateway for every provider: the
+		// account, and therefore the provider, is chosen per cart.
+		add_filter(
+			'woocommerce_payment_gateways',
+			static function ( $gateways ): array {
+				$gateways   = is_array( $gateways ) ? $gateways : [];
+				$gateways[] = RouterGateway::class;
+
+				return $gateways;
+			}
+		);
+
+		// Block checkout registration. Separate from the gateway because
+		// WooCommerce Blocks has its own registry, and a gateway absent from
+		// it simply never appears at a block checkout.
+		add_action(
+			'woocommerce_blocks_payment_method_type_registration',
+			function ( $registry ): void {
+				if ( is_object( $registry ) && method_exists( $registry, 'register' ) ) {
+					$registry->register(
+						new BlocksPaymentMethod( $this->pluginFile, $this->version )
+					);
+				}
+			}
+		);
+
+		// Store API cart extension. Registered on init because the Store API
+		// container is not available earlier, and needed on both front-end and
+		// REST requests since the cart endpoint is itself REST.
+		add_action(
+			'woocommerce_blocks_loaded',
+			function (): void {
+				$this->container->typed( CartExtension::class )->register();
+			}
+		);
+
+		// The order-received page, for methods that take the customer away to
+		// pay. Hooking it costs nothing until such an order comes back.
+		$this->container->typed( ReturnConfirmation::class )->register();
+
+		// Admin screen. is_admin() keeps the menu and enqueue callbacks off
+		// front-end and REST requests entirely.
+		if ( is_admin() ) {
+			$this->container->typed( AdminPage::class )->register();
+
+			// Order screens. Reads the routing meta each payment already
+			// wrote, so it costs nothing until an admin opens an order.
+			$this->container->typed( OrderRoutingPanel::class )->register();
+		}
 	}
 
 	/**

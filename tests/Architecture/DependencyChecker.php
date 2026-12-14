@@ -34,11 +34,11 @@ final class DependencyChecker {
 	 * @var array<string, list<string>>
 	 */
 	private const ALLOWED_IMPORTS = [
-		'src/Domain'      => [ 'WPR\\Domain' ],
-		'src/Contracts'   => [ 'WPR\\Contracts', 'WPR\\Domain' ],
-		'src/Routing'     => [ 'WPR\\Routing', 'WPR\\Contracts', 'WPR\\Domain' ],
-		'src/Support'     => [ 'WPR\\Support', 'WPR\\Contracts', 'WPR\\Domain' ],
-		'src/Payments'    => [ 'WPR\\Payments', 'WPR\\Contracts', 'WPR\\Domain', 'WPR\\Support', 'WPR\\Vendor' ],
+		'src/Domain'    => [ 'WPR\\Domain' ],
+		'src/Contracts' => [ 'WPR\\Contracts', 'WPR\\Domain' ],
+		'src/Routing'   => [ 'WPR\\Routing', 'WPR\\Contracts', 'WPR\\Domain' ],
+		'src/Support'   => [ 'WPR\\Support', 'WPR\\Contracts', 'WPR\\Domain' ],
+		'src/Payments'  => [ 'WPR\\Payments', 'WPR\\Contracts', 'WPR\\Domain', 'WPR\\Support', 'WPR\\Vendor' ],
 	];
 
 	/**

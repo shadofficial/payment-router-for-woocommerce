@@ -1,10 +1,24 @@
+includes:
+    # Resolves WordPress core symbols. Declared in composer.json since Phase 0
+    # but never included, which is why every add_action() read as an
+    # undefined function.
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
 parameters:
     level: 8
     paths:
         - src
         - tests/Unit
+        - tests/Integration
     bootstrapFiles:
         - tests/phpstan-bootstrap.php
+
+    # WooCommerce symbols, so src/Platform is genuinely analysed rather than
+    # exempted. Added in Phase 5, when that layer first took a WC_Order as a
+    # parameter -- before this, every WC type was an ignored error, which is
+    # indistinguishable from an unchecked one.
+    scanFiles:
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: true
 
@@ -12,15 +26,28 @@ parameters:
     # to the strictest level the tool offers. See ArchitectureTest for the
     # complementary check that they import nothing from outside themselves.
     #
-    # NOTE: raised to level 9 in Phase 1, once those directories have content.
-    #       Keeping the override documented here so it is not forgotten.
+    # PHPStan has one level per run, so that stricter pass lives in
+    # phpstan-strict.neon.dist and runs as `composer phpstan:strict`. Both are
+    # wired into `composer check`.
 
     ignoreErrors:
-        # WordPress core/WooCommerce functions are only resolvable with the
-        # szepeviktor/phpstan-wordpress stubs, which cover WP but not WC.
+        # Phase 2 exempted every WC_* type here, because the WordPress stubs do
+        # not cover WooCommerce. Phase 5 added php-stubs/woocommerce-stubs
+        # instead, which resolves them properly, so those two exemptions are
+        # gone -- an exempted error is indistinguishable from an unchecked one.
+        #
+        # What remains is scoped to src/Platform deliberately. That is the only
+        # layer allowed to name a WooCommerce symbol at all; ArchitectureTest
+        # fails the build if one appears anywhere else, so an exemption here
+        # cannot quietly become a licence to reach for WooCommerce from the
+        # domain.
+        # The stubs declare WooCommerce::$cart, ::$customer and ::$session as
+        # non-nullable, so PHPStan reads our isset() guards as redundant. They
+        # are not: WC()->cart is null until woocommerce_init has run, and
+        # WC()->session is null on any request without a session -- a REST call
+        # from a logged-out client, for instance. Deleting the guards to satisfy
+        # the stub would turn a false positive into a real null dereference on
+        # exactly the early requests this plugin has to survive.
         -
-            message: '#^Function wc_[a-z_]+ not found\.$#'
-            path: src/Platform
-        -
-            message: '#^Class WC_[A-Za-z_]+ not found\.$#'
+            message: '#Property WooCommerce::\$(cart|customer|session) \(WC_[A-Za-z_]+\) in isset\(\) is not nullable#'
             path: src/Platform

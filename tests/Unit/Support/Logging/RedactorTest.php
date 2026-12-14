@@ -110,12 +110,12 @@ final class RedactorTest extends TestCase {
 	 */
 	public static function sensitiveValues(): array {
 		return [
-			'stripe secret key'     => [ 'sk_live_51AbcDEFghiJKLmnoPQRstu' ],
-			'stripe test key'       => [ 'sk_test_51AbcDEFghiJKLmnoPQRstu' ],
-			'stripe restricted key' => [ 'rk_live_51AbcDEFghiJKLmnoPQRstu' ],
-			'webhook signing secret'=> [ 'whsec_AbcDEFghiJKLmnoPQRstuVWX' ],
-			'bearer token'          => [ 'Bearer abcdefghijklmnop1234' ],
-			'jwt'                   => [ 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.abcdef' ],
+			'stripe secret key'      => [ 'sk_live_51AbcDEFghiJKLmnoPQRstu' ],
+			'stripe test key'        => [ 'sk_test_51AbcDEFghiJKLmnoPQRstu' ],
+			'stripe restricted key'  => [ 'rk_live_51AbcDEFghiJKLmnoPQRstu' ],
+			'webhook signing secret' => [ 'whsec_AbcDEFghiJKLmnoPQRstuVWX' ],
+			'bearer token'           => [ 'Bearer abcdefghijklmnop1234' ],
+			'jwt'                    => [ 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.abcdef' ],
 		];
 	}
 
@@ -195,7 +195,12 @@ final class RedactorTest extends TestCase {
 	}
 
 	public function test_key_matching_is_case_insensitive(): void {
-		$result = $this->redactor->redact( [ 'API_KEY' => 'x', 'Secret' => 'y' ] );
+		$result = $this->redactor->redact(
+			[
+				'API_KEY' => 'x',
+				'Secret'  => 'y',
+			]
+		);
 
 		$this->assertSame( Redactor::PLACEHOLDER, $result['API_KEY'] );
 		$this->assertSame( Redactor::PLACEHOLDER, $result['Secret'] );

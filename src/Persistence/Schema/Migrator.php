@@ -108,7 +108,7 @@ final class Migrator {
 		$this->logger->info(
 			'Applying schema migration.',
 			[
-				'version'  => $migration->version(),
+				'version'   => $migration->version(),
 				'describes' => $migration->describe(),
 			]
 		);

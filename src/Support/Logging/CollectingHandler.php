@@ -42,6 +42,7 @@ final class CollectingHandler implements LogHandlerInterface {
 	 */
 	public function dump(): string {
 		$lines = array_map(
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Support layer stays free of WordPress functions.
 			static fn ( LogRecord $record ): string => (string) json_encode(
 				$record->toArray(),
 				JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR

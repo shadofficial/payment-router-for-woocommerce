@@ -5,13 +5,16 @@
 # Build output
 /build/
 /assets/admin/build/
+/assets/checkout/build/
 /dist/
 *.zip
 
 # Tooling
+/.tools/
 /.phpunit.result.cache
 /.phpcs-cache
 /phpstan.neon
+/phpstan-strict.neon
 /phpunit.xml
 /phpcs.xml
 /.php-cs-fixer.cache
@@ -29,3 +32,10 @@
 /.vscode/
 *.swp
 .DS_Store
+
+# Internal working notes, not published.
+# This is the development/roadmap README; the public-facing description of the
+# plugin is readme.txt, which WordPress.org renders. If a public README.md is
+# ever wanted for GitHub, this rule has to be narrowed first or it will swallow
+# that one too.
+/README.md

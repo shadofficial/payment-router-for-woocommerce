@@ -58,9 +58,32 @@ final class Hooks {
 	/**
 	 * Filters the routing decision after the engine has produced it.
 	 *
-	 * Intended for logging and observation. Overriding the decision here
-	 * bypasses eligibility checks, so an override that selects an unusable
-	 * connection will fail at the provider rather than fall back.
+	 * Receives the decision, the context it was made from, and a
+	 * ConnectionDirectoryInterface listing every configured account.
+	 *
+	 * Overriding the decision is supported -- it is how an add-on distributes
+	 * orders across accounts -- but two rules bind anything that does so.
+	 *
+	 * **Eligibility is not re-checked.** The engine's own checks have already
+	 * run by the time this fires, so an override that picks an account which
+	 * cannot serve the cart fails at the provider instead of falling back. Call
+	 * Connection::canServe() before returning a different account.
+	 *
+	 * **The answer must be stable for a given context.** This filter runs
+	 * twice for every order: once for the cart, which decides the publishable
+	 * key the browser mounts its card form against, and again for the order
+	 * immediately before the charge. Those two runs must choose the same
+	 * account. An override keyed on anything that changes between them -- a
+	 * counter, a random number, the clock -- will mount the card form against
+	 * one account and create the payment on another, and the payment fails in
+	 * the browser with no useful message. Derive the choice from
+	 * RoutingContext::hash(), which is the same in both runs and changes only
+	 * when the cart itself does.
+	 *
+	 * An add-on that overrides the decision should record why, using
+	 * TraceEntry::forExtension(); the simulator reads the trace, and a trace
+	 * that still names the account the engine picked would mislead a merchant
+	 * reconciling against it.
 	 *
 	 * @since 0.1.0
 	 */
@@ -76,9 +99,35 @@ final class Hooks {
 	/**
 	 * Fired after the plugin has finished wiring itself.
 	 *
+	 * Passes the plugin version, and a ConnectionDirectoryInterface listing
+	 * every configured account. An add-on that renders its own settings screens
+	 * should keep the directory from here rather than reading the connections
+	 * table, which is internal and may change in any release.
+	 *
 	 * @since 0.1.0
 	 */
 	public const BOOTED = 'wpr_booted';
+
+	/**
+	 * Filters the extensions promoted on the Payment Router home screen.
+	 *
+	 * Receives a list of arrays, each with:
+	 *
+	 *   id          string  Unique slug.
+	 *   title       string  Extension name.
+	 *   description string  One sentence on what it does.
+	 *   url         string  Where "Learn more" goes.
+	 *   badge       string  Optional short label, e.g. "Add-on".
+	 *   active      bool    Optional; true marks it already installed.
+	 *
+	 * An add-on that ships its own provider can add itself here, and the
+	 * store owner sees it alongside the rest rather than nowhere. Anything
+	 * malformed is dropped rather than rendered, so a careless filter cannot
+	 * break the screen.
+	 *
+	 * @since 0.1.0
+	 */
+	public const FILTER_EXTENSIONS = 'wpr_promoted_extensions';
 
 	/**
 	 * Not instantiable.
