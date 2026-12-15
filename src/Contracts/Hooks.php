@@ -130,6 +130,28 @@ final class Hooks {
 	public const FILTER_EXTENSIONS = 'prwc_promoted_extensions';
 
 	/**
+	 * Fired on the Payment Router admin screen, once its assets are enqueued.
+	 *
+	 * Passes the script handle of the admin bundle. An add-on that wants a
+	 * tab inside this screen enqueues its own script with that handle as a
+	 * dependency, and registers from it:
+	 *
+	 *     add_action( Hooks::ADMIN_ASSETS, function ( string $handle ): void {
+	 *         wp_enqueue_script( 'my-addon', $url, [ $handle ], $ver, true );
+	 *     } );
+	 *
+	 * The dependency is the point. It is what guarantees the host bundle has
+	 * run -- and therefore that `window.prwc` exists -- before the add-on's
+	 * script does. See assets/admin/src/extend.ts for the JavaScript side.
+	 *
+	 * Fires on this screen only, and only once the build is present, so a
+	 * listener does not have to check which screen it is on.
+	 *
+	 * @since 0.2.0
+	 */
+	public const ADMIN_ASSETS = 'prwc_admin_assets';
+
+	/**
 	 * Not instantiable.
 	 */
 	private function __construct() {}

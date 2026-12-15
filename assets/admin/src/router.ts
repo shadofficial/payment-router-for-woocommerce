@@ -24,6 +24,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { isSectionId } from '@/extend';
 
 export type Route =
 	| { name: 'home' }
@@ -31,7 +32,22 @@ export type Route =
 	| { name: 'rule-new' }
 	| { name: 'rule-edit'; uuid: string }
 	| { name: 'accounts' }
-	| { name: 'simulator' };
+	| { name: 'simulator' }
+	/**
+	 * A section contributed by an add-on, at its own `path`.
+	 *
+	 * The union is otherwise closed, and closed is what it wants to be for
+	 * the host's own sections -- the compiler checks that every switch over
+	 * it is exhaustive. But an add-on's sections are not knowable here, and
+	 * the alternative to this case was the one we had: the add-on gets its
+	 * own admin page, its own menu entry and its own copy of the shell.
+	 *
+	 * The id is not validated against anything at this layer. Whether a
+	 * section is actually registered is a question for render time, because
+	 * the answer changes: an add-on's script may register after this route
+	 * has already been read off the URL.
+	 */
+	| { name: 'section'; id: string };
 
 const DEFAULT_ROUTE: Route = { name: 'home' };
 
@@ -55,6 +71,8 @@ function pathFor( route: Route ): string {
 			return 'accounts';
 		case 'simulator':
 			return 'simulator';
+		case 'section':
+			return route.id;
 	}
 }
 
@@ -105,7 +123,14 @@ export function urlFor( route: Route ): string {
 /**
  * Turn the current URL into a route.
  *
- * Anything unrecognised falls back to the landing page rather than rendering
+ * A path that is not one of this screen's own, but is shaped like a section
+ * id, is read as an add-on's section. Nothing here checks that one is
+ * registered: an add-on's script may not have run yet, and answering "no
+ * such section" before it has would send anyone opening a bookmarked add-on
+ * tab back to the landing page. Render time decides, and it can change its
+ * mind when the add-on registers.
+ *
+ * Anything else falls back to the landing page rather than rendering
  * nothing: a stale bookmark pointing at a removed section should land
  * somewhere useful, not on a blank screen.
  */
@@ -133,6 +158,14 @@ export function currentRoute(): Route {
 		}
 
 		return { name: 'rules' };
+	}
+
+	// Last, so the host's own paths are matched first. isSectionId also
+	// refuses them, which makes this belt and braces rather than load-
+	// bearing -- but a reader should not have to know that to see that
+	// `rules` cannot be captured by an add-on.
+	if ( isSectionId( path ) ) {
+		return { name: 'section', id: path };
 	}
 
 	return DEFAULT_ROUTE;

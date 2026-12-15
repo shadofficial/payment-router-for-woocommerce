@@ -3,6 +3,8 @@ declare( strict_types=1 );
 
 namespace PRWC\Admin;
 
+use PRWC\Contracts\Hooks;
+use PRWC\Contracts\Screen;
 use PRWC\Rest\Permissions;
 use PRWC\Rest\RestRoutes;
 
@@ -31,9 +33,24 @@ use PRWC\Rest\RestRoutes;
  */
 final class AdminPage {
 
-	public const MENU_SLUG = 'prwc-payment-router';
+	/**
+	 * The screen's `page` argument.
+	 *
+	 * Defined by PRWC\Contracts\Screen, which is the copy add-ons are
+	 * allowed to read. Stated once, in the public namespace, so the menu and
+	 * every add-on linking to it cannot disagree.
+	 */
+	public const MENU_SLUG = Screen::PAGE_SLUG;
 
-	private const SCRIPT_HANDLE = 'prwc-admin';
+	/**
+	 * The admin bundle's script handle.
+	 *
+	 * Public because an add-on needs it to declare a dependency, which is
+	 * how it gets its script to run after this one and find the registry
+	 * waiting. Passed to Hooks::ADMIN_ASSETS as well, so a listener does not
+	 * have to name this class.
+	 */
+	public const SCRIPT_HANDLE = 'prwc-admin';
 
 	public function __construct(
 		private readonly string $pluginFile,
@@ -166,6 +183,20 @@ final class AdminPage {
 			'payment-router-for-woocommerce',
 			plugin_dir_path( $this->pluginFile ) . 'languages'
 		);
+
+		/**
+		 * Fires once this screen's assets are enqueued.
+		 *
+		 * After the enqueue rather than before: a listener's whole purpose
+		 * is to depend on the handle, and depending on a handle that has not
+		 * been registered yet is how a script silently fails to load.
+		 *
+		 * @since 0.2.0
+		 *
+		 * @param string $handle Script handle of the admin bundle.
+		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the name is a Hooks:: constant, which the sniff cannot resolve; PRWC\Tests\Unit\Contracts\HooksTest asserts every one of them is prefixed.
+		do_action( Hooks::ADMIN_ASSETS, self::SCRIPT_HANDLE );
 	}
 
 	/**

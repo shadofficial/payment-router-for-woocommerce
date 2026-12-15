@@ -5,7 +5,7 @@ Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -242,6 +242,11 @@ be added by add-on plugins built against the plugin's public API.
 
 == Changelog ==
 
+= 0.2.0 =
+* Add-ons can now add their own sections to the Payment Router screen, as tabs alongside Home, Rules, Accounts and Simulator, instead of needing a separate admin page.
+* New `prwc_admin_assets` action, passing the admin bundle's script handle, for add-ons to enqueue against.
+* A failing add-on section no longer takes the screen down with it.
+
 = 0.1.0 =
 * Initial release.
 * Rule-based routing on currency, country, order total and product category.
@@ -252,6 +257,9 @@ be added by add-on plugins built against the plugin's public API.
 * Public, versioned API for add-on providers and routing conditions.
 
 == Upgrade Notice ==
+
+= 0.2.0 =
+Add-ons can now appear as sections on the Payment Router screen. Update any Payment Router add-on alongside this release.
 
 = 0.1.0 =
 First release.
