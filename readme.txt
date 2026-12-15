@@ -245,6 +245,7 @@ be added by add-on plugins built against the plugin's public API.
 = 0.2.0 =
 * Add-ons can now add their own sections to the Payment Router screen, as tabs alongside Home, Rules, Accounts and Simulator, instead of needing a separate admin page.
 * New `prwc_admin_assets` action, passing the admin bundle's script handle, for add-ons to enqueue against.
+* New `prwc_payment_completed` action, fired when a routed order is paid, passing the order and the account that took the payment. Add-ons enforcing a ceiling on an account, or reporting on one, previously had no way to tell a payment from a decision.
 * A failing add-on section no longer takes the screen down with it.
 
 = 0.1.0 =
