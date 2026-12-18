@@ -8,6 +8,7 @@ use PRWC\Domain\WebhookEvent;
 use PRWC\Domain\WebhookEventType;
 use PRWC\Platform\WordPress\Checkout\PaymentCoordinator;
 use PRWC\Support\Logging\LoggerInterface;
+use PRWC\Support\Webhooks\WebhookOwnership;
 
 /**
  * Applies a verified webhook to the order it concerns.
@@ -18,6 +19,11 @@ use PRWC\Support\Logging\LoggerInterface;
  * That reference is written to order meta before the provider is called, so
  * even a payment that failed mid-flight is findable -- which is exactly when a
  * webhook is most useful.
+ *
+ * A match on the reference is not enough to act. The order must also belong to
+ * the connection whose secret signed the delivery: a signature authenticates a
+ * connection, and authority over one connection's payments is not authority
+ * over another's. See WebhookOwnership, which is where that rule lives.
  *
  * Every branch is idempotent at the WooCommerce level as well as the delivery
  * level. The replay guard upstream makes a repeat unlikely; payment_complete()
@@ -31,6 +37,10 @@ final class WebhookProcessor {
 
 	public function process( string $connectionUuid, WebhookEvent $event ): void {
 		$order = $this->findOrder( $event->paymentReference() );
+
+		if ( null !== $order && ! $this->ownedBy( $order, $connectionUuid, $event ) ) {
+			return;
+		}
 
 		if ( null === $order ) {
 			// Common and not an error: events arrive for payments made outside
@@ -117,6 +127,35 @@ final class WebhookProcessor {
 		$order->add_order_note(
 			__( 'The customer disputed this payment with their bank. Respond in the provider dashboard.', 'payment-router-for-woocommerce' )
 		);
+	}
+
+	/**
+	 * Whether this delivery may act on this order, complaining if not.
+	 *
+	 * A mismatch is never routine. It means a connection presented a verified
+	 * signature alongside a payment reference belonging to a different
+	 * connection's order, which is either a misconfiguration worth finding or
+	 * an attempt worth seeing. Logged as a warning with enough context to
+	 * investigate, and with no part of the signature or secret in it.
+	 */
+	private function ownedBy( WC_Order $order, string $connectionUuid, WebhookEvent $event ): bool {
+		$owner = (string) $order->get_meta( PaymentCoordinator::META_CONNECTION );
+
+		if ( WebhookOwnership::permits( $connectionUuid, $owner ) ) {
+			return true;
+		}
+
+		$this->logger->warning(
+			'A webhook referenced an order belonging to another connection, and was not acted on.',
+			[
+				'connection_uuid' => $connectionUuid,
+				'order_id'        => $order->get_id(),
+				'order_owner'     => '' === $owner ? '(not routed by this plugin)' : $owner,
+				'event_type'      => $event->type()->value,
+			]
+		);
+
+		return false;
 	}
 
 	/**
