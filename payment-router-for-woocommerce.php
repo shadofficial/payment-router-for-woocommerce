@@ -3,11 +3,11 @@
  * Plugin Name:       Payment Router for WooCommerce
  * Plugin URI:        https://wordpress.org/plugins/payment-router-for-woocommerce/
  * Description:       Route WooCommerce payments to the right provider account using configurable business rules.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce
- * Author:            Shad Azmi
+ * Author:            Iamdev
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       payment-router-for-woocommerce
@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
  * logic, no hooks beyond the guards, no side effects on failure.
  */
 
-const VERSION     = '0.1.0';
+const VERSION     = '0.2.0';
 const PLUGIN_FILE = __FILE__;
 
 /**

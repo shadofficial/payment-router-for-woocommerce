@@ -18,6 +18,10 @@
  * The screen owns its page, so it draws its own header rather than deferring
  * to one WooCommerce would have supplied.
  *
+ * It also hosts other people's sections. An add-on registers one through
+ * assets/admin/src/extend.ts and gets a tab here, on this router, inside this
+ * panel -- see that file for why that is worth the seam.
+ *
  * Note that assets/admin/src/style.css imports Tailwind unlayered and marked
  * important. That is load-bearing, not sloppiness: see the comment there.
  */
@@ -32,7 +36,11 @@ import type {
 	SimulationResult,
 } from '@/types';
 import { Api, ApiError } from '@/api';
+import type { Route } from '@/router';
 import { linkProps, navigate, useRoute } from '@/router';
+import { useSections } from '@/extend';
+import type { AdminSection, HostSection, SectionContext } from '@/extend';
+import { SectionBoundary } from './components/SectionBoundary';
 import { ConnectionsPanel } from './components/ConnectionsPanel';
 import { SetupNotice } from './components/SetupNotice';
 import { HomePage } from './pages/HomePage';
@@ -70,6 +78,7 @@ export function App( props: Props ) {
 function Screen( { settings }: Props ) {
 	const [ api ] = useState( () => new Api( settings ) );
 	const route = useRoute();
+	const sections = useSections();
 
 	const [ connections, setConnections ] = useState< Connection[] >( [] );
 	const [ rules, setRules ] = useState< Rule[] >( [] );
@@ -171,6 +180,40 @@ function Screen( { settings }: Props ) {
 		}
 	};
 
+	/*
+	 * What an add-on's section is handed.
+	 *
+	 * Memoised on the things it actually carries, because a section is free
+	 * to use this as an effect dependency -- and one that changed identity
+	 * on every render of this component would turn such an effect into a
+	 * refetch loop. `toast` is stable; `reload` is a useCallback.
+	 */
+	const context = useMemo< SectionContext >(
+		() => ( {
+			connections,
+			storeCurrency: settings.storeCurrency,
+			storeCountry: settings.storeCountry,
+			notify: {
+				success: ( message: string ) => toast.success( message ),
+				error: ( message: string ) => toast.error( message ),
+			},
+			refresh: reload,
+			goTo: ( target: HostSection ) => navigate( hostRoute( target ) ),
+		} ),
+		[
+			connections,
+			settings.storeCurrency,
+			settings.storeCountry,
+			toast,
+			reload,
+		]
+	);
+
+	const activeSection: AdminSection | null =
+		route.name === 'section'
+			? sections.find( ( entry ) => entry.id === route.id ) ?? null
+			: null;
+
 	const editingRule = useMemo( () => {
 		if ( route.name === 'rule-new' ) {
 			return {
@@ -197,17 +240,21 @@ function Screen( { settings }: Props ) {
 				     data is. Hardcoding "home" here highlighted the wrong tab
 				     for anyone opening Rules or Accounts directly, and then
 				     corrected itself once the fetch landed. */ }
-				<Shell section={ sectionFor( route.name ) } chromeOnly>
-					<PageSkeleton section={ sectionFor( route.name ) } />
+				<Shell
+					section={ sectionFor( route ) }
+					sections={ sections }
+					chromeOnly
+				>
+					<PageSkeleton section={ sectionFor( route ) } />
 				</Shell>
 			</div>
 		);
 	}
 
-	const section = sectionFor( route.name );
+	const section = sectionFor( route );
 	return (
 		<div className="prwc-admin wrap">
-			<Shell section={ section }>
+			<Shell section={ section } sections={ sections }>
 				{ /* Kept inline rather than toasted: this is the screen
 				     failing to load, which is a standing condition, not
 				     feedback on something the reader just did. */ }
@@ -344,6 +391,7 @@ function Screen( { settings }: Props ) {
 				{ section === 'accounts' ? (
 					<ConnectionsPanel
 						connections={ connections }
+						credentialKey={ settings.credentialKey }
 						providers={ providers }
 						extensions={ settings.extensions }
 						storeCurrency={ settings.storeCurrency }
@@ -405,13 +453,85 @@ function Screen( { settings }: Props ) {
 						onSimulate={ simulate }
 					/>
 				) : null }
+				{ route.name === 'section' ? (
+					<AddOnSection
+						section={ activeSection }
+						context={ context }
+					/>
+				) : null }
 			</Shell>
 		</div>
 	);
 }
 
+/**
+ * An add-on's section, or an explanation of its absence.
+ *
+ * Absence is a real state, not a bug: the merchant may have bookmarked the
+ * tab and then deactivated the add-on, or be loading a page whose add-on
+ * script failed. Either way the honest answer is that this section is not
+ * here, with a way out -- not a silent bounce to the landing page, which
+ * looks like the link was wrong.
+ *
+ * @param root0
+ * @param root0.section The registered section, or null.
+ * @param root0.context What to render it with.
+ */
+function AddOnSection( {
+	section,
+	context,
+}: {
+	section: AdminSection | null;
+	context: SectionContext;
+} ) {
+	if ( ! section ) {
+		return (
+			<p className="text-sm text-ink-700">
+				That section is not available. The add-on that provided it may
+				have been deactivated.{ ' ' }
+				<a
+					{ ...linkProps( { name: 'home' } ) }
+					className="text-accent-600 underline"
+				>
+					Back to Home
+				</a>
+			</p>
+		);
+	}
+
+	return (
+		<SectionBoundary label={ section.label }>
+			{ section.render( context ) }
+		</SectionBoundary>
+	);
+}
+
+/**
+ * A host section as a route.
+ *
+ * The switch rather than `{ name: target }`: Route is a discriminated union
+ * and a widened `name` is not assignable to it. Written out, the compiler
+ * also checks this stays exhaustive if HostSection grows.
+ *
+ * @param section Where to go.
+ */
+function hostRoute( section: HostSection ): Route {
+	switch ( section ) {
+		case 'home':
+			return { name: 'home' };
+		case 'rules':
+			return { name: 'rules' };
+		case 'accounts':
+			return { name: 'accounts' };
+		case 'simulator':
+			return { name: 'simulator' };
+	}
+}
+
 interface ShellProps {
 	section: string;
+	/** Add-on sections, appended to the tab row. */
+	sections: readonly AdminSection[];
 	chromeOnly?: boolean;
 	children: React.ReactNode;
 }
@@ -423,8 +543,9 @@ interface ShellProps {
  * bookmarked, plus an onClick that keeps an ordinary click inside the page.
  * Without the handler every tab would reload WordPress and re-fetch rules
  * and accounts this screen already has.
+ * @param sections
  */
-function tabsFor(): TabItem[] {
+function tabsFor( sections: readonly AdminSection[] ): TabItem[] {
 	return [
 		{ id: 'home', label: 'Home', ...linkProps( { name: 'home' } ) },
 		{ id: 'rules', label: 'Rules', ...linkProps( { name: 'rules' } ) },
@@ -438,6 +559,20 @@ function tabsFor(): TabItem[] {
 			label: 'Simulator',
 			...linkProps( { name: 'simulator' } ),
 		},
+		/*
+		 * Add-ons last, in registration order.
+		 *
+		 * After the host's own tabs rather than mixed in: the first four are
+		 * the same on every install, and a merchant following a support
+		 * article should not find Rules in a different place because a
+		 * plugin is active. Order within the group is whatever order the
+		 * scripts loaded, which is the add-on authors' business, not ours.
+		 */
+		...sections.map( ( section ) => ( {
+			id: section.id,
+			label: section.label,
+			...linkProps( { name: 'section' as const, id: section.id } ),
+		} ) ),
 	];
 }
 
@@ -458,7 +593,12 @@ function tabsFor(): TabItem[] {
  * tabs and its status pill at opposite ends of the screen. A settings screen
  * reads at a column width; a spreadsheet does not.
  */
-function Shell( { section, chromeOnly = false, children }: ShellProps ) {
+function Shell( {
+	section,
+	sections,
+	chromeOnly = false,
+	children,
+}: ShellProps ) {
 	void chromeOnly;
 
 	return (
@@ -489,13 +629,15 @@ function Shell( { section, chromeOnly = false, children }: ShellProps ) {
 								</p>
 							</div>
 						</div>
-
-						{ status }
 					</div>
 				</div>
 			}
 
-			<TabBar tabs={ tabsFor() } active={ section } trailing={ null } />
+			<TabBar
+				tabs={ tabsFor( sections ) }
+				active={ section }
+				trailing={ null }
+			/>
 
 			<div className="p-5 sm:p-6">{ children }</div>
 		</div>
@@ -508,19 +650,26 @@ function Shell( { section, chromeOnly = false, children }: ShellProps ) {
  * Editing a rule is still the Rules section, so the tab does not jump away
  * while you are working inside it.
  *
- * @param name Current route name.
+ * @param route Current route.
  * @return Section id.
  */
-function sectionFor( name: string ): string {
-	if ( 'home' === name ) {
+function sectionFor( route: Route ): string {
+	// An add-on's tab is its own id, registered or not. Highlighting nothing
+	// while the add-on's script is still loading would make the tab appear,
+	// then light up a moment later.
+	if ( route.name === 'section' ) {
+		return route.id;
+	}
+
+	if ( 'home' === route.name ) {
 		return 'home';
 	}
 
-	if ( name.startsWith( 'rule' ) ) {
+	if ( route.name.startsWith( 'rule' ) ) {
 		return 'rules';
 	}
 
-	if ( name.startsWith( 'account' ) ) {
+	if ( route.name.startsWith( 'account' ) ) {
 		return 'accounts';
 	}
 

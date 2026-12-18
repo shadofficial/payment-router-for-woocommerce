@@ -35,6 +35,7 @@ use PRWC\Platform\WordPress\Checkout\ReturnConfirmation;
 use PRWC\Platform\WordPress\Checkout\RefundCoordinator;
 use PRWC\Platform\WordPress\Checkout\RouterGateway;
 use PRWC\Platform\WordPress\Checkout\ProvisionalDecisionStore;
+use PRWC\Platform\WordPress\Checkout\PaymentEvents;
 use PRWC\Platform\WordPress\Checkout\SessionDecisionStore;
 use PRWC\Platform\WordPress\Http\WordPressHttpClient;
 use PRWC\Platform\WordPress\Logging\WooCommerceLogHandler;
@@ -522,7 +523,8 @@ final class Plugin {
 			fn ( Container $c ): AdminPage => new AdminPage(
 				$this->pluginFile,
 				$this->version,
-				$c->typed( PromotedExtensions::class )
+				$c->typed( PromotedExtensions::class ),
+				$c->typed( KeyProviderInterface::class )
 			)
 		);
 
@@ -646,6 +648,10 @@ final class Plugin {
 		// The order-received page, for methods that take the customer away to
 		// pay. Hooking it costs nothing until such an order comes back.
 		$this->container->typed( ReturnConfirmation::class )->register();
+
+		// Not admin-only and not front-end-only: an order can reach paid on a
+		// webhook request, which is neither.
+		( new PaymentEvents() )->register();
 
 		// Admin screen. is_admin() keeps the menu and enqueue callbacks off
 		// front-end and REST requests entirely.

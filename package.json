@@ -1,6 +1,6 @@
 {
     "name": "payment-router-for-woocommerce",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Admin application for WooCommerce Payment Router.",
     "license": "GPL-2.0-or-later",
     "private": true,
@@ -8,7 +8,7 @@
         "build": "npm run build:admin && npm run build:checkout",
         "start": "wp-scripts start --webpack-src-dir=assets/admin/src --output-path=assets/admin/build",
         "lint:js": "wp-scripts lint-js assets/admin/src assets/checkout/src",
-        "lint:js:fix": "wp-scripts lint-js --fix",
+        "lint:js:fix": "wp-scripts lint-js assets/admin/src assets/checkout/src --fix",
         "lint:css": "wp-scripts lint-style",
         "typecheck": "tsc --noEmit",
         "test:e2e": "playwright test",

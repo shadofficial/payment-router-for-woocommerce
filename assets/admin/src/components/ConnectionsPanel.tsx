@@ -3,8 +3,14 @@
  */
 
 import { useState } from 'react';
-import type { Connection, PromotedExtension, Provider } from '@/types';
+import type {
+	Connection,
+	CredentialKeyInfo,
+	PromotedExtension,
+	Provider,
+} from '@/types';
 import { CredentialsForm } from './CredentialsForm';
+import { CredentialKeyNotice } from './CredentialKeyNotice';
 import { ConfirmButton } from './ConfirmButton';
 import { ProviderPicker } from './ProviderPicker';
 import { CodeSelect } from '@/components/ui/code-select';
@@ -23,6 +29,7 @@ import { diagnoseConnection, worstLevel } from '@/lib/diagnostics';
 
 interface Props {
 	connections: Connection[];
+	credentialKey: CredentialKeyInfo;
 	providers: Provider[];
 	extensions: PromotedExtension[];
 	storeCurrency: string;
@@ -62,6 +69,7 @@ const emptyConnection: Connection = {
 
 export function ConnectionsPanel( {
 	connections,
+	credentialKey,
 	providers,
 	extensions,
 	storeCurrency,
@@ -80,26 +88,33 @@ export function ConnectionsPanel( {
 
 	if ( credentialing ) {
 		return (
-			<CredentialsForm
-				connection={ credentialing }
-				provider={ providers.find(
-					( candidate ) => candidate.id === credentialing.provider_id
-				) }
-				onSubmit={ async ( secrets, publicConfig, mode ) => {
-					await onStoreCredentials(
-						credentialing.uuid,
-						secrets,
-						publicConfig,
-						mode
-					);
-					setCredentialing( null );
-				} }
-				onForget={ async () => {
-					await onForgetCredentials( credentialing.uuid );
-					setCredentialing( null );
-				} }
-				onCancel={ () => setCredentialing( null ) }
-			/>
+			<div className="space-y-4">
+				{ /* Above the fields, not below them: this changes whether
+				     someone should type a live key here at all. */ }
+				<CredentialKeyNotice info={ credentialKey } />
+
+				<CredentialsForm
+					connection={ credentialing }
+					provider={ providers.find(
+						( candidate ) =>
+							candidate.id === credentialing.provider_id
+					) }
+					onSubmit={ async ( secrets, publicConfig, mode ) => {
+						await onStoreCredentials(
+							credentialing.uuid,
+							secrets,
+							publicConfig,
+							mode
+						);
+						setCredentialing( null );
+					} }
+					onForget={ async () => {
+						await onForgetCredentials( credentialing.uuid );
+						setCredentialing( null );
+					} }
+					onCancel={ () => setCredentialing( null ) }
+				/>
+			</div>
 		);
 	}
 

@@ -16,9 +16,8 @@
         "resolveJsonModule": true,
         "allowJs": false,
         "noEmit": true,
-        "baseUrl": ".",
         "paths": {
-            "@/*": ["assets/admin/src/*"]
+            "@/*": ["./assets/admin/src/*"]
         }
     },
     "include": ["assets/admin/src/**/*", "assets/checkout/src/**/*"],

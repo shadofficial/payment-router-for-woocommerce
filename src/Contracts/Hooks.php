@@ -97,6 +97,33 @@ final class Hooks {
 	public const ROUTING_DECIDED = 'prwc_routing_decided';
 
 	/**
+	 * Fired when an order this plugin routed has been paid.
+	 *
+	 * Passes the WC_Order, already marked paid, and the uuid of the account
+	 * that took the payment.
+	 *
+	 * This is the only event that reports money actually taken. The routing
+	 * hooks fire when a decision is made, which is a different and much
+	 * larger set: carts are abandoned, cards are declined, customers retry.
+	 * An add-on enforcing a ceiling on what an account may receive, or
+	 * reporting on what it has, wants this one.
+	 *
+	 * Fires for every path an order can reach paid by -- a synchronous
+	 * payment, a customer returning from authentication, or a provider
+	 * webhook arriving later -- because it listens to WooCommerce's own
+	 * woocommerce_payment_complete rather than to any of them individually.
+	 *
+	 * Orders this plugin did not route are not announced.
+	 *
+	 * It may fire more than once for an order in unusual circumstances.
+	 * Make any increment idempotent per order id rather than assuming
+	 * otherwise.
+	 *
+	 * @since 0.2.0
+	 */
+	public const PAYMENT_COMPLETED = 'prwc_payment_completed';
+
+	/**
 	 * Fired after the plugin has finished wiring itself.
 	 *
 	 * Passes the plugin version, and a ConnectionDirectoryInterface listing
@@ -128,6 +155,28 @@ final class Hooks {
 	 * @since 0.1.0
 	 */
 	public const FILTER_EXTENSIONS = 'prwc_promoted_extensions';
+
+	/**
+	 * Fired on the Payment Router admin screen, once its assets are enqueued.
+	 *
+	 * Passes the script handle of the admin bundle. An add-on that wants a
+	 * tab inside this screen enqueues its own script with that handle as a
+	 * dependency, and registers from it:
+	 *
+	 *     add_action( Hooks::ADMIN_ASSETS, function ( string $handle ): void {
+	 *         wp_enqueue_script( 'my-addon', $url, [ $handle ], $ver, true );
+	 *     } );
+	 *
+	 * The dependency is the point. It is what guarantees the host bundle has
+	 * run -- and therefore that `window.prwc` exists -- before the add-on's
+	 * script does. See assets/admin/src/extend.ts for the JavaScript side.
+	 *
+	 * Fires on this screen only, and only once the build is present, so a
+	 * listener does not have to check which screen it is on.
+	 *
+	 * @since 0.2.0
+	 */
+	public const ADMIN_ASSETS = 'prwc_admin_assets';
 
 	/**
 	 * Not instantiable.
