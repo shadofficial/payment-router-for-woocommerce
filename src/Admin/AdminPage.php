@@ -7,6 +7,9 @@ use PRWC\Contracts\Hooks;
 use PRWC\Contracts\Screen;
 use PRWC\Rest\Permissions;
 use PRWC\Rest\RestRoutes;
+use PRWC\Support\Crypto\CryptoException;
+use PRWC\Support\Crypto\KeyProviderInterface;
+use PRWC\Platform\WordPress\Crypto\WpConfigKeyProvider;
 
 /**
  * The settings screen, and the one script tag that boots it.
@@ -55,7 +58,8 @@ final class AdminPage {
 	public function __construct(
 		private readonly string $pluginFile,
 		private readonly string $version,
-		private readonly PromotedExtensions $extensions
+		private readonly PromotedExtensions $extensions,
+		private readonly KeyProviderInterface $keys
 	) {}
 
 	public function register(): void {
@@ -372,7 +376,37 @@ final class AdminPage {
 			'currencies'    => $this->currencies(),
 			'categories'    => $this->productCategories(),
 			'docsUrl'       => 'https://wordpress.org/plugins/payment-router-for-woocommerce/',
+			// Where the key protecting stored credentials comes from. The
+			// account screen has to be able to say when it is derived from
+			// the site's salts, because rotating those -- which
+			// administrators are routinely advised to do -- would make every
+			// stored credential permanently unreadable.
+			'credentialKey' => [
+				'source'   => $this->keySource(),
+				'constant' => WpConfigKeyProvider::KEY_CONSTANT,
+			],
 		];
+	}
+
+	/**
+	 * Where the credential encryption key comes from.
+	 *
+	 * Resolving the key can throw -- a site with no salts and no dedicated
+	 * constant has no key at all -- and this runs while rendering an admin
+	 * screen, where an uncaught exception is a white page. A failure is
+	 * reported as its own state rather than swallowed into "derived",
+	 * because the two call for completely different advice.
+	 *
+	 * @return 'dedicated'|'derived'|'unavailable'
+	 */
+	private function keySource(): string {
+		try {
+			return $this->keys->isDedicated() ? 'dedicated' : 'derived';
+		} catch ( CryptoException $error ) {
+			unset( $error );
+
+			return 'unavailable';
+		}
 	}
 
 	/**

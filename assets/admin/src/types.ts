@@ -145,6 +145,20 @@ export interface PromotedExtension {
 /**
  * Injected by the PHP side via wp_add_inline_script.
  */
+/**
+ * Where the key protecting stored credentials comes from.
+ *
+ * 'derived' means it is computed from the site's WordPress salts. That works,
+ * and it means rotating those salts makes every stored credential unreadable
+ * — which administrators are routinely advised to do, usually without knowing
+ * a payment plugin depends on them.
+ */
+export interface CredentialKeyInfo {
+	source: 'dedicated' | 'derived' | 'unavailable';
+	/** The wp-config.php constant that sets a dedicated key. */
+	constant: string;
+}
+
 export interface AdminSettings {
 	restUrl: string;
 	nonce: string;
@@ -162,4 +176,5 @@ export interface AdminSettings {
 	currencies: Record< string, string >;
 	/** Product categories, as id => "Parent → Child". */
 	categories: Record< string, string >;
+	credentialKey: CredentialKeyInfo;
 }

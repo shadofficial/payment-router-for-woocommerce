@@ -391,6 +391,7 @@ function Screen( { settings }: Props ) {
 				{ section === 'accounts' ? (
 					<ConnectionsPanel
 						connections={ connections }
+						credentialKey={ settings.credentialKey }
 						providers={ providers }
 						extensions={ settings.extensions }
 						storeCurrency={ settings.storeCurrency }

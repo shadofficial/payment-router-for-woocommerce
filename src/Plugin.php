@@ -523,7 +523,8 @@ final class Plugin {
 			fn ( Container $c ): AdminPage => new AdminPage(
 				$this->pluginFile,
 				$this->version,
-				$c->typed( PromotedExtensions::class )
+				$c->typed( PromotedExtensions::class ),
+				$c->typed( KeyProviderInterface::class )
 			)
 		);
 
