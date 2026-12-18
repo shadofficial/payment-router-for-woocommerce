@@ -102,7 +102,7 @@ Additional payment providers and additional routing conditions can be added by
 other plugins, through a documented and versioned API. The interfaces, and
 the rules governing what may change in them, are documented in the plugin's
 `src/Contracts` directory, and a complete working reference add-on is kept in
-the project's source repository.
+the project's source repository: https://github.com/shadofficial/payment-router-for-woocommerce
 
 If you need to route on something specific to your business — customer tier,
 supplier, delivery method — it can be added as a condition without forking
@@ -170,6 +170,41 @@ Stripe privacy policy: https://stripe.com/privacy
 8. Place a test order, check the order screen shows the account you expected,
    then switch the account to live keys.
 
+== Development and source code ==
+
+The complete, unminified source of this plugin is public:
+
+https://github.com/shadofficial/payment-router-for-woocommerce
+
+Nothing in this plugin is obfuscated. The two JavaScript bundles it ships,
+`assets/admin/build/index.js` and `assets/checkout/build/index.js`, are
+minified webpack output. Their source is included in the plugin itself, under
+`assets/admin/src` and `assets/checkout/src`, together with the configuration
+that builds them (`package.json`, `webpack.config.js`, `tsconfig.json` and
+`postcss.config.js`).
+
+To rebuild them from the files in this plugin, with Node.js 20 or newer:
+
+`npm install`
+`npm run build`
+
+That regenerates both `build` directories from the matching `src` directories.
+`npm run build:admin` and `npm run build:checkout` build one at a time.
+
+The build uses only published, open-source tooling:
+
+* @wordpress/scripts (webpack, Babel, TypeScript) — https://www.npmjs.com/package/@wordpress/scripts
+* Tailwind CSS, via PostCSS — https://tailwindcss.com/
+* React and the @wordpress/* packages, which WordPress provides at runtime and
+  which are therefore external to the bundles rather than compiled into them.
+
+No third-party JavaScript library is bundled beyond what the tooling above
+emits. The PHP in `vendor/` is Composer's autoloader; this plugin has no
+runtime PHP dependencies.
+
+Development tooling that does not ship in the plugin — the test suite, static
+analysis configuration and CI workflows — is in the repository above.
+
 == Frequently Asked Questions ==
 
 = Do I need more than one payment account for this to be useful? =
@@ -220,8 +255,9 @@ and the plugin declares full compatibility with High Performance Order Storage.
 
 Yes, with a small add-on. Routing conditions are a documented, versioned
 interface, and a complete working example is kept in the project's source
-repository. You can add a condition for customer tier, supplier, delivery
-method or anything else your business routes on.
+repository (https://github.com/shadofficial/payment-router-for-woocommerce). You can add a
+condition for customer tier, supplier, delivery method or anything else your
+business routes on.
 
 = Does it support WooCommerce Subscriptions? =
 
@@ -243,6 +279,8 @@ be added by add-on plugins built against the plugin's public API.
 == Changelog ==
 
 = 0.2.0 =
+* Security: a verified webhook can now only act on orders belonging to the account whose signing secret signed it. Previously the order was matched on the payment reference alone, so a party holding one account's webhook secret could have acted on another account's order.
+* The account screen now says when payment credentials are encrypted with a key derived from the site's WordPress salts, and warns that rotating those salts would make the stored credentials unreadable.
 * Add-ons can now add their own sections to the Payment Router screen, as tabs alongside Home, Rules, Accounts and Simulator, instead of needing a separate admin page.
 * New `prwc_admin_assets` action, passing the admin bundle's script handle, for add-ons to enqueue against.
 * New `prwc_payment_completed` action, fired when a routed order is paid, passing the order and the account that took the payment. Add-ons enforcing a ceiling on an account, or reporting on one, previously had no way to tell a payment from a decision.
@@ -260,7 +298,7 @@ be added by add-on plugins built against the plugin's public API.
 == Upgrade Notice ==
 
 = 0.2.0 =
-Add-ons can now appear as sections on the Payment Router screen. Update any Payment Router add-on alongside this release.
+Contains a security fix to webhook handling on stores with more than one payment account. Add-ons can now appear as sections on the Payment Router screen; update any Payment Router add-on alongside this release.
 
 = 0.1.0 =
 First release.

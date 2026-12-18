@@ -1,5 +1,10 @@
 # Everything here is excluded from a wp-cli `dist-archive` build.
 # bin/package.sh is the canonical packager; this file keeps wp-cli in step.
+#
+# assets/*/src and the build configuration are deliberately NOT listed: the
+# shipped bundles are minified, and Guideline 4 requires the source and build
+# tools behind them to be available. See the comment at the top of
+# bin/package.sh.
 .distignore
 .editorconfig
 .git
@@ -9,8 +14,6 @@
 .phpunit.result.cache
 .tools
 README.md
-assets/admin/src
-assets/checkout/src
 bin
 build
 components.json
@@ -19,14 +22,10 @@ dist
 examples
 node_modules
 package-lock.json
-package.json
 phpcs.xml.dist
 phpstan-strict.neon.dist
 phpstan.neon
 phpstan.neon.dist
 phpunit.xml.dist
-postcss.config.js
 scoper.inc.php
 tests
-tsconfig.json
-webpack.config.js
