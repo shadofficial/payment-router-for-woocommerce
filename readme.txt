@@ -1,5 +1,6 @@
 === Payment Router for WooCommerce ===
 Contributors: iamdev
+Donate link: https://buymeacoffee.com/subscribeme
 Tags: stripe, payment gateway, multi currency, multiple stripe accounts, payment routing
 Requires at least: 6.4
 Tested up to: 7.2
