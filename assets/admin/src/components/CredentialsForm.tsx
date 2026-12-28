@@ -404,7 +404,7 @@ export function CredentialsForm( {
 								value={ connection.webhook_url }
 								help={
 									provider?.id === 'stripe'
-										? 'Add this under Stripe&rsquo;s Webhooks page, then paste the signing secret it gives you into the field above.'
+										? "Add this under Stripe's Webhooks page, then paste the signing secret it gives you into the field above."
 										: "Add this URL in your provider's dashboard, then paste the signing secret it gives you into the field above."
 								}
 							/>

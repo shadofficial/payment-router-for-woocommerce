@@ -270,11 +270,10 @@ be added by add-on plugins built against the plugin's public API.
 
 == Screenshots ==
 
-1. Routing rules, read top to bottom, with the first match winning.
-2. Editing a rule: the conditions on one side, the destination account on the other.
-3. Connected payment accounts, each with its own test and live keys.
-4. The simulator, showing which rule matched and why the others did not.
-5. The order screen, showing the account, the rule, the fee and the net amount.
+1. Routing rules, read top to bottom, with the first match winning and a default account for everything else.
+2. Connected payment accounts, each with its own status, credentials and limits.
+3. Test and live keys for one account, kept apart, with step-by-step setup.
+4. The orders list, showing which account each order was routed to.
 
 == Changelog ==
 
