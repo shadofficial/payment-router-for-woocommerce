@@ -13,6 +13,7 @@
 .gitignore
 .phpunit.result.cache
 .tools
+.wordpress-org
 README.md
 bin
 build
