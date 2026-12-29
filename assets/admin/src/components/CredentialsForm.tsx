@@ -35,7 +35,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardBody, CardFooter, CardHeader } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
 import { Input, Toggle } from '@/components/ui/field';
-import { Icon, key as keyIcon, warning } from '@wordpress/icons';
+import { Icon, warning } from '@wordpress/icons';
+import { credentials as credentialsIcon } from './icons';
 
 interface Props {
 	connection: Connection;
@@ -173,7 +174,7 @@ export function CredentialsForm( {
 				<CardHeader>
 					<div className="flex items-center gap-3">
 						<Icon
-							icon={ keyIcon }
+							icon={ credentialsIcon }
 							size={ 24 }
 							className="text-accent-600"
 						/>

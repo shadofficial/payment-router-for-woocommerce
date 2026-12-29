@@ -203,6 +203,12 @@ No third-party JavaScript library is bundled beyond what the tooling above
 emits. The PHP in `vendor/` is Composer's autoloader; this plugin has no
 runtime PHP dependencies.
 
+= Credits =
+
+The credentials icon is from coolicons by Kryston Schwarze, used under the
+MIT licence: https://github.com/krystonschwarze/coolicons/blob/main/LICENSE.
+Copyright (c) 2026 Kryston Schwarze.
+
 Development tooling that does not ship in the plugin — the test suite, static
 analysis configuration and CI workflows — is in the repository above.
 

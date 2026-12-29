@@ -17,14 +17,8 @@ import { CodeSelect } from '@/components/ui/code-select';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { Input, Toggle } from '@/components/ui/field';
-import {
-	Icon,
-	chevronDown,
-	chevronUp,
-	edit,
-	key as keyIcon,
-	plus,
-} from '@wordpress/icons';
+import { Icon, chevronDown, chevronUp, edit, plus } from '@wordpress/icons';
+import { credentials as credentialsIcon } from './icons';
 import { diagnoseConnection, worstLevel } from '@/lib/diagnostics';
 
 interface Props {
@@ -193,7 +187,10 @@ export function ConnectionsPanel( {
 				<Card className="mt-5">
 					<CardBody className="flex flex-col items-center gap-3 px-6 py-14 text-center">
 						<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-50 text-accent-600">
-							<Icon icon={ keyIcon as never } size={ 28 } />
+							<Icon
+								icon={ credentialsIcon as never }
+								size={ 28 }
+							/>
 						</span>
 						<p className="mt-1 text-lg font-semibold text-ink-900">
 							No accounts yet
@@ -248,7 +245,7 @@ export function ConnectionsPanel( {
 								<div className="flex items-start gap-3">
 									<span className="prwc-icon-tile">
 										<Icon
-											icon={ keyIcon as never }
+											icon={ credentialsIcon as never }
 											size={ 20 }
 										/>
 									</span>
@@ -378,7 +375,7 @@ export function ConnectionsPanel( {
 									<Button
 										variant="secondary"
 										size="small"
-										icon={ keyIcon }
+										icon={ credentialsIcon }
 										onClick={ () =>
 											setCredentialing( connection )
 										}
