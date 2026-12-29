@@ -63,6 +63,26 @@ final class RouterGateway extends WC_Payment_Gateway {
 		$this->enabled     = $this->get_option( 'enabled' );
 		$this->title       = $this->get_option( 'title' );
 		$this->description = $this->get_option( 'description' );
+
+		// WooCommerce saves a gateway's settings screen by firing this
+		// action and nothing else: it never calls process_admin_options()
+		// itself. Without the listener, Save reloaded the page with the old
+		// values and stored nothing.
+		add_action(
+			'woocommerce_update_options_payment_gateways_' . $this->id,
+			[ $this, 'saveSettings' ]
+		);
+	}
+
+	/**
+	 * Save the settings screen. Hooked by the constructor.
+	 *
+	 * A wrapper because an action discards its callback's return value, and
+	 * process_admin_options() returns one. WooCommerce reports any field that
+	 * fails validation on the screen itself, through WC_Admin_Settings.
+	 */
+	public function saveSettings(): void {
+		$this->process_admin_options();
 	}
 
 	/**
