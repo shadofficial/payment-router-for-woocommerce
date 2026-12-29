@@ -6,7 +6,7 @@ Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -173,38 +173,17 @@ Stripe privacy policy: https://stripe.com/privacy
 
 == Development and source code ==
 
-The complete, unminified source of this plugin is public:
+The full source is public at https://github.com/shadofficial/payment-router-for-woocommerce
 
-https://github.com/shadofficial/payment-router-for-woocommerce
+The JavaScript in `assets/admin/build` and `assets/checkout/build` is built from
+`assets/admin/src` and `assets/checkout/src`, which ship with the plugin.
+To rebuild them with Node.js 20 or newer: `npm install`, then `npm run build`.
 
-Nothing in this plugin is obfuscated. The two JavaScript bundles it ships,
-`assets/admin/build/index.js` and `assets/checkout/build/index.js`, are
-minified webpack output. Their source is included in the plugin itself, under
-`assets/admin/src` and `assets/checkout/src`, together with the configuration
-that builds them (`package.json`, `webpack.config.js`, `tsconfig.json` and
-`postcss.config.js`).
+= Credits =
 
-To rebuild them from the files in this plugin, with Node.js 20 or newer:
-
-`npm install`
-`npm run build`
-
-That regenerates both `build` directories from the matching `src` directories.
-`npm run build:admin` and `npm run build:checkout` build one at a time.
-
-The build uses only published, open-source tooling:
-
-* @wordpress/scripts (webpack, Babel, TypeScript) — https://www.npmjs.com/package/@wordpress/scripts
-* Tailwind CSS, via PostCSS — https://tailwindcss.com/
-* React and the @wordpress/* packages, which WordPress provides at runtime and
-  which are therefore external to the bundles rather than compiled into them.
-
-No third-party JavaScript library is bundled beyond what the tooling above
-emits. The PHP in `vendor/` is Composer's autoloader; this plugin has no
-runtime PHP dependencies.
-
-Development tooling that does not ship in the plugin — the test suite, static
-analysis configuration and CI workflows — is in the repository above.
+The credentials icon is from coolicons by Kryston Schwarze, used under the
+MIT licence: https://github.com/krystonschwarze/coolicons/blob/main/LICENSE.
+Copyright (c) 2026 Kryston Schwarze.
 
 == Frequently Asked Questions ==
 
@@ -278,6 +257,13 @@ be added by add-on plugins built against the plugin's public API.
 
 == Changelog ==
 
+= 0.3.0 =
+* Each Stripe account now shows which Stripe account its keys belong to: the business name, account id, country and currency, read straight from Stripe when the keys are saved. The secret key never leaves your server, and no email or owner details are stored.
+* A warning now appears when an account's test and live keys belong to different Stripe accounts, or when two accounts are connected to the same Stripe account.
+* Fixed: the Payment Router settings in WooCommerce → Payments (Enable/Disable, Title, Description) were not being saved.
+* Payment Router now has its own icon and a clearer description in the WooCommerce → Payments list.
+* Developers: new `IdentifiesAccounts` interface and `AccountIdentity` value, so other payment providers can show their account details too.
+
 = 0.2.0 =
 * Security: a verified webhook can now only act on orders belonging to the account whose signing secret signed it. Previously the order was matched on the payment reference alone, so a party holding one account's webhook secret could have acted on another account's order.
 * The account screen now says when payment credentials are encrypted with a key derived from the site's WordPress salts, and warns that rotating those salts would make the stored credentials unreadable.
@@ -296,6 +282,9 @@ be added by add-on plugins built against the plugin's public API.
 * Public, versioned API for add-on providers and routing conditions.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+Fixes Payment Router settings not saving in WooCommerce → Payments, and shows which Stripe account each set of keys belongs to.
 
 = 0.2.0 =
 Contains a security fix to webhook handling on stores with more than one payment account. Add-ons can now appear as sections on the Payment Router screen; update any Payment Router add-on alongside this release.

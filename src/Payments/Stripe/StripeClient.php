@@ -113,6 +113,22 @@ final class StripeClient {
 	}
 
 	/**
+	 * The account a secret key belongs to.
+	 *
+	 * Stripe's Account object for the key's own account. Read once, when a
+	 * merchant saves credentials, so the admin can show Stripe's name and id
+	 * for it. A restricted key without the Account read permission gets an
+	 * error object back, which the caller treats as "cannot say".
+	 *
+	 * @return array<string, mixed> Decoded Account, or a Stripe error object.
+	 *
+	 * @throws StripeException When Stripe is unreachable or unintelligible.
+	 */
+	public function retrieveAccount( string $secretKey ): array {
+		return $this->decode( $this->request( 'GET', '/account', $secretKey ) );
+	}
+
+	/**
 	 * Refund a charge.
 	 *
 	 * The payment intent is named rather than the charge: Stripe resolves it,

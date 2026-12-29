@@ -439,6 +439,12 @@ function Screen( { settings }: Props ) {
 								'Credentials erased.'
 							)
 						}
+						onRefreshIdentity={ ( uuid ) =>
+							perform(
+								() => api.refreshIdentity( uuid ),
+								'Account details checked.'
+							)
+						}
 					/>
 				) : null }
 

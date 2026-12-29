@@ -34,12 +34,20 @@ final class RouterGateway extends WC_Payment_Gateway {
 	public const GATEWAY_ID = 'prwc_router';
 
 	public function __construct() {
-		$this->id                 = self::GATEWAY_ID;
-		$this->method_title       = __( 'Payment Router', 'payment-router-for-woocommerce' );
+		$this->id           = self::GATEWAY_ID;
+		$this->method_title = __( 'Payment Router', 'payment-router-for-woocommerce' );
+		// WooCommerce's Payments list shows this under the title, cut at 130
+		// characters, so it says what the method does rather than where it
+		// is configured. The settings screen links to that.
 		$this->method_description = __(
-			'Routes each payment to the account your rules select. Configure it under WooCommerce → Payment Router.',
+			'Sends each payment to the right payment account, chosen by your rules on currency, country, order total or product.',
 			'payment-router-for-woocommerce'
 		);
+
+		// Shown beside the title in WooCommerce → Settings → Payments, which
+		// reads this property as an image URL and otherwise draws a grey
+		// placeholder. get_icon() below keeps it off the checkout.
+		$this->icon = Plugin::instance()?->url( 'assets/images/payment-router.svg' ) ?? '';
 
 		// 'refunds' lets WooCommerce offer the refund controls on the order
 		// screen; process_refund() below is what they call.
@@ -63,6 +71,41 @@ final class RouterGateway extends WC_Payment_Gateway {
 		$this->enabled     = $this->get_option( 'enabled' );
 		$this->title       = $this->get_option( 'title' );
 		$this->description = $this->get_option( 'description' );
+
+		// WooCommerce saves a gateway's settings screen by firing this
+		// action and nothing else: it never calls process_admin_options()
+		// itself. Without the listener, Save reloaded the page with the old
+		// values and stored nothing.
+		add_action(
+			'woocommerce_update_options_payment_gateways_' . $this->id,
+			[ $this, 'saveSettings' ]
+		);
+	}
+
+	/**
+	 * The icon shown to the customer at checkout: none.
+	 *
+	 * WooCommerce's default prints $this->icon beside the method's title on
+	 * the classic checkout. That icon is this plugin's mark, which identifies
+	 * the method to a merchant and means nothing to a shopper paying by card.
+	 * The filter still runs, so a store can add card logos of its own.
+	 *
+	 * @return string
+	 */
+	public function get_icon() {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied as WC_Payment_Gateway::get_icon() applies it.
+		return apply_filters( 'woocommerce_gateway_icon', '', $this->id );
+	}
+
+	/**
+	 * Save the settings screen. Hooked by the constructor.
+	 *
+	 * A wrapper because an action discards its callback's return value, and
+	 * process_admin_options() returns one. WooCommerce reports any field that
+	 * fails validation on the screen itself, through WC_Admin_Settings.
+	 */
+	public function saveSettings(): void {
+		$this->process_admin_options();
 	}
 
 	/**
@@ -84,7 +127,7 @@ final class RouterGateway extends WC_Payment_Gateway {
 			'enabled'     => [
 				'title'   => __( 'Enable/Disable', 'payment-router-for-woocommerce' ),
 				'type'    => 'checkbox',
-				'label'   => __( 'Enable routed card payments', 'payment-router-for-woocommerce' ),
+				'label'   => __( 'Enable routed payments', 'payment-router-for-woocommerce' ),
 				// Enabled by default, unusually for a gateway, because this
 				// plugin exists for nothing else -- installing it is the
 				// opt-in. It is safe because the method hides itself when no

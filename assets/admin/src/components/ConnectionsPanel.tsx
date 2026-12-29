@@ -17,15 +17,14 @@ import { CodeSelect } from '@/components/ui/code-select';
 import { Button } from '@/components/ui/button';
 import { Card, CardBody } from '@/components/ui/card';
 import { Input, Toggle } from '@/components/ui/field';
+import { Icon, chevronDown, chevronUp, edit, plus } from '@wordpress/icons';
+import { credentials as credentialsIcon } from './icons';
+import { AccountIdentity } from './AccountIdentity';
 import {
-	Icon,
-	chevronDown,
-	chevronUp,
-	edit,
-	key as keyIcon,
-	plus,
-} from '@wordpress/icons';
-import { diagnoseConnection, worstLevel } from '@/lib/diagnostics';
+	diagnoseConnection,
+	diagnoseIdentity,
+	worstLevel,
+} from '@/lib/diagnostics';
 
 interface Props {
 	connections: Connection[];
@@ -46,6 +45,7 @@ interface Props {
 		mode: 'test' | 'live'
 	) => Promise< unknown >;
 	onForgetCredentials: ( uuid: string ) => Promise< unknown >;
+	onRefreshIdentity: ( uuid: string ) => Promise< unknown >;
 }
 
 const emptyConnection: Connection = {
@@ -62,6 +62,7 @@ const emptyConnection: Connection = {
 	mode: 'test',
 	stored_modes: [],
 	public_config: {},
+	account_identities: {},
 	// Assigned by the server once the connection exists and its provider is
 	// known to send webhooks; a new connection has no endpoint yet.
 	webhook_url: '',
@@ -80,8 +81,10 @@ export function ConnectionsPanel( {
 	onDelete,
 	onStoreCredentials,
 	onForgetCredentials,
+	onRefreshIdentity,
 }: Props ) {
 	const [ editing, setEditing ] = useState< Connection | null >( null );
+	const [ refreshing, setRefreshing ] = useState< string | null >( null );
 	const [ credentialing, setCredentialing ] = useState< Connection | null >(
 		null
 	);
@@ -193,7 +196,10 @@ export function ConnectionsPanel( {
 				<Card className="mt-5">
 					<CardBody className="flex flex-col items-center gap-3 px-6 py-14 text-center">
 						<span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-50 text-accent-600">
-							<Icon icon={ keyIcon as never } size={ 28 } />
+							<Icon
+								icon={ credentialsIcon as never }
+								size={ 28 }
+							/>
 						</span>
 						<p className="mt-1 text-lg font-semibold text-ink-900">
 							No accounts yet
@@ -226,11 +232,19 @@ export function ConnectionsPanel( {
 				   and those read as a card and squeeze as a row. */
 				<div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
 					{ connections.map( ( connection ) => {
-						const issues = diagnoseConnection(
-							connection,
-							storeCurrency,
-							storeCountry
-						);
+						const issues = [
+							...diagnoseConnection(
+								connection,
+								storeCurrency,
+								storeCountry
+							),
+							...diagnoseIdentity( connection, connections ),
+						];
+						const identifies =
+							providers.find(
+								( candidate ) =>
+									candidate.id === connection.provider_id
+							)?.identifies_accounts ?? false;
 						const level = worstLevel( issues );
 
 						const RINGS = {
@@ -248,7 +262,7 @@ export function ConnectionsPanel( {
 								<div className="flex items-start gap-3">
 									<span className="prwc-icon-tile">
 										<Icon
-											icon={ keyIcon as never }
+											icon={ credentialsIcon as never }
 											size={ 20 }
 										/>
 									</span>
@@ -288,6 +302,51 @@ export function ConnectionsPanel( {
 										</p>
 									</div>
 								</div>
+
+								{ /* Which provider account the live keys
+								     actually open, as the provider said. The
+								     name above is only what the merchant
+								     typed; this is how a key pasted into the
+								     wrong account gets noticed. */ }
+								{ identifies && connection.has_credentials ? (
+									<div className="mt-3 flex items-center gap-2 rounded-lg bg-surface-50 px-3 py-2">
+										<span className="min-w-0 flex-1">
+											<AccountIdentity
+												record={
+													connection
+														.account_identities?.[
+														connection.mode
+													]
+												}
+												emptyLabel={ `No ${ connection.mode } keys stored` }
+											/>
+										</span>
+										<button
+											type="button"
+											className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[12px] font-medium text-accent-700 hover:underline disabled:cursor-default disabled:opacity-60"
+											disabled={
+												refreshing === connection.uuid
+											}
+											onClick={ async () => {
+												setRefreshing(
+													connection.uuid
+												);
+
+												try {
+													await onRefreshIdentity(
+														connection.uuid
+													);
+												} finally {
+													setRefreshing( null );
+												}
+											} }
+										>
+											{ refreshing === connection.uuid
+												? 'Checking…'
+												: 'Refresh' }
+										</button>
+									</div>
+								) : null }
 
 								<dl className="mt-4 space-y-2.5 text-[13px]">
 									<Detail label="Status">
@@ -375,10 +434,14 @@ export function ConnectionsPanel( {
 									>
 										Edit
 									</Button>
+									{ /* A soft tint rather than a solid fill, so
+									     it stands apart from the outlined Edit
+									     without shouting on every card. */ }
 									<Button
 										variant="secondary"
 										size="small"
-										icon={ keyIcon }
+										className="border-transparent bg-accent-50 text-accent-700 shadow-none hover:border-transparent hover:bg-accent-100 hover:text-accent-700"
+										icon={ credentialsIcon }
 										onClick={ () =>
 											setCredentialing( connection )
 										}

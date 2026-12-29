@@ -126,6 +126,20 @@ export class Api {
 		);
 	}
 
+	/**
+	 * Ask the provider again whose account the stored keys open.
+	 *
+	 * The keys never leave the server: it makes the call and returns the
+	 * account as it now stands.
+	 * @param uuid
+	 */
+	refreshIdentity( uuid: string ): Promise< Connection > {
+		return this.request< Connection >(
+			`/connections/${ uuid }/identity`,
+			'POST'
+		);
+	}
+
 	forgetCredentials( uuid: string ): Promise< { updated: boolean } > {
 		return this.request< { updated: boolean } >(
 			`/connections/${ uuid }/credentials`,

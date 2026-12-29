@@ -58,7 +58,10 @@ final class ConnectionPresenter {
 			// knowing that live keys are stored is not knowing what they are.
 			'mode'                 => $mode,
 			'stored_modes'         => $storedModes,
-			'public_config'        => $publicConfig,
+			'public_config'        => IdentityRecords::withoutRecords( $publicConfig ),
+			// What the provider says each key set's account is. Server-written
+			// labels, never secrets; see IdentityRecords.
+			'account_identities'   => (object) IdentityRecords::from( $publicConfig ),
 			// Shown so the merchant can paste it into the provider's
 			// dashboard. Empty for a provider that sends no webhooks, so the
 			// admin does not display an endpoint nothing will ever call.

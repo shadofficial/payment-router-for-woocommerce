@@ -13,7 +13,12 @@
  * wrong teaches people to ignore the ones that are right.
  */
 
-import type { ConditionDefinition, Connection, Rule } from '@/types';
+import type {
+	AccountIdentityRecord,
+	ConditionDefinition,
+	Connection,
+	Rule,
+} from '@/types';
 
 export type IssueLevel = 'error' | 'warning';
 
@@ -244,4 +249,91 @@ export function diagnoseConnection(
 	}
 
 	return issues;
+}
+
+/**
+ * What the provider's own answer says is wrong with an account's keys.
+ *
+ * Kept apart from diagnoseConnection because it needs every account, not
+ * one: a provider account used by two router accounts is only visible from
+ * above. Both findings are warnings -- each can be deliberate -- but both are
+ * also how a merchant finds out a key was pasted into the wrong place.
+ *
+ * @param connection The account to inspect.
+ * @param all        Every account, the inspected one included.
+ */
+export function diagnoseIdentity(
+	connection: Connection,
+	all: Connection[]
+): RuleIssue[] {
+	const issues: RuleIssue[] = [];
+	const identities = connection.account_identities ?? {};
+	const test = identities.test;
+	const live = identities.live;
+
+	// One provider account has one id in both modes, so two different ids
+	// mean the test and live keys came from two different accounts.
+	if (
+		test?.status === 'found' &&
+		live?.status === 'found' &&
+		test.account_id !== live.account_id
+	) {
+		issues.push( {
+			level: 'warning',
+			text: `The test keys open ${ describeAccount(
+				test
+			) } but the live keys open ${ describeAccount(
+				live
+			) }. They usually come from the same account.`,
+		} );
+	}
+
+	const active = activeIdentity( connection );
+
+	if ( active !== null ) {
+		const others = all.filter(
+			( other ) =>
+				other.uuid !== connection.uuid &&
+				activeIdentity( other )?.account_id === active.account_id
+		);
+
+		if ( others.length > 0 ) {
+			issues.push( {
+				level: 'warning',
+				text: `${ describeAccount( active ) } is also used by ${ others
+					.map( ( other ) => `“${ other.label || 'untitled' }”` )
+					.join(
+						', '
+					) }. Payments routed to either settle in the same place.`,
+			} );
+		}
+	}
+
+	return issues;
+}
+
+/**
+ * The provider account behind the keys taking payments now, when known.
+ *
+ * @param connection The account to read.
+ */
+export function activeIdentity(
+	connection: Connection
+): Extract< AccountIdentityRecord, { status: 'found' } > | null {
+	const record = connection.account_identities?.[ connection.mode ];
+
+	return record?.status === 'found' ? record : null;
+}
+
+/**
+ * A provider account, named the way the merchant knows it.
+ *
+ * @param identity The account the provider described.
+ */
+export function describeAccount(
+	identity: Extract< AccountIdentityRecord, { status: 'found' } >
+): string {
+	return identity.display_name !== ''
+		? `${ identity.display_name } (${ identity.account_id })`
+		: identity.account_id;
 }

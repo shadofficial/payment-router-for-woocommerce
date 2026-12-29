@@ -296,7 +296,8 @@ final class Plugin {
 				$c->typed( CredentialStore::class ),
 				$c->typed( ConnectionPresenter::class ),
 				$c->typed( ConnectionRequest::class ),
-				$c->typed( ProviderRegistryInterface::class )
+				$c->typed( ProviderRegistryInterface::class ),
+				$c->typed( LoggerInterface::class )
 			)
 		);
 
