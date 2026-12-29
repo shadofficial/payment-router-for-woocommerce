@@ -4,11 +4,13 @@ declare( strict_types=1 );
 namespace PRWC\Payments\Stripe;
 
 use PRWC\Contracts\DescribesCredentials;
+use PRWC\Contracts\IdentifiesAccounts;
 use PRWC\Contracts\LinksToTransactions;
 use PRWC\Contracts\PaymentProviderInterface;
 use PRWC\Contracts\SupportsPaymentStatus;
 use PRWC\Contracts\SupportsRefunds;
 use PRWC\Contracts\SupportsWebhooks;
+use PRWC\Domain\AccountIdentity;
 use PRWC\Domain\CurrencyCode;
 use PRWC\Domain\InvalidValueException;
 use PRWC\Domain\Money;
@@ -33,7 +35,7 @@ use PRWC\Support\Clock\ClockInterface;
  * Framework-free by layering rule, so everything WordPress-shaped (HTTP,
  * logging) arrives through a constructor argument.
  */
-final class StripeProvider implements PaymentProviderInterface, DescribesCredentials, LinksToTransactions, SupportsPaymentStatus, SupportsRefunds, SupportsWebhooks {
+final class StripeProvider implements PaymentProviderInterface, DescribesCredentials, IdentifiesAccounts, LinksToTransactions, SupportsPaymentStatus, SupportsRefunds, SupportsWebhooks {
 
 	public const ID = 'stripe';
 
@@ -111,6 +113,85 @@ final class StripeProvider implements PaymentProviderInterface, DescribesCredent
 				? $publicConfig['account_label']
 				: '',
 		];
+	}
+
+	/**
+	 * Ask Stripe which account the secret key opens.
+	 *
+	 * Keeps the id, the name the account shows on its dashboard (or its
+	 * public business name when that is unset), its country and its default
+	 * currency. The account's email and owner details are in the same
+	 * response and are left there: they are personal data, and identifying
+	 * the account does not need them.
+	 *
+	 * @param array<string, mixed> $credentials Decrypted credentials for one key set.
+	 */
+	public function identifyAccount( array $credentials ): ?AccountIdentity {
+		$secretKey = $credentials['secret_key'] ?? null;
+
+		if ( ! is_string( $secretKey ) || '' === trim( $secretKey ) ) {
+			return null;
+		}
+
+		try {
+			$account = $this->client->retrieveAccount( trim( $secretKey ) );
+		} catch ( StripeException $error ) {
+			unset( $error );
+
+			// Unreachable or unintelligible. The caller logs that the details
+			// could not be read; the message itself is not needed for that.
+			return null;
+		}
+
+		$id = $account['id'] ?? null;
+
+		if ( isset( $account['error'] ) || ! is_string( $id ) || ! str_starts_with( $id, 'acct_' ) ) {
+			// An error object: a wrong key, or a restricted key without the
+			// Account read permission.
+			return null;
+		}
+
+		$name = self::path( $account, 'settings', 'dashboard', 'display_name' );
+
+		if ( '' === $name ) {
+			$name = self::path( $account, 'business_profile', 'name' );
+		}
+
+		$country  = $account['country'] ?? null;
+		$currency = $account['default_currency'] ?? null;
+
+		try {
+			return AccountIdentity::create(
+				$id,
+				$name,
+				is_string( $country ) ? $country : null,
+				is_string( $currency ) ? $currency : null
+			);
+		} catch ( InvalidValueException $error ) {
+			unset( $error );
+
+			return null;
+		}
+	}
+
+	/**
+	 * A string nested inside a decoded Stripe object, or empty.
+	 *
+	 * @param array<string, mixed> $data Decoded object.
+	 * @param string               ...$keys Path to follow.
+	 */
+	private static function path( array $data, string ...$keys ): string {
+		$value = $data;
+
+		foreach ( $keys as $key ) {
+			if ( ! is_array( $value ) || ! array_key_exists( $key, $value ) ) {
+				return '';
+			}
+
+			$value = $value[ $key ];
+		}
+
+		return is_string( $value ) ? $value : '';
 	}
 
 	/**

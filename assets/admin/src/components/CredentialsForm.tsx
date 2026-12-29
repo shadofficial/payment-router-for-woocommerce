@@ -37,6 +37,7 @@ import { Notice } from '@/components/ui/notice';
 import { Input, Toggle } from '@/components/ui/field';
 import { Icon, warning } from '@wordpress/icons';
 import { credentials as credentialsIcon } from './icons';
+import { AccountIdentity } from './AccountIdentity';
 
 interface Props {
 	connection: Connection;
@@ -250,6 +251,19 @@ export function CredentialsForm( {
 							? 'Credentials are stored. They cannot be displayed, so fill in only what you want to change — anything left blank stays as it is.'
 							: 'No credentials stored yet. This account cannot take a payment until they are.' }
 					</p>
+
+					{ /* Whose account the stored keys for this mode open, so
+					     replacing them is done knowing what they are now. */ }
+					{ provider?.identifies_accounts &&
+					connection.account_identities?.[ editing ] ? (
+						<div className="-mt-2 mb-4 px-3.5">
+							<AccountIdentity
+								record={
+									connection.account_identities[ editing ]
+								}
+							/>
+						</div>
+					) : null }
 
 					{ provider?.id === 'stripe' ? (
 						<div className="mb-5 rounded-xl border border-accent-200 bg-accent-50 p-4">

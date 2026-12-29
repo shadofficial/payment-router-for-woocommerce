@@ -3,11 +3,14 @@ declare( strict_types=1 );
 
 namespace PRWC\Rest;
 
+use PRWC\Contracts\IdentifiesAccounts;
 use PRWC\Contracts\ProviderRegistryInterface;
 use PRWC\Contracts\SupportsWebhooks;
+use PRWC\Domain\Connection;
 use PRWC\Persistence\ConnectionRepository;
 use PRWC\Persistence\CredentialStore;
 use PRWC\Persistence\PersistenceException;
+use PRWC\Support\Logging\LoggerInterface;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -33,7 +36,8 @@ final class ConnectionsController {
 		private readonly CredentialStore $credentials,
 		private readonly ConnectionPresenter $presenter,
 		private readonly ConnectionRequest $mapper,
-		private readonly ProviderRegistryInterface $providers
+		private readonly ProviderRegistryInterface $providers,
+		private readonly LoggerInterface $logger
 	) {}
 
 	/**
@@ -91,6 +95,20 @@ final class ConnectionsController {
 				[
 					'methods'             => 'DELETE',
 					'callback'            => [ $this, 'forgetCredentials' ],
+					'permission_callback' => [ Permissions::class, 'manageRouting' ],
+				],
+			]
+		);
+
+		// Asks the provider again whose account each stored key set opens.
+		// POST, not GET: it calls the provider and writes the answer.
+		register_rest_route(
+			$restNamespace,
+			'/connections/(?P<uuid>[a-zA-Z0-9\-]{1,36})/identity',
+			[
+				[
+					'methods'             => 'POST',
+					'callback'            => [ $this, 'refreshIdentity' ],
 					'permission_callback' => [ Permissions::class, 'manageRouting' ],
 				],
 			]
@@ -224,9 +242,10 @@ final class ConnectionsController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function storeCredentials( WP_REST_Request $request ) {
-		$uuid = (string) $request->get_param( 'uuid' );
+		$uuid       = (string) $request->get_param( 'uuid' );
+		$connection = $this->connections->findByUuid( $uuid );
 
-		if ( null === $this->connections->findByUuid( $uuid ) ) {
+		if ( null === $connection ) {
 			return $this->notFound();
 		}
 
@@ -247,15 +266,24 @@ final class ConnectionsController {
 		}
 
 		try {
+			$stored = $this->credentials->publicConfigFor( $uuid );
+
 			// Merge, not replace. The form cannot show what is already
 			// stored -- secrets are write-only -- so it sends blanks for the
 			// fields the merchant did not touch, and replacing wholesale
 			// would erase them.
 			$this->credentials->mergeSecrets( $uuid, $secrets, $mode );
 
-			if ( isset( $body['public_config'] ) && is_array( $body['public_config'] ) ) {
-				$this->credentials->storePublicConfig( $uuid, $body['public_config'] );
-			}
+			// The form's configuration replaces what is stored, as before,
+			// except for the account details: those are the server's, and
+			// are carried over and then refreshed for the keys just saved.
+			$config = isset( $body['public_config'] ) && is_array( $body['public_config'] )
+				? IdentityRecords::withoutRecords( $body['public_config'] )
+				: $stored;
+
+			$records = $this->identify( $connection, IdentityRecords::from( $stored ), [ $mode ] );
+
+			$this->credentials->storePublicConfig( $uuid, IdentityRecords::into( $config, $records ) );
 		} catch ( PersistenceException $error ) {
 			return $this->storageError( $error );
 		}
@@ -288,6 +316,79 @@ final class ConnectionsController {
 		}
 
 		return new WP_REST_Response( [ 'updated' => true ], 200 );
+	}
+
+	/**
+	 * Ask the provider again whose account each stored key set opens.
+	 *
+	 * For accounts whose keys were saved before the provider could be asked,
+	 * or after the provider was unreachable.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function refreshIdentity( WP_REST_Request $request ) {
+		$uuid       = (string) $request->get_param( 'uuid' );
+		$connection = $this->connections->findByUuid( $uuid );
+
+		if ( null === $connection ) {
+			return $this->notFound();
+		}
+
+		try {
+			$stored  = $this->credentials->publicConfigFor( $uuid );
+			$records = $this->identify( $connection, IdentityRecords::from( $stored ), [ CredentialStore::MODE_TEST, CredentialStore::MODE_LIVE ] );
+
+			$this->credentials->storePublicConfig( $uuid, IdentityRecords::into( $stored, $records ) );
+		} catch ( PersistenceException $error ) {
+			return $this->storageError( $error );
+		}
+
+		return $this->show( $request );
+	}
+
+	/**
+	 * Update the account details for some modes, from the provider.
+	 *
+	 * A provider that cannot identify accounts leaves the records as they
+	 * were, which for every provider but one that gained the ability is none.
+	 *
+	 * Logs that details could not be read, with the connection and the mode.
+	 * Never the account's name or id: the log is not where a merchant reads
+	 * those, and keeping it free of them keeps it free of anything a provider
+	 * might one day put in a name.
+	 *
+	 * @param array<string, array<string, mixed>> $records Current records.
+	 * @param list<string>                        $modes   Modes to ask about.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @throws PersistenceException When stored credentials will not decrypt.
+	 */
+	private function identify( Connection $connection, array $records, array $modes ): array {
+		$provider = $this->providers->get( $connection->providerId() );
+
+		if ( ! $provider instanceof IdentifiesAccounts ) {
+			return $records;
+		}
+
+		foreach ( $modes as $mode ) {
+			$secrets  = $this->credentials->secretsForMode( $connection->uuid(), $mode );
+			$identity = [] === $secrets ? null : $provider->identifyAccount( $secrets );
+
+			if ( [] !== $secrets && null === $identity ) {
+				$this->logger->warning(
+					'The payment provider did not say which account these credentials belong to.',
+					[
+						'connection_uuid' => $connection->uuid(),
+						'mode'            => $mode,
+					]
+				);
+			}
+
+			$records = IdentityRecords::record( $records, $mode, [] !== $secrets, $identity );
+		}
+
+		return $records;
 	}
 
 	/**

@@ -140,6 +140,36 @@ final class CredentialStore {
 	}
 
 	/**
+	 * Decrypt one key set, whichever is active.
+	 *
+	 * secretsFor() returns the set that takes payments; this returns the set
+	 * asked for, so the live keys can be checked while the account still pays
+	 * with its test keys. A set saved before modes existed belongs to the
+	 * mode its own key prefixes say it does.
+	 *
+	 * @param string $mode MODE_TEST or MODE_LIVE.
+	 *
+	 * @return array<string, mixed> Empty when that set is not stored.
+	 *
+	 * @throws PersistenceException When stored credentials will not decrypt.
+	 */
+	public function secretsForMode( string $uuid, string $mode ): array {
+		$raw = $this->rawSecrets( $uuid );
+
+		if ( [] === $raw ) {
+			return [];
+		}
+
+		if ( ! $this->isModeKeyed( $raw ) ) {
+			return $this->detectMode( $raw ) === $mode ? $raw : [];
+		}
+
+		$set = $raw[ $mode ] ?? [];
+
+		return is_array( $set ) ? $set : [];
+	}
+
+	/**
 	 * The stored blob exactly as written, without resolving a mode.
 	 *
 	 * @return array<string, mixed>

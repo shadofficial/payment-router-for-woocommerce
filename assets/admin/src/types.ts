@@ -26,7 +26,29 @@ export interface Provider {
 	credential_fields: Record< string, CredentialField >;
 	supports_refunds: boolean;
 	supports_webhooks: boolean;
+	/** Whether the provider can say whose account a set of keys opens. */
+	identifies_accounts: boolean;
 }
+
+/**
+ * Whose provider account a set of keys opens, as the provider itself said.
+ *
+ * Read from the provider when the keys are saved, never typed in, so it can be
+ * trusted further than the label. Holds no contact details: a business name,
+ * an account id and two codes.
+ */
+export type AccountIdentityRecord =
+	| {
+			status: 'found';
+			account_id: string;
+			display_name: string;
+			country: string | null;
+			default_currency: string | null;
+	  }
+	| {
+			/** Keys are stored but the provider did not say, e.g. a restricted key. */
+			status: 'unavailable';
+	  };
 
 export interface Connection {
 	uuid: string;
@@ -42,6 +64,10 @@ export interface Connection {
 	/** Modes that have credentials stored. */
 	stored_modes: Array< 'test' | 'live' >;
 	public_config: Record< string, unknown >;
+	/** Per mode; a mode without stored keys has no entry. */
+	account_identities: Partial<
+		Record< 'test' | 'live', AccountIdentityRecord >
+	>;
 	webhook_url: string;
 }
 
