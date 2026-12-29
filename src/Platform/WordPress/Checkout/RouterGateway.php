@@ -34,12 +34,20 @@ final class RouterGateway extends WC_Payment_Gateway {
 	public const GATEWAY_ID = 'prwc_router';
 
 	public function __construct() {
-		$this->id                 = self::GATEWAY_ID;
-		$this->method_title       = __( 'Payment Router', 'payment-router-for-woocommerce' );
+		$this->id           = self::GATEWAY_ID;
+		$this->method_title = __( 'Payment Router', 'payment-router-for-woocommerce' );
+		// WooCommerce's Payments list shows this under the title, cut at 130
+		// characters, so it says what the method does rather than where it
+		// is configured. The settings screen links to that.
 		$this->method_description = __(
-			'Routes each payment to the account your rules select. Configure it under WooCommerce → Payment Router.',
+			'Sends each card payment to the right Stripe account, chosen by your rules on currency, country, order total or product.',
 			'payment-router-for-woocommerce'
 		);
+
+		// Shown beside the title in WooCommerce → Settings → Payments, which
+		// reads this property as an image URL and otherwise draws a grey
+		// placeholder. get_icon() below keeps it off the checkout.
+		$this->icon = Plugin::instance()?->url( 'assets/images/payment-router.svg' ) ?? '';
 
 		// 'refunds' lets WooCommerce offer the refund controls on the order
 		// screen; process_refund() below is what they call.
@@ -72,6 +80,21 @@ final class RouterGateway extends WC_Payment_Gateway {
 			'woocommerce_update_options_payment_gateways_' . $this->id,
 			[ $this, 'saveSettings' ]
 		);
+	}
+
+	/**
+	 * The icon shown to the customer at checkout: none.
+	 *
+	 * WooCommerce's default prints $this->icon beside the method's title on
+	 * the classic checkout. That icon is this plugin's mark, which identifies
+	 * the method to a merchant and means nothing to a shopper paying by card.
+	 * The filter still runs, so a store can add card logos of its own.
+	 *
+	 * @return string
+	 */
+	public function get_icon() {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own filter, applied as WC_Payment_Gateway::get_icon() applies it.
+		return apply_filters( 'woocommerce_gateway_icon', '', $this->id );
 	}
 
 	/**

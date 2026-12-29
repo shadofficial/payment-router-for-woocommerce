@@ -65,6 +65,7 @@ cp -R vendor "${STAGE}/vendor"
 mkdir -p "${STAGE}/assets/admin" "${STAGE}/assets/checkout"
 cp -R assets/admin/build "${STAGE}/assets/admin/build"
 cp -R assets/checkout/build "${STAGE}/assets/checkout/build"
+cp -R assets/images "${STAGE}/assets/images"
 
 # The unminified source of both bundles above, and the configuration that
 # turns one into the other. Without these, the only JavaScript in the zip is
