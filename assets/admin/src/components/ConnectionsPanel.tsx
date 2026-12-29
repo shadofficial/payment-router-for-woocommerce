@@ -372,9 +372,13 @@ export function ConnectionsPanel( {
 									>
 										Edit
 									</Button>
+									{ /* A soft tint rather than a solid fill, so
+									     it stands apart from the outlined Edit
+									     without shouting on every card. */ }
 									<Button
 										variant="secondary"
 										size="small"
+										className="border-transparent bg-accent-50 text-accent-700 shadow-none hover:border-transparent hover:bg-accent-100 hover:text-accent-700"
 										icon={ credentialsIcon }
 										onClick={ () =>
 											setCredentialing( connection )
