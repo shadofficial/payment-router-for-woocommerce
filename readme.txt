@@ -173,44 +173,17 @@ Stripe privacy policy: https://stripe.com/privacy
 
 == Development and source code ==
 
-The complete, unminified source of this plugin is public:
+The full source is public at https://github.com/shadofficial/payment-router-for-woocommerce
 
-https://github.com/shadofficial/payment-router-for-woocommerce
-
-Nothing in this plugin is obfuscated. The two JavaScript bundles it ships,
-`assets/admin/build/index.js` and `assets/checkout/build/index.js`, are
-minified webpack output. Their source is included in the plugin itself, under
-`assets/admin/src` and `assets/checkout/src`, together with the configuration
-that builds them (`package.json`, `webpack.config.js`, `tsconfig.json` and
-`postcss.config.js`).
-
-To rebuild them from the files in this plugin, with Node.js 20 or newer:
-
-`npm install`
-`npm run build`
-
-That regenerates both `build` directories from the matching `src` directories.
-`npm run build:admin` and `npm run build:checkout` build one at a time.
-
-The build uses only published, open-source tooling:
-
-* @wordpress/scripts (webpack, Babel, TypeScript) — https://www.npmjs.com/package/@wordpress/scripts
-* Tailwind CSS, via PostCSS — https://tailwindcss.com/
-* React and the @wordpress/* packages, which WordPress provides at runtime and
-  which are therefore external to the bundles rather than compiled into them.
-
-No third-party JavaScript library is bundled beyond what the tooling above
-emits. The PHP in `vendor/` is Composer's autoloader; this plugin has no
-runtime PHP dependencies.
+The JavaScript in `assets/admin/build` and `assets/checkout/build` is built from
+`assets/admin/src` and `assets/checkout/src`, which ship with the plugin.
+To rebuild them with Node.js 20 or newer: `npm install`, then `npm run build`.
 
 = Credits =
 
 The credentials icon is from coolicons by Kryston Schwarze, used under the
 MIT licence: https://github.com/krystonschwarze/coolicons/blob/main/LICENSE.
 Copyright (c) 2026 Kryston Schwarze.
-
-Development tooling that does not ship in the plugin — the test suite, static
-analysis configuration and CI workflows — is in the repository above.
 
 == Frequently Asked Questions ==
 
