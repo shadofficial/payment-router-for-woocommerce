@@ -6,7 +6,7 @@ Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: woocommerce
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -284,6 +284,13 @@ be added by add-on plugins built against the plugin's public API.
 
 == Changelog ==
 
+= 0.3.0 =
+* Each Stripe account now shows which Stripe account its keys belong to: the business name, account id, country and currency, read straight from Stripe when the keys are saved. The secret key never leaves your server, and no email or owner details are stored.
+* A warning now appears when an account's test and live keys belong to different Stripe accounts, or when two accounts are connected to the same Stripe account.
+* Fixed: the Payment Router settings in WooCommerce → Payments (Enable/Disable, Title, Description) were not being saved.
+* Payment Router now has its own icon and a clearer description in the WooCommerce → Payments list.
+* Developers: new `IdentifiesAccounts` interface and `AccountIdentity` value, so other payment providers can show their account details too.
+
 = 0.2.0 =
 * Security: a verified webhook can now only act on orders belonging to the account whose signing secret signed it. Previously the order was matched on the payment reference alone, so a party holding one account's webhook secret could have acted on another account's order.
 * The account screen now says when payment credentials are encrypted with a key derived from the site's WordPress salts, and warns that rotating those salts would make the stored credentials unreadable.
@@ -302,6 +309,9 @@ be added by add-on plugins built against the plugin's public API.
 * Public, versioned API for add-on providers and routing conditions.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+Fixes Payment Router settings not saving in WooCommerce → Payments, and shows which Stripe account each set of keys belongs to.
 
 = 0.2.0 =
 Contains a security fix to webhook handling on stores with more than one payment account. Add-ons can now appear as sections on the Payment Router screen; update any Payment Router add-on alongside this release.

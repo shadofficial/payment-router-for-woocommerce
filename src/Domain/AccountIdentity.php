@@ -26,6 +26,7 @@ namespace PRWC\Domain;
  * fromArray() is tolerant: a stored record that no longer reads returns null
  * rather than throwing, so a bad row costs the label, not the screen.
  *
+ * @since 0.3.0
  * @api
  */
 final class AccountIdentity {

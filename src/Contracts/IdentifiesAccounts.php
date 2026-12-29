@@ -16,6 +16,7 @@ use PRWC\Domain\AccountIdentity;
  * Called on the server when credentials are saved, and when the merchant asks
  * to refresh the details. Never at checkout.
  *
+ * @since 0.3.0
  * @api
  */
 interface IdentifiesAccounts {
