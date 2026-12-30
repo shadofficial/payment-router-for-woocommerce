@@ -2,7 +2,7 @@
  * Provider accounts, and the write-only credential form.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type {
 	Connection,
 	CredentialKeyInfo,
@@ -46,7 +46,20 @@ interface Props {
 	) => Promise< unknown >;
 	onForgetCredentials: ( uuid: string ) => Promise< unknown >;
 	onRefreshIdentity: ( uuid: string ) => Promise< unknown >;
+	/** A form to open on arrival, e.g. from a setup guide step. */
+	intent?: AccountIntent | null;
+	/** Called once the intent has been acted on, so it is not reapplied. */
+	onIntentHandled?: () => void;
 }
+
+/**
+ * Where another screen wants this one to start: on the add form, or on one
+ * account's credentials or settings.
+ */
+export type AccountIntent =
+	| { kind: 'add' }
+	| { kind: 'credentials'; uuid: string }
+	| { kind: 'edit'; uuid: string };
 
 const emptyConnection: Connection = {
 	uuid: '',
@@ -82,12 +95,41 @@ export function ConnectionsPanel( {
 	onStoreCredentials,
 	onForgetCredentials,
 	onRefreshIdentity,
+	intent,
+	onIntentHandled,
 }: Props ) {
-	const [ editing, setEditing ] = useState< Connection | null >( null );
+	const blankAccount = (): Connection => ( {
+		...emptyConnection,
+		// Preselect the only sensible default rather than opening the form
+		// on an empty required field.
+		provider_id: providers[ 0 ]?.id ?? '',
+		// The first account a store adds is almost always the one
+		// everything should fall back to.
+		is_default: connections.length === 0,
+	} );
+
+	const find = ( uuid: string ) =>
+		connections.find( ( connection ) => connection.uuid === uuid ) ?? null;
+
+	// Read once, on arrival. Later changes to the list must not reopen a form
+	// the merchant has since closed.
+	const [ editing, setEditing ] = useState< Connection | null >( () => {
+		if ( intent?.kind === 'add' ) {
+			return blankAccount();
+		}
+
+		return intent?.kind === 'edit' ? find( intent.uuid ) : null;
+	} );
 	const [ refreshing, setRefreshing ] = useState< string | null >( null );
 	const [ credentialing, setCredentialing ] = useState< Connection | null >(
-		null
+		() => ( intent?.kind === 'credentials' ? find( intent.uuid ) : null )
 	);
+
+	useEffect( () => {
+		if ( intent ) {
+			onIntentHandled?.();
+		}
+	}, [ intent, onIntentHandled ] );
 
 	if ( credentialing ) {
 		return (
@@ -176,17 +218,7 @@ export function ConnectionsPanel( {
 					variant="primary"
 					icon={ plus }
 					className="shrink-0"
-					onClick={ () =>
-						setEditing( {
-							...emptyConnection,
-							// Preselect the only sensible default rather than
-							// opening the form on an empty required field.
-							provider_id: providers[ 0 ]?.id ?? '',
-							// The first account a store adds is almost always
-							// the one everything should fall back to.
-							is_default: connections.length === 0,
-						} )
-					}
+					onClick={ () => setEditing( blankAccount() ) }
 				>
 					Add account
 				</Button>
@@ -213,13 +245,7 @@ export function ConnectionsPanel( {
 							variant="primary"
 							icon={ plus }
 							className="mt-2"
-							onClick={ () =>
-								setEditing( {
-									...emptyConnection,
-									provider_id: providers[ 0 ]?.id ?? '',
-									is_default: true,
-								} )
-							}
+							onClick={ () => setEditing( blankAccount() ) }
 						>
 							Add your first account
 						</Button>

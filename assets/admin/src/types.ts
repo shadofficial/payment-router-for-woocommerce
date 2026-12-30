@@ -203,4 +203,9 @@ export interface AdminSettings {
 	/** Product categories, as id => "Parent → Child". */
 	categories: Record< string, string >;
 	credentialKey: CredentialKeyInfo;
+	/** The payment method's switch in WooCommerce → Payments. */
+	gateway: {
+		enabled: boolean;
+		settingsUrl: string;
+	};
 }

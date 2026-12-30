@@ -42,6 +42,8 @@ import { useSections } from '@/extend';
 import type { AdminSection, HostSection, SectionContext } from '@/extend';
 import { SectionBoundary } from './components/SectionBoundary';
 import { ConnectionsPanel } from './components/ConnectionsPanel';
+import type { AccountIntent } from './components/ConnectionsPanel';
+import { markSimulated } from './lib/setup-steps';
 import { SetupNotice } from './components/SetupNotice';
 import { HomePage } from './pages/HomePage';
 import { RulesPage } from './pages/RulesPage';
@@ -96,6 +98,20 @@ function Screen( { settings }: Props ) {
 	// in the URL because it describes an unsaved draft, not a location: a
 	// refresh should land on the empty editor, not silently re-seed it.
 	const [ seed, setSeed ] = useState< string | undefined >( undefined );
+
+	// Which form the Accounts screen should open on arrival. Like the seed,
+	// a draft intention rather than a location, so it is not put in the URL.
+	const [ accountIntent, setAccountIntent ] =
+		useState< AccountIntent | null >( null );
+	const clearAccountIntent = useCallback(
+		() => setAccountIntent( null ),
+		[]
+	);
+
+	const openAccounts = ( intent: AccountIntent ) => {
+		setAccountIntent( intent );
+		navigate( { name: 'accounts' } );
+	};
 
 	const reload = useCallback( async () => {
 		const [ nextConnections, nextRules, nextConditions, nextProviders ] =
@@ -173,7 +189,13 @@ function Screen( { settings }: Props ) {
 		payload: Record< string, unknown >
 	): Promise< SimulationResult > => {
 		try {
-			return await api.simulate( payload );
+			const result = await api.simulate( payload );
+
+			// For the setup guide's optional step. Not being able to store
+			// it only means the guide keeps offering the simulator.
+			markSimulated();
+
+			return result;
 		} catch ( caught ) {
 			toast.error( describe( caught ) );
 			throw caught;
@@ -267,7 +289,11 @@ function Screen( { settings }: Props ) {
 					</p>
 				) : null }
 
-				{ route.name === 'home' ? null : (
+				{ /* Not on Home, where the setup guide says it, and not on
+				     Accounts, where each card carries its own diagnosis and
+				     the banner only repeated it above the form being filled
+				     in. */ }
+				{ route.name === 'home' || route.name === 'accounts' ? null : (
 					<SetupNotice
 						connections={ connections }
 						rules={ rules }
@@ -288,11 +314,19 @@ function Screen( { settings }: Props ) {
 						rules={ rules }
 						storeCurrency={ settings.storeCurrency }
 						storeCountry={ settings.storeCountry }
+						gateway={ settings.gateway }
 						onAddRule={ () => {
 							setSeed( undefined );
 							navigate( { name: 'rule-new' } );
 						} }
 						onGoTo={ ( target ) => navigate( { name: target } ) }
+						onAddAccount={ () => openAccounts( { kind: 'add' } ) }
+						onAddKeys={ ( uuid ) =>
+							openAccounts( { kind: 'credentials', uuid } )
+						}
+						onEditAccount={ ( uuid ) =>
+							openAccounts( { kind: 'edit', uuid } )
+						}
 					/>
 				) : null }
 
@@ -439,6 +473,8 @@ function Screen( { settings }: Props ) {
 								'Credentials erased.'
 							)
 						}
+						intent={ accountIntent }
+						onIntentHandled={ clearAccountIntent }
 						onRefreshIdentity={ ( uuid ) =>
 							perform(
 								() => api.refreshIdentity( uuid ),

@@ -16,6 +16,11 @@ import type { Connection, Rule } from '@/types';
 export interface Problem {
 	severity: 'error' | 'warning';
 	text: string;
+	/**
+	 * Set on the problems the setup guide already walks through as a step,
+	 * so the Home screen can leave them out rather than say them twice.
+	 */
+	step?: 'account' | 'keys' | 'route';
 }
 
 export function problemsWith(
@@ -30,6 +35,7 @@ export function problemsWith(
 		return [
 			{
 				severity: 'error',
+				step: 'account',
 				text: 'No accounts yet. Nothing can be paid for until you add one and give it credentials.',
 			},
 		];
@@ -42,6 +48,7 @@ export function problemsWith(
 	if ( usable.length === 0 ) {
 		problems.push( {
 			severity: 'error',
+			step: 'keys',
 			text: 'No account is both enabled and has credentials stored, so every payment will be refused.',
 		} );
 	}
@@ -119,6 +126,7 @@ export function problemsWith(
 	if ( ! hasDefault && activeRules.length === 0 ) {
 		problems.push( {
 			severity: 'error',
+			step: 'route',
 			text: 'There are no active rules and no default account, so no cart can route. Add a rule, or mark an account as the default.',
 		} );
 	} else if ( ! hasDefault ) {

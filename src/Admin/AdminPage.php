@@ -9,6 +9,7 @@ use PRWC\Rest\Permissions;
 use PRWC\Rest\RestRoutes;
 use PRWC\Support\Crypto\CryptoException;
 use PRWC\Support\Crypto\KeyProviderInterface;
+use PRWC\Platform\WordPress\Checkout\RouterGateway;
 use PRWC\Platform\WordPress\Crypto\WpConfigKeyProvider;
 
 /**
@@ -422,7 +423,28 @@ final class AdminPage {
 				'source'   => $this->keySource(),
 				'constant' => WpConfigKeyProvider::KEY_CONSTANT,
 			],
+			// Whether the payment method is switched on at checkout, for the
+			// setup guide's last step. It lives in WooCommerce's own settings,
+			// which is exactly why merchants finish everything here and then
+			// wonder why checkout shows nothing.
+			'gateway'       => [
+				'enabled'     => $this->gatewayEnabled(),
+				'settingsUrl' => admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . RouterGateway::GATEWAY_ID ),
+			],
 		];
+	}
+
+	/**
+	 * Whether the Payment Router method is enabled in WooCommerce → Payments.
+	 *
+	 * Read from the option WooCommerce saves the gateway's settings in, rather
+	 * than by building the gateway, so rendering this screen never depends on
+	 * WooCommerce having loaded its payment gateways.
+	 */
+	private function gatewayEnabled(): bool {
+		$settings = get_option( 'woocommerce_' . RouterGateway::GATEWAY_ID . '_settings', [] );
+
+		return is_array( $settings ) && ( $settings['enabled'] ?? 'no' ) === 'yes';
 	}
 
 	/**
