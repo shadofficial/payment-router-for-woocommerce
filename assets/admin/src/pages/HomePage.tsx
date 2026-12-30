@@ -81,7 +81,7 @@ export function HomePage( {
 	).length;
 
 	return (
-		<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+		<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
 			<div className="space-y-5">
 				<section className="prwc-card p-6 sm:p-8">
 					{ userName !== '' ? (
@@ -196,7 +196,7 @@ export function HomePage( {
 						Where to go next
 					</h3>
 
-					<div className="mt-4 grid gap-3 sm:grid-cols-3">
+					<div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
 						{ (
 							[
 								{

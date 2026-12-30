@@ -514,7 +514,7 @@ function RuleRow( {
  * gives way to the destination sitting under its rule.
  */
 const FLOW_ROW =
-	'grid gap-2 lg:grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,18rem)] lg:items-center lg:gap-0';
+	'grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,18rem)] lg:items-center lg:gap-0';
 
 /**
  * Where every order starts, at the top of the flow.
@@ -706,7 +706,7 @@ function EmptyState( { templates, onNew }: EmptyProps ) {
 					</p>
 				</div>
 
-				<div className="mx-auto mt-6 grid w-full max-w-3xl gap-3 sm:grid-cols-3">
+				<div className="mx-auto mt-6 grid grid-cols-1 w-full max-w-3xl gap-3 sm:grid-cols-3">
 					{ templates.map( ( template ) => (
 						<button
 							key={ template.id }

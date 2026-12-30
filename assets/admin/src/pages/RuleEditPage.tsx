@@ -333,7 +333,7 @@ export function RuleEditPage( {
 			</p>
 
 			<form
-				className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]"
+				className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]"
 				onSubmit={ async ( event ) => {
 					event.preventDefault();
 
@@ -474,7 +474,7 @@ export function RuleEditPage( {
 								}
 							/>
 
-							<div className="mt-7 grid gap-4 border-t border-surface-200 pt-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+							<div className="mt-7 grid grid-cols-1 gap-4 border-t border-surface-200 pt-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
 								<Input
 									label="Rule name (optional)"
 									placeholder="e.g. High-value EU orders"
@@ -737,7 +737,7 @@ function QuickStart( {
 	}
 
 	return (
-		<div className="mt-4 grid gap-2 sm:grid-cols-2">
+		<div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
 			{ conditions.map( ( condition ) => (
 				<button
 					key={ condition.id }
@@ -901,7 +901,7 @@ function AccountChoice( {
 		<div
 			role="radiogroup"
 			aria-label="Send the payment to"
-			className="mt-3 grid gap-2 sm:grid-cols-2"
+			className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"
 		>
 			{ connections.map( ( connection ) => {
 				const selected = connection.uuid === value;

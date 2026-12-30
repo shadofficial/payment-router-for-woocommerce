@@ -75,7 +75,7 @@ export function PageSkeleton( { section }: { section: string } ) {
 
 function HomeBones() {
 	return (
-		<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+		<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
 			<div className="space-y-5">
 				<Card className="space-y-4">
 					<Skeleton className="h-3.5 w-24" />
@@ -92,7 +92,7 @@ function HomeBones() {
 
 				<Card className="space-y-4">
 					<Skeleton className="h-4 w-40" />
-					<div className="grid gap-3 sm:grid-cols-3">
+					<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
 						{ [ 0, 1, 2 ].map( ( key ) => (
 							<div
 								key={ key }
@@ -157,7 +157,7 @@ function GridBones() {
 				<Skeleton className="h-10 w-32 shrink-0 rounded-lg" />
 			</div>
 
-			<div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+			<div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 				{ [ 0, 1, 2 ].map( ( key ) => (
 					<div key={ key } className="prwc-card space-y-4 p-5">
 						<div className="flex items-start gap-3">
@@ -189,7 +189,7 @@ function FormBones() {
 			<Skeleton className="h-3.5 w-full max-w-lg" />
 
 			<div className="prwc-card mt-4 p-6">
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{ [ 0, 1, 2, 3, 4, 5 ].map( ( key ) => (
 						<div key={ key } className="space-y-2">
 							<Skeleton className="h-3.5 w-24" />
