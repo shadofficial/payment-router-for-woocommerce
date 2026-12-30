@@ -330,7 +330,7 @@ function RuleRow( {
 						/>
 					) : null }
 
-					<div className="flex items-center gap-4 p-4 pl-5">
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 pl-5">
 						{ /* Position. The number is the loudest thing here because
 				     order is what decides which rule wins; the arrows sit
 				     beside it rather than above and below, which previously
@@ -369,7 +369,7 @@ function RuleRow( {
 							</span>
 						</div>
 
-						<div className="min-w-0 flex-1">
+						<div className="min-w-[11rem] flex-1">
 							{ /* Only named rules get a title line. An untitled one
 					     used to put "(untitled rule)" in the most prominent
 					     slot on the row, which spent the reader's attention
@@ -434,7 +434,7 @@ function RuleRow( {
 						{ /* One cluster, aligned on a single baseline. These were
 				     four separately bordered boxes drifting at the top of a
 				     tall row, which read as debris rather than a toolbar. */ }
-						<div className="flex shrink-0 items-center gap-1">
+						<div className="ml-auto flex shrink-0 items-center gap-1">
 							{ /* A switch, not a "Pause" / "Resume" button. The button
 					     made the reader infer the state from the verb, and a
 					     verb reads both ways: "Pause" is equally "this is
@@ -654,7 +654,7 @@ function FallbackRow( {
 							↓
 						</span>
 					</span>
-					<p className="m-0 min-w-0 flex-1 text-[13px] leading-relaxed text-ink-500">
+					<p className="m-0 min-w-[11rem] flex-1 text-[13px] leading-relaxed text-ink-500">
 						{ account ? (
 							'No rule matched, so the default account takes it.'
 						) : (
@@ -669,6 +669,7 @@ function FallbackRow( {
 						variant="ghost"
 						size="small"
 						icon={ plus }
+						className="ml-auto"
 						onClick={ onAdd }
 					>
 						Add rule

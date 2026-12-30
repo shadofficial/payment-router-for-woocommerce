@@ -122,7 +122,7 @@ export function SetupGuide( {
 								}` }
 							>
 								<p
-									className={ `m-0 flex flex-wrap items-center gap-2 text-sm font-semibold leading-7 ${
+									className={ `m-0 flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 py-0.5 text-sm font-semibold leading-snug ${
 										step.done
 											? 'text-ink-500'
 											: 'text-ink-900'

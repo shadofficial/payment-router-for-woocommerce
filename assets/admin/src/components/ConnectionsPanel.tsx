@@ -256,7 +256,7 @@ export function ConnectionsPanel( {
 				   shape when a row was five short cells, but an account now
 				   carries a status, its restrictions and its own diagnosis --
 				   and those read as a card and squeeze as a row. */
-				<div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+				<div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 					{ connections.map( ( connection ) => {
 						const issues = [
 							...diagnoseConnection(
