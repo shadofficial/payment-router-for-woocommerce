@@ -55,7 +55,10 @@ export function TabBar( { tabs, active, trailing }: Props ) {
 						onClick={ tab.onClick }
 						aria-current={ isActive ? 'page' : undefined }
 						className={ cn(
-							'relative shrink-0 whitespace-nowrap px-4 py-3.5 text-sm font-medium transition-colors',
+							// wp-admin rings every focused link in blue, which also showed
+							// after an ordinary mouse click. Keyboard focus keeps a ring
+							// of its own, so tabbing through still shows where you are.
+							'relative shrink-0 whitespace-nowrap rounded-md px-4 py-3.5 text-sm font-medium shadow-none outline-none transition-colors focus:shadow-none focus:outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-accent-500)]',
 							isActive
 								? 'text-accent-700'
 								: 'text-ink-500 hover:text-ink-900'
