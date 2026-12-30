@@ -16,6 +16,7 @@
  */
 
 import { cn } from '@/lib/utils';
+import { FLOW_ROW } from '@/lib/flow';
 
 /**
  * One grey bone.
@@ -60,7 +61,7 @@ export function PageSkeleton( { section }: { section: string } ) {
 		<div role="status" aria-live="polite">
 			<span className="sr-only">Loading…</span>
 			{ section === 'home' ? <HomeBones /> : null }
-			{ section === 'rules' ? <ListBones /> : null }
+			{ section === 'rules' ? <FlowBones /> : null }
 			{ section === 'accounts' ? <GridBones /> : null }
 			{ section === 'simulator' ? <FormBones /> : null }
 			{ /* An add-on's section, whose shape is not knowable here. A
@@ -146,6 +147,124 @@ function ListBones() {
 				) ) }
 			</div>
 		</>
+	);
+}
+
+/**
+ * The rules flow: where orders start, each rule joined to the next by an
+ * "otherwise" line, the account each one sends to, and the fallback.
+ *
+ * Same row grid, offsets and heights as the Rules page, so the dashed line
+ * runs through the same markers and the cards land where the bones were.
+ */
+function FlowBones() {
+	return (
+		<>
+			{ /* Wraps like the page's intro: on a phone the button drops
+			     under the sentence. */ }
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<span className="w-full space-y-2 sm:w-auto sm:max-w-lg sm:flex-1">
+					<Skeleton className="h-3.5 w-full" />
+					<Skeleton className="h-3.5 w-2/3 sm:hidden" />
+				</span>
+				<Skeleton className="h-10 w-28 shrink-0 rounded-lg" />
+			</div>
+
+			<div className="mt-5">
+				{ /* Start node. */ }
+				<div className="relative inline-flex items-center gap-3 rounded-xl border border-surface-200 bg-surface-0 py-3 pl-[30px] pr-5">
+					<Skeleton className="h-7 w-7 rounded-lg" />
+					<Skeleton className="h-3.5 w-40" />
+					<span
+						aria-hidden="true"
+						className="absolute -bottom-[7px] left-[38px] h-3 w-3 rounded-full border-2 border-surface-300 bg-surface-0"
+					/>
+				</div>
+
+				{ [ 0, 1 ].map( ( key ) => (
+					<div key={ key }>
+						<FlowLine />
+						<div className={ FLOW_ROW }>
+							<div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-surface-200 bg-surface-0 p-4 pl-5">
+								<span className="flex shrink-0 flex-col items-center gap-1.5">
+									<Skeleton className="h-7 w-7 rounded-lg" />
+									<Skeleton className="h-2.5 w-8" />
+								</span>
+								<span className="min-w-[11rem] flex-1 space-y-2">
+									<Skeleton
+										className={ cn(
+											'h-4',
+											key === 0 ? 'w-44' : 'w-36'
+										) }
+									/>
+									<Skeleton
+										className={ cn(
+											'h-3.5',
+											key === 0 ? 'w-52' : 'w-44'
+										) }
+									/>
+								</span>
+								<span className="ml-auto flex shrink-0 items-center gap-3">
+									<Skeleton className="h-5 w-9 rounded-full" />
+									<Skeleton className="h-6 w-16 rounded-md" />
+								</span>
+							</div>
+							<FlowArrow />
+							<DestinationBones />
+						</div>
+					</div>
+				) ) }
+
+				<FlowLine />
+
+				{ /* Fallback. */ }
+				<div className={ FLOW_ROW }>
+					<div className="flex items-center gap-4 rounded-xl border border-dashed border-surface-300 bg-surface-50/80 p-4 pl-5">
+						<span className="flex w-12 shrink-0 justify-center">
+							<Skeleton className="h-7 w-7 rounded-lg" />
+						</span>
+						<Skeleton className="h-3.5 w-full max-w-xs" />
+					</div>
+					<FlowArrow />
+					<DestinationBones />
+				</div>
+			</div>
+		</>
+	);
+}
+
+/** The dashed "otherwise" line between two steps. */
+function FlowLine() {
+	return (
+		<div
+			aria-hidden="true"
+			className="relative ml-[43px] h-10 border-l-2 border-dashed border-surface-300"
+		>
+			<span className="absolute left-3 top-1/2 h-2.5 w-14 -translate-y-1/2 rounded bg-surface-200" />
+		</div>
+	);
+}
+
+/** The dashed arrow from a step to its account, on wide screens only. */
+function FlowArrow() {
+	return (
+		<div aria-hidden="true" className="hidden items-center px-2 lg:flex">
+			<span className="flex-1 border-t-2 border-dashed border-surface-300" />
+		</div>
+	);
+}
+
+/** The card naming the account a step sends to. */
+function DestinationBones() {
+	return (
+		<div className="ml-10 flex items-center gap-3 rounded-xl border border-surface-200 bg-surface-0 px-4 py-3 lg:ml-0">
+			<Skeleton className="h-8 w-8 shrink-0 rounded-lg" />
+			<span className="min-w-0 flex-1 space-y-1.5">
+				<Skeleton className="h-2.5 w-12" />
+				<Skeleton className="h-3.5 w-full max-w-[11rem]" />
+				<Skeleton className="h-2.5 w-20" />
+			</span>
+		</div>
 	);
 }
 

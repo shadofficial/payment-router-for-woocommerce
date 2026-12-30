@@ -28,6 +28,7 @@ import { RuleSummary } from '../components/RuleSummary';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardBody } from '@/components/ui/card';
+import { FLOW_ROW } from '@/lib/flow';
 import { credentials as credentialsIcon } from '../components/icons';
 import {
 	Icon,
@@ -507,14 +508,6 @@ function RuleRow( {
 		</li>
 	);
 }
-
-/**
- * The three columns every step of the flow shares: the step, the arrow, and
- * where it sends the payment. Stacked on narrow screens, where the arrow
- * gives way to the destination sitting under its rule.
- */
-const FLOW_ROW =
-	'grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,18rem)] lg:items-center lg:gap-0';
 
 /**
  * Where every order starts, at the top of the flow.
