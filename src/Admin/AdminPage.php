@@ -306,8 +306,14 @@ final class AdminPage {
 		// hide-if-no-js matches what core puts on the block editor's container:
 		// with scripting off, nothing will ever replace the skeleton, and a
 		// placeholder that pulses forever is worse than an empty screen.
+		//
+		// `wrap` goes on this element, a direct child of #wpbody-content, and
+		// nowhere inside it. WooCommerce's header script looks up the page's
+		// `.wrap` anywhere on the page and inserts its header beside it as a
+		// sibling, which throws if the match is nested -- as it was when the
+		// class sat on the application's own container.
 		printf(
-			'<div class="hide-if-no-js" id="prwc-admin-root">%s</div>',
+			'<div class="wrap hide-if-no-js" id="prwc-admin-root">%s</div>',
 			$this->placeholder() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup assembled in placeholder(); its one translatable string is escaped there.
 		);
 	}
@@ -348,7 +354,7 @@ final class AdminPage {
 				. '</div>';
 		}
 
-		return '<div class="prwc-admin wrap" role="status" aria-live="polite">'
+		return '<div class="prwc-admin" role="status" aria-live="polite">'
 			. '<span class="sr-only">'
 			. esc_html__( 'Loading…', 'payment-router-for-woocommerce' )
 			. '</span>'

@@ -257,7 +257,7 @@ function Screen( { settings }: Props ) {
 
 	if ( loading ) {
 		return (
-			<div className="prwc-admin wrap">
+			<div className="prwc-admin">
 				{ /* The section comes from the URL, which is known before any
 				     data is. Hardcoding "home" here highlighted the wrong tab
 				     for anyone opening Rules or Accounts directly, and then
@@ -275,7 +275,7 @@ function Screen( { settings }: Props ) {
 
 	const section = sectionFor( route );
 	return (
-		<div className="prwc-admin wrap">
+		<div className="prwc-admin">
 			<Shell section={ section } sections={ sections }>
 				{ /* Kept inline rather than toasted: this is the screen
 				     failing to load, which is a standing condition, not
