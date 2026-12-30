@@ -55,6 +55,11 @@ final class AdminPage {
 	 */
 	public const SCRIPT_HANDLE = 'prwc-admin';
 
+	/**
+	 * Where the "Buy me a coffee" link on the Plugins screen points.
+	 */
+	public const DONATE_URL = 'https://buymeacoffee.com/subscribeme';
+
 	public function __construct(
 		private readonly string $pluginFile,
 		private readonly string $version,
@@ -73,6 +78,38 @@ final class AdminPage {
 			'plugin_action_links_' . plugin_basename( $this->pluginFile ),
 			[ $this, 'addActionLinks' ]
 		);
+
+		add_filter( 'plugin_row_meta', [ $this, 'addRowMeta' ], 10, 2 );
+	}
+
+	/**
+	 * Add a "Buy me a coffee" link beside "View details" on the Plugins screen.
+	 *
+	 * The row's meta line, not its action links: actions are things to do to
+	 * the plugin, while meta is where WordPress itself puts links about it.
+	 * Shown on this plugin's row only, and nowhere else in the admin -- a
+	 * donation link that follows people around is a nag, and the plugin
+	 * guidelines treat it as one.
+	 *
+	 * @param mixed $links Existing meta links.
+	 * @param mixed $file  Basename of the plugin whose row is being rendered.
+	 *
+	 * @return array<int|string, string>
+	 */
+	public function addRowMeta( $links, $file ): array {
+		$links = is_array( $links ) ? $links : [];
+
+		if ( plugin_basename( $this->pluginFile ) !== $file ) {
+			return $links;
+		}
+
+		$links['prwc_donate'] = sprintf(
+			'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+			esc_url( self::DONATE_URL ),
+			esc_html__( '☕ Buy me a coffee', 'payment-router-for-woocommerce' )
+		);
+
+		return $links;
 	}
 
 	/**
