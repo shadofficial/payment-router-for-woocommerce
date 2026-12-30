@@ -28,7 +28,32 @@ export interface Provider {
 	supports_webhooks: boolean;
 	/** Whether the provider can say whose account a set of keys opens. */
 	identifies_accounts: boolean;
+	/** Whether each key set can use its own set of payment methods. */
+	chooses_payment_methods?: boolean;
 }
+
+/** One set of payment methods the provider keeps for an account. */
+export interface PaymentMethodChoice {
+	id: string;
+	name: string;
+	/** The account's default set. */
+	default: boolean;
+	/** Method ids turned on in the set, such as card or klarna. */
+	methods: string[];
+}
+
+/** The sets one key set can use, or why they cannot be listed. */
+export type PaymentMethodOptions =
+	| {
+			available: true;
+			choices: PaymentMethodChoice[];
+			/** The chosen set's id; empty for the account's default. */
+			selected: string;
+	  }
+	| {
+			available: false;
+			reason: 'unsupported' | 'no_keys' | 'unavailable';
+	  };
 
 /**
  * Whose provider account a set of keys opens, as the provider itself said.

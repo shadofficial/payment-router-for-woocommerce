@@ -3,6 +3,7 @@ declare( strict_types=1 );
 
 namespace PRWC\Payments\Stripe;
 
+use PRWC\Contracts\ChoosesPaymentMethods;
 use PRWC\Contracts\DescribesCredentials;
 use PRWC\Contracts\IdentifiesAccounts;
 use PRWC\Contracts\LinksToTransactions;
@@ -35,7 +36,7 @@ use PRWC\Support\Clock\ClockInterface;
  * Framework-free by layering rule, so everything WordPress-shaped (HTTP,
  * logging) arrives through a constructor argument.
  */
-final class StripeProvider implements PaymentProviderInterface, DescribesCredentials, IdentifiesAccounts, LinksToTransactions, SupportsPaymentStatus, SupportsRefunds, SupportsWebhooks {
+final class StripeProvider implements PaymentProviderInterface, ChoosesPaymentMethods, DescribesCredentials, IdentifiesAccounts, LinksToTransactions, SupportsPaymentStatus, SupportsRefunds, SupportsWebhooks {
 
 	public const ID = 'stripe';
 
@@ -103,13 +104,16 @@ final class StripeProvider implements PaymentProviderInterface, DescribesCredent
 		$publishable = $publicConfig['publishable_key'] ?? '';
 
 		return [
-			'provider'        => self::ID,
-			'label'           => $this->label(),
+			'provider'                     => self::ID,
+			'label'                        => $this->label(),
 			// Elements needs this at mount time, and it changes per connection
 			// -- which is exactly why it rides on the cart response and the
 			// client re-mounts when connection_uuid changes.
-			'publishable_key' => is_string( $publishable ) ? $publishable : '',
-			'account_label'   => is_string( $publicConfig['account_label'] ?? null )
+			'publishable_key'              => is_string( $publishable ) ? $publishable : '',
+			// The set of methods Elements should offer, matching the one the
+			// PaymentIntent will be created with. Empty: the default.
+			'payment_method_configuration' => self::choice( $publicConfig[ self::CONFIG_KEY ] ?? null ) ?? '',
+			'account_label'                => is_string( $publicConfig['account_label'] ?? null )
 				? $publicConfig['account_label']
 				: '',
 		];
@@ -175,6 +179,83 @@ final class StripeProvider implements PaymentProviderInterface, DescribesCredent
 	}
 
 	/**
+	 * The account's payment method configurations that can be used.
+	 *
+	 * Inactive ones are left out -- Stripe refuses a payment that names one
+	 * -- and so are those a Connect platform manages for its own app, which
+	 * belong to that platform rather than to this store.
+	 *
+	 * @param array<string, mixed> $credentials Decrypted credentials for one key set.
+	 *
+	 * @return list<array{id: string, name: string, default: bool, methods: list<string>}>|null
+	 */
+	public function paymentMethodChoices( array $credentials ): ?array {
+		$secretKey = $credentials['secret_key'] ?? null;
+
+		if ( ! is_string( $secretKey ) || '' === trim( $secretKey ) ) {
+			return null;
+		}
+
+		try {
+			$list = $this->client->listPaymentMethodConfigurations( trim( $secretKey ) );
+		} catch ( StripeException $error ) {
+			unset( $error );
+
+			// Unreachable or unintelligible; the admin says it could not
+			// load the list, and nothing is stored.
+			return null;
+		}
+
+		if ( isset( $list['error'] ) || ! is_array( $list['data'] ?? null ) ) {
+			return null;
+		}
+
+		$choices = [];
+
+		foreach ( $list['data'] as $configuration ) {
+			if ( ! is_array( $configuration ) ) {
+				continue;
+			}
+
+			$id = self::choice( $configuration['id'] ?? null );
+
+			if ( null === $id || true !== ( $configuration['active'] ?? false ) || is_string( $configuration['application'] ?? null ) ) {
+				continue;
+			}
+
+			$methods = [];
+
+			foreach ( $configuration as $key => $value ) {
+				// Each method is an object whose `available` says whether
+				// customers see it with this configuration.
+				if ( is_string( $key ) && is_array( $value ) && true === ( $value['available'] ?? null ) ) {
+					$methods[] = $key;
+				}
+			}
+
+			$name = $configuration['name'] ?? '';
+
+			$choices[] = [
+				'id'      => $id,
+				'name'    => is_string( $name ) ? mb_substr( $name, 0, 100 ) : '',
+				'default' => true === ( $configuration['is_default'] ?? false ),
+				'methods' => $methods,
+			];
+		}
+
+		return $choices;
+	}
+
+	/**
+	 * A payment method configuration id, or null if the value is not one.
+	 *
+	 * @param mixed $value Candidate id.
+	 */
+	private static function choice( mixed $value ): ?string {
+		return is_string( $value ) && 1 === preg_match( '/^pmc_[A-Za-z0-9]{1,100}$/', $value ) ? $value : null;
+	}
+
+	/**
 	 * A string nested inside a decoded Stripe object, or empty.
 	 *
 	 * @param array<string, mixed> $data Decoded object.
@@ -233,7 +314,8 @@ final class StripeProvider implements PaymentProviderInterface, DescribesCredent
 					// Lets a payment be traced back to the decision that
 					// produced it, from Stripe's dashboard, months later.
 					'context_hash'    => $request->contextHash(),
-				]
+				],
+				self::choice( $credentials[ self::CONFIG_KEY ] ?? null )
 			);
 		} catch ( StripeException $error ) {
 			unset( $error );

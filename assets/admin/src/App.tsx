@@ -108,6 +108,18 @@ function Screen( { settings }: Props ) {
 		[]
 	);
 
+	// Stable, so the picker's effect loads once per account and mode rather
+	// than on every render of this component.
+	const paymentMethods = useMemo(
+		() => ( {
+			load: ( uuid: string, mode: 'test' | 'live' ) =>
+				api.paymentMethods( uuid, mode ),
+			choose: ( uuid: string, mode: 'test' | 'live', choice: string ) =>
+				api.choosePaymentMethods( uuid, mode, choice ),
+		} ),
+		[ api ]
+	);
+
 	const openAccounts = ( intent: AccountIntent ) => {
 		setAccountIntent( intent );
 		navigate( { name: 'accounts' } );
@@ -473,6 +485,7 @@ function Screen( { settings }: Props ) {
 								'Credentials erased.'
 							)
 						}
+						paymentMethods={ paymentMethods }
 						intent={ accountIntent }
 						onIntentHandled={ clearAccountIntent }
 						onRefreshIdentity={ ( uuid ) =>

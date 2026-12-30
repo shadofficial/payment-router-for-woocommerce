@@ -15,6 +15,7 @@ import type {
 	AdminSettings,
 	Connection,
 	ConditionDefinition,
+	PaymentMethodOptions,
 	Provider,
 	Rule,
 	SimulationResult,
@@ -137,6 +138,39 @@ export class Api {
 		return this.request< Connection >(
 			`/connections/${ uuid }/identity`,
 			'POST'
+		);
+	}
+
+	/**
+	 * The sets of payment methods one key set can use, as the provider lists
+	 * them now. The server asks the provider; no key reaches the browser.
+	 * @param uuid
+	 * @param mode
+	 */
+	paymentMethods(
+		uuid: string,
+		mode: 'test' | 'live'
+	): Promise< PaymentMethodOptions > {
+		return this.request< PaymentMethodOptions >(
+			`/connections/${ uuid }/payment-methods?mode=${ mode }`
+		);
+	}
+
+	/**
+	 * Use one set of payment methods for a key set; empty for the default.
+	 * @param uuid
+	 * @param mode
+	 * @param choice
+	 */
+	choosePaymentMethods(
+		uuid: string,
+		mode: 'test' | 'live',
+		choice: string
+	): Promise< { selected: string } > {
+		return this.request< { selected: string } >(
+			`/connections/${ uuid }/payment-methods`,
+			'PUT',
+			{ mode, choice }
 		);
 	}
 

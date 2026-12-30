@@ -5,6 +5,7 @@ namespace PRWC\Platform\WordPress\Checkout;
 
 use Throwable;
 use WC_Order;
+use PRWC\Contracts\ChoosesPaymentMethods;
 use PRWC\Contracts\ProviderRegistryInterface;
 use PRWC\Domain\CurrencyCode;
 use PRWC\Domain\InvalidValueException;
@@ -199,6 +200,18 @@ final class PaymentCoordinator {
 
 		try {
 			$credentials = $this->credentials->secretsFor( $connectionUuid );
+
+			// The account's chosen set of payment methods, for the key set
+			// that is paying. It is public configuration, not a secret, but
+			// pay() is where the provider needs it: the payment has to be
+			// created with the same set the browser offered.
+			if ( $provider instanceof ChoosesPaymentMethods ) {
+				$choice = $this->credentials->publicConfigFor( $connectionUuid )[ ChoosesPaymentMethods::CONFIG_KEY ] ?? null;
+
+				if ( is_string( $choice ) && '' !== $choice ) {
+					$credentials[ ChoosesPaymentMethods::CONFIG_KEY ] = $choice;
+				}
+			}
 		} catch ( PersistenceException $error ) {
 			unset( $error );
 

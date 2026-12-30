@@ -124,7 +124,7 @@ final class RouterGateway extends WC_Payment_Gateway {
 	 */
 	public function init_form_fields(): void {
 		$this->form_fields = [
-			'enabled'     => [
+			'enabled'           => [
 				'title'   => __( 'Enable/Disable', 'payment-router-for-woocommerce' ),
 				'type'    => 'checkbox',
 				'label'   => __( 'Enable routed payments', 'payment-router-for-woocommerce' ),
@@ -135,21 +135,53 @@ final class RouterGateway extends WC_Payment_Gateway {
 				// "offered when it cannot work".
 				'default' => 'yes',
 			],
-			'title'       => [
+			'title'             => [
 				'title'       => __( 'Title', 'payment-router-for-woocommerce' ),
 				'type'        => 'text',
 				'description' => __( 'What the customer sees at checkout.', 'payment-router-for-woocommerce' ),
 				'default'     => __( 'Card', 'payment-router-for-woocommerce' ),
 				'desc_tip'    => true,
 			],
-			'description' => [
+			'description'       => [
 				'title'       => __( 'Description', 'payment-router-for-woocommerce' ),
 				'type'        => 'textarea',
 				'description' => __( 'Shown under the title at checkout. Leave empty for none.', 'payment-router-for-woocommerce' ),
 				'default'     => '',
 				'desc_tip'    => true,
 			],
-			'routing'     => [
+			'appearance'        => [
+				'title' => __( 'Payment form', 'payment-router-for-woocommerce' ),
+				'type'  => 'title',
+			],
+			'payment_layout'    => [
+				'title'       => __( 'Layout', 'payment-router-for-woocommerce' ),
+				'type'        => 'select',
+				'description' => __( 'How the payment methods are arranged when an account offers more than one.', 'payment-router-for-woocommerce' ),
+				'default'     => GatewaySettings::LAYOUT_TABS,
+				'options'     => [
+					GatewaySettings::LAYOUT_TABS      => __( 'Tabs', 'payment-router-for-woocommerce' ),
+					GatewaySettings::LAYOUT_ACCORDION => __( 'List', 'payment-router-for-woocommerce' ),
+				],
+				'desc_tip'    => true,
+			],
+			'pay_later'         => [
+				'title'       => __( 'Pay-later messages', 'payment-router-for-woocommerce' ),
+				'type'        => 'title',
+				'description' => __( 'Tell customers they can pay in instalments, for example with Klarna, Afterpay or Affirm. A message is shown only when the account the order would go to offers one of these for that price, currency and country.', 'payment-router-for-woocommerce' ),
+			],
+			'pay_later_product' => [
+				'title'   => __( 'Product pages', 'payment-router-for-woocommerce' ),
+				'type'    => 'checkbox',
+				'label'   => __( 'Show under the price', 'payment-router-for-woocommerce' ),
+				'default' => 'no',
+			],
+			'pay_later_cart'    => [
+				'title'   => __( 'Cart page', 'payment-router-for-woocommerce' ),
+				'type'    => 'checkbox',
+				'label'   => __( 'Show above the checkout button', 'payment-router-for-woocommerce' ),
+				'default' => 'no',
+			],
+			'routing'           => [
 				'title'       => __( 'Routing', 'payment-router-for-woocommerce' ),
 				'type'        => 'title',
 				'description' => sprintf(

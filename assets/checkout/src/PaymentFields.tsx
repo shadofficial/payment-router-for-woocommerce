@@ -46,6 +46,7 @@ import { confirmOrder } from './confirm';
 interface MethodSettings {
 	confirm_url?: string;
 	nonce?: string;
+	layout?: 'tabs' | 'accordion';
 }
 
 function useRouting(): RoutingExtension | null {
@@ -122,6 +123,8 @@ function StripeFields( {
 		let element: { destroy: () => void } | null = null;
 
 		const key = routing.provider.publishable_key ?? '';
+		const configuration =
+			routing.provider.payment_method_configuration ?? '';
 
 		if ( key === '' ) {
 			// Routed to an account whose publishable key was never saved.
@@ -167,9 +170,28 @@ function StripeFields( {
 				// be a x100 bug on every zero-decimal currency.
 				amount: Math.max( 1, total ),
 				currency: currency.toLowerCase(),
+				// The set of methods the merchant chose for this account.
+				// It must match the one the PaymentIntent is created with,
+				// or Stripe refuses the confirmation, so both come from the
+				// same stored value. Left out, the account's default applies.
+				...( configuration !== ''
+					? { paymentMethodConfiguration: configuration }
+					: {} ),
 			} );
 
-			const payment = group.create( 'payment' );
+			// The server allowlists this; the check here only narrows the
+			// type, so anything unexpected falls back to tabs.
+			const payment = group.create( 'payment', {
+				layout:
+					settings.layout === 'accordion'
+						? {
+								type: 'accordion',
+								defaultCollapsed: false,
+								radios: true,
+								spacedAccordionItems: false,
+						  }
+						: 'tabs',
+			} );
 
 			payment.mount( mountPoint.current );
 
@@ -189,7 +211,11 @@ function StripeFields( {
 		// routing.connection_uuid is in the parent's key, so this effect runs
 		// once per mounted account. Total and currency are handled below.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ routing.connection_uuid, routing.provider.publishable_key ] );
+	}, [
+		routing.connection_uuid,
+		routing.provider.publishable_key,
+		routing.provider.payment_method_configuration,
+	] );
 
 	// A cart edit that changes the total must not re-mount Elements -- that
 	// would discard a half-typed card -- so the amount is updated in place.

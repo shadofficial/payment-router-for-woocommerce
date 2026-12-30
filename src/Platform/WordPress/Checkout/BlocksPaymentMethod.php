@@ -97,6 +97,8 @@ final class BlocksPaymentMethod extends AbstractPaymentMethodType {
 				: __( 'Card', 'payment-router-for-woocommerce' ),
 			'description' => (string) $this->get_setting( 'description' ),
 			'supports'    => [ 'products' ],
+			// Allowlisted: it is handed to the payment form as-is.
+			'layout'      => ( new GatewaySettings( $this->settings ) )->layout(),
 			'version'     => $this->version,
 			// Where the browser reports back after the customer completes
 			// 3-D Secure. Authorisation there is by order key, not by this

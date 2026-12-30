@@ -28,7 +28,12 @@
  */
 
 import { useState } from 'react';
-import type { Connection, CredentialField, Provider } from '@/types';
+import type {
+	Connection,
+	CredentialField,
+	PaymentMethodOptions,
+	Provider,
+} from '@/types';
 import { ConfirmButton } from './ConfirmButton';
 import { CopyField } from './CopyField';
 import { Button } from '@/components/ui/button';
@@ -38,6 +43,7 @@ import { Input, Toggle } from '@/components/ui/field';
 import { Icon, warning } from '@wordpress/icons';
 import { credentials as credentialsIcon } from './icons';
 import { AccountIdentity } from './AccountIdentity';
+import { PaymentMethodsChoice } from './PaymentMethodsChoice';
 
 interface Props {
 	connection: Connection;
@@ -49,6 +55,17 @@ interface Props {
 	) => Promise< void >;
 	onForget: () => Promise< void >;
 	onCancel: () => void;
+	/** Reads and saves each key set's payment methods, where supported. */
+	paymentMethods?: PaymentMethodsApi;
+}
+
+export interface PaymentMethodsApi {
+	load: ( uuid: string, mode: KeyMode ) => Promise< PaymentMethodOptions >;
+	choose: (
+		uuid: string,
+		mode: KeyMode,
+		choice: string
+	) => Promise< unknown >;
 }
 
 type KeyMode = 'test' | 'live';
@@ -78,6 +95,7 @@ export function CredentialsForm( {
 	onSubmit,
 	onForget,
 	onCancel,
+	paymentMethods,
 }: Props ) {
 	const [ values, setValues ] = useState< Record< string, string > >( {} );
 	const [ saving, setSaving ] = useState( false );
@@ -435,6 +453,17 @@ export function CredentialsForm( {
 							) : null }
 						</div>
 					) : null }
+					{ provider?.chooses_payment_methods &&
+					paymentMethods &&
+					editingStored ? (
+						<PaymentMethodsChoice
+							uuid={ connection.uuid }
+							mode={ editing }
+							load={ paymentMethods.load }
+							choose={ paymentMethods.choose }
+						/>
+					) : null }
+
 					{ /* Saving and switching are deliberately separate.
 					     Pasting live keys to have them ready is a different
 					     decision from sending real money through them, and a

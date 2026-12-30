@@ -62,9 +62,10 @@ cp -R src "${STAGE}/src"
 cp -R languages "${STAGE}/languages"
 cp -R vendor "${STAGE}/vendor"
 
-mkdir -p "${STAGE}/assets/admin" "${STAGE}/assets/checkout"
+mkdir -p "${STAGE}/assets/admin" "${STAGE}/assets/checkout" "${STAGE}/assets/messages"
 cp -R assets/admin/build "${STAGE}/assets/admin/build"
 cp -R assets/checkout/build "${STAGE}/assets/checkout/build"
+cp -R assets/messages/build "${STAGE}/assets/messages/build"
 cp -R assets/images "${STAGE}/assets/images"
 
 # The unminified source of both bundles above, and the configuration that
@@ -72,6 +73,7 @@ cp -R assets/images "${STAGE}/assets/images"
 # machine-generated and unreadable, which Guideline 4 does not allow.
 cp -R assets/admin/src "${STAGE}/assets/admin/src"
 cp -R assets/checkout/src "${STAGE}/assets/checkout/src"
+cp -R assets/messages/src "${STAGE}/assets/messages/src"
 cp package.json webpack.config.js tsconfig.json postcss.config.js "${STAGE}/"
 
 # Composer keeps its own tooling in vendor/bin; nothing runtime needs it.

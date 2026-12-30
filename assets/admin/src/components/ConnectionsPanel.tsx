@@ -10,6 +10,7 @@ import type {
 	Provider,
 } from '@/types';
 import { CredentialsForm } from './CredentialsForm';
+import type { PaymentMethodsApi } from './CredentialsForm';
 import { CredentialKeyNotice } from './CredentialKeyNotice';
 import { ConfirmButton } from './ConfirmButton';
 import { ProviderPicker } from './ProviderPicker';
@@ -46,6 +47,8 @@ interface Props {
 	) => Promise< unknown >;
 	onForgetCredentials: ( uuid: string ) => Promise< unknown >;
 	onRefreshIdentity: ( uuid: string ) => Promise< unknown >;
+	/** Reads and saves each key set's payment methods. */
+	paymentMethods?: PaymentMethodsApi;
 	/** A form to open on arrival, e.g. from a setup guide step. */
 	intent?: AccountIntent | null;
 	/** Called once the intent has been acted on, so it is not reapplied. */
@@ -95,6 +98,7 @@ export function ConnectionsPanel( {
 	onStoreCredentials,
 	onForgetCredentials,
 	onRefreshIdentity,
+	paymentMethods,
 	intent,
 	onIntentHandled,
 }: Props ) {
@@ -158,6 +162,7 @@ export function ConnectionsPanel( {
 						setCredentialing( null );
 					} }
 					onCancel={ () => setCredentialing( null ) }
+					paymentMethods={ paymentMethods }
 				/>
 			</div>
 		);

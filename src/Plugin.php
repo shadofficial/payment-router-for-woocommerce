@@ -42,6 +42,7 @@ use PRWC\Platform\WordPress\Logging\WooCommerceLogHandler;
 use PRWC\Platform\WordPress\Routing\ContextFactory;
 use PRWC\Platform\WordPress\Routing\RoutingService;
 use PRWC\Platform\WordPress\StoreApi\CartExtension;
+use PRWC\Platform\WordPress\Storefront\PayLaterMessages;
 use PRWC\Platform\WordPress\Webhooks\WebhookController;
 use PRWC\Platform\WordPress\Webhooks\WebhookProcessor;
 use PRWC\Rest\CheckoutController;
@@ -442,6 +443,19 @@ final class Plugin {
 		);
 
 		$container->set(
+			PayLaterMessages::class,
+			fn ( Container $c ): PayLaterMessages => new PayLaterMessages(
+				$c->typed( ContextFactory::class ),
+				$c->typed( RoutingService::class ),
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( CredentialStore::class ),
+				$c->typed( ProviderRegistryInterface::class ),
+				$this->pluginFile,
+				$this->version
+			)
+		);
+
+		$container->set(
 			PaymentCoordinator::class,
 			static fn ( Container $c ): PaymentCoordinator => new PaymentCoordinator(
 				$c->typed( RoutingService::class ),
@@ -645,6 +659,18 @@ final class Plugin {
 				$this->container->typed( CartExtension::class )->register();
 			}
 		);
+
+		// Pay-later messages on product and cart pages. On 'wp' so the
+		// object graph is built only for a front-end page, never on admin,
+		// REST or webhook requests.
+		if ( ! is_admin() ) {
+			add_action(
+				'wp',
+				function (): void {
+					$this->container->typed( PayLaterMessages::class )->register();
+				}
+			);
+		}
 
 		// The order-received page, for methods that take the customer away to
 		// pay. Hooking it costs nothing until such an order comes back.

@@ -15,6 +15,8 @@ export interface RoutingExtension {
 		provider?: string;
 		label?: string;
 		publishable_key?: string;
+		/** The set of methods chosen for this account; empty for its default. */
+		payment_method_configuration?: string;
 		account_label?: string;
 	};
 }
