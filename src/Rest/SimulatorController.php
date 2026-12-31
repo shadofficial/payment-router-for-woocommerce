@@ -9,6 +9,11 @@ use PRWC\Routing\RoutingEngine;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
+use PRWC\Domain\RoutingContext;
+use PRWC\Persistence\GatewayRuleStore;
+use PRWC\Platform\WordPress\Checkout\GatewayCatalogue;
+use PRWC\Routing\Gateways\GatewayFilter;
+use PRWC\Routing\Gateways\GatewayStep;
 
 /**
  * Answers "where would this cart route, and why?".
@@ -30,7 +35,10 @@ final class SimulatorController {
 		private readonly RuleRepository $rules,
 		private readonly ConnectionRepository $connections,
 		private readonly SimulationRequest $mapper,
-		private readonly DecisionPresenter $presenter
+		private readonly DecisionPresenter $presenter,
+		private readonly GatewayRuleStore $gatewayRules,
+		private readonly GatewayFilter $gatewayFilter,
+		private readonly GatewayCatalogue $catalogue
 	) {}
 
 	/**
@@ -71,8 +79,29 @@ final class SimulatorController {
 				// order can see exactly which facts produced the decision,
 				// including the ones they did not set.
 				'context'  => $context->toArray(),
+				'gateways' => $this->gateways( $context ),
 			],
 			200
 		);
+	}
+
+	/**
+	 * Which payment methods this cart would be offered.
+	 *
+	 * Starts from the methods switched on in WooCommerce. A method can still
+	 * hide itself at checkout for reasons of its own -- a currency it does not
+	 * take, say -- which no simulation can know.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function gateways( RoutingContext $context ): array {
+		$enabled = $this->catalogue->enabledIds();
+		$result  = $this->gatewayFilter->apply( $this->gatewayRules->all(), $context, $enabled );
+
+		return [
+			'enabled' => $enabled,
+			'visible' => $result->visible,
+			'steps'   => array_map( static fn ( GatewayStep $step ): array => $step->toArray(), $result->steps ),
+		];
 	}
 }

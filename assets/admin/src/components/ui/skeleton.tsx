@@ -55,13 +55,14 @@ function Card( {
  * @param root0.section Which tab is being opened.
  */
 export function PageSkeleton( { section }: { section: string } ) {
-	const known = [ 'home', 'rules', 'accounts', 'simulator' ];
+	const known = [ 'home', 'rules', 'methods', 'accounts', 'simulator' ];
 
 	return (
 		<div role="status" aria-live="polite">
 			<span className="sr-only">Loading…</span>
 			{ section === 'home' ? <HomeBones /> : null }
 			{ section === 'rules' ? <FlowBones /> : null }
+			{ section === 'methods' ? <ListBones /> : null }
 			{ section === 'accounts' ? <GridBones /> : null }
 			{ section === 'simulator' ? <FormBones /> : null }
 			{ /* An add-on's section, whose shape is not knowable here. A

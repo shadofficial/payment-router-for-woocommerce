@@ -59,6 +59,7 @@ function prwc_uninstall_site(): void {
 		'prwc_schema_version',
 		'prwc_migration_lock',
 		'prwc_settings',
+		'prwc_gateway_rules',
 		'prwc_delete_data_on_uninstall',
 	];
 

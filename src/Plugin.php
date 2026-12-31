@@ -65,6 +65,12 @@ use PRWC\Routing\Conditions\OrderTotalCondition;
 use PRWC\Routing\Conditions\ProductCategoryCondition;
 use PRWC\Routing\RoutingEngine;
 use PRWC\Routing\RuleEvaluator;
+use PRWC\Routing\Gateways\GatewayFilter;
+use PRWC\Persistence\GatewayRuleStore;
+use PRWC\Platform\WordPress\Checkout\GatewayCatalogue;
+use PRWC\Platform\WordPress\Checkout\GatewayVisibility;
+use PRWC\Rest\GatewayRuleRequest;
+use PRWC\Rest\GatewayRulesController;
 use PRWC\Support\Clock\ClockInterface;
 use PRWC\Support\Clock\SystemClock;
 use PRWC\Support\Container;
@@ -332,7 +338,49 @@ final class Plugin {
 				$c->typed( RuleRepository::class ),
 				$c->typed( ConnectionRepository::class ),
 				$c->typed( SimulationRequest::class ),
-				$c->typed( DecisionPresenter::class )
+				$c->typed( DecisionPresenter::class ),
+				$c->typed( GatewayRuleStore::class ),
+				$c->typed( GatewayFilter::class ),
+				$c->typed( GatewayCatalogue::class )
+			)
+		);
+
+		$container->set(
+			GatewayRuleStore::class,
+			static fn ( Container $c ): GatewayRuleStore => new GatewayRuleStore(
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			GatewayCatalogue::class,
+			static fn (): GatewayCatalogue => new GatewayCatalogue()
+		);
+
+		$container->set(
+			GatewayFilter::class,
+			static fn ( Container $c ): GatewayFilter => new GatewayFilter(
+				$c->typed( RuleEvaluator::class )
+			)
+		);
+
+		$container->set(
+			GatewayRulesController::class,
+			static fn ( Container $c ): GatewayRulesController => new GatewayRulesController(
+				$c->typed( GatewayRuleStore::class ),
+				$c->typed( GatewayCatalogue::class ),
+				new GatewayRuleRequest()
+			)
+		);
+
+		$container->set(
+			GatewayVisibility::class,
+			static fn ( Container $c ): GatewayVisibility => new GatewayVisibility(
+				$c->typed( GatewayRuleStore::class ),
+				$c->typed( GatewayFilter::class ),
+				$c->typed( ContextFactory::class ),
+				$c->typed( RoutingService::class ),
+				$c->typed( LoggerInterface::class )
 			)
 		);
 
@@ -352,7 +400,8 @@ final class Plugin {
 				$c->typed( ConditionsController::class ),
 				$c->typed( ProvidersController::class ),
 				$c->typed( SimulatorController::class ),
-				$c->typed( CheckoutController::class )
+				$c->typed( CheckoutController::class ),
+				$c->typed( GatewayRulesController::class )
 			)
 		);
 
@@ -658,6 +707,17 @@ final class Plugin {
 			function (): void {
 				$this->container->typed( CartExtension::class )->register();
 			}
+		);
+
+		// Payment method rules. Built on the first call rather than here, so
+		// requests that never list payment methods never construct it. Late,
+		// so it sees the list after other plugins have changed it.
+		add_filter(
+			'woocommerce_available_payment_gateways',
+			function ( $gateways ) {
+				return $this->container->typed( GatewayVisibility::class )->filter( $gateways );
+			},
+			100
 		);
 
 		// Pay-later messages on product and cart pages. On 'wp' so the

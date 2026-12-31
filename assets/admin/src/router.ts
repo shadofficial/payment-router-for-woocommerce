@@ -33,6 +33,7 @@ export type Route =
 	| { name: 'rule-edit'; uuid: string }
 	| { name: 'accounts' }
 	| { name: 'simulator' }
+	| { name: 'methods' }
 	/**
 	 * A section contributed by an add-on, at its own `path`.
 	 *
@@ -71,6 +72,8 @@ function pathFor( route: Route ): string {
 			return 'accounts';
 		case 'simulator':
 			return 'simulator';
+		case 'methods':
+			return 'payment-methods';
 		case 'section':
 			return route.id;
 	}
@@ -144,6 +147,10 @@ export function currentRoute(): Route {
 
 	if ( path === 'simulator' ) {
 		return { name: 'simulator' };
+	}
+
+	if ( path === 'payment-methods' ) {
+		return { name: 'methods' };
 	}
 
 	if ( path === 'rules' ) {

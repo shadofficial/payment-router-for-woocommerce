@@ -15,6 +15,8 @@ import type {
 	AdminSettings,
 	Connection,
 	ConditionDefinition,
+	GatewayRule,
+	GatewayRulesResponse,
 	PaymentMethodOptions,
 	Provider,
 	Rule,
@@ -179,6 +181,23 @@ export class Api {
 			`/connections/${ uuid }/credentials`,
 			'DELETE'
 		);
+	}
+
+	/**
+	 * The payment method rules, and the methods installed on the store.
+	 */
+	listGatewayRules(): Promise< GatewayRulesResponse > {
+		return this.request< GatewayRulesResponse >( '/gateway-rules' );
+	}
+
+	/**
+	 * Replace every payment method rule with these, in this order.
+	 * @param rules
+	 */
+	saveGatewayRules( rules: GatewayRule[] ): Promise< GatewayRulesResponse > {
+		return this.request< GatewayRulesResponse >( '/gateway-rules', 'PUT', {
+			rules,
+		} );
 	}
 
 	listRules(): Promise< Rule[] > {

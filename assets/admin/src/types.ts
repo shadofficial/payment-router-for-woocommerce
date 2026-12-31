@@ -173,6 +173,55 @@ export interface Decision {
 export interface SimulationResult {
 	decision: Decision;
 	context: Record< string, unknown >;
+	/** Which payment methods this cart would be offered. */
+	gateways?: GatewaySimulation;
+}
+
+/** What a payment method rule does when it matches. */
+export type GatewayAction = 'hide' | 'only';
+
+/** One rule about which payment methods customers see. */
+export interface GatewayRule {
+	/** Empty for a rule not saved yet; the server assigns one. */
+	uuid: string;
+	label: string;
+	enabled: boolean;
+	match_type: MatchType;
+	conditions: ConditionAssignment[];
+	action: GatewayAction;
+	gateway_ids: string[];
+}
+
+/** A payment method installed on the store. */
+export interface GatewayOption {
+	id: string;
+	/** The merchant's name for it, as customers see it. */
+	title: string;
+	/** WooCommerce's name for it, which says what it is. */
+	method_title: string;
+	/** Switched on in WooCommerce → Settings → Payments. */
+	enabled: boolean;
+}
+
+export interface GatewayRulesResponse {
+	rules: GatewayRule[];
+	gateways: GatewayOption[];
+}
+
+export interface GatewayStep {
+	rule_uuid: string;
+	label: string;
+	outcome: string;
+	removed: string[];
+	detail: string;
+}
+
+export interface GatewaySimulation {
+	/** Methods switched on, before any rule. */
+	enabled: string[];
+	/** Methods left after the rules. */
+	visible: string[];
+	steps: GatewayStep[];
 }
 
 /**

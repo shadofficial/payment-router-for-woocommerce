@@ -31,6 +31,8 @@ import type {
 	AdminSettings,
 	ConditionDefinition,
 	Connection,
+	GatewayOption,
+	GatewayRule,
 	Provider,
 	Rule,
 	SimulationResult,
@@ -49,6 +51,7 @@ import { HomePage } from './pages/HomePage';
 import { RulesPage } from './pages/RulesPage';
 import { RuleEditPage } from './pages/RuleEditPage';
 import { SimulatorPage } from './pages/SimulatorPage';
+import { PaymentMethodsPage } from './pages/PaymentMethodsPage';
 import { ToastProvider, useToast } from './components/ui/toast';
 import { PageSkeleton } from './components/ui/skeleton';
 import { TabBar } from './components/ui/tab-bar';
@@ -88,6 +91,8 @@ function Screen( { settings }: Props ) {
 		[]
 	);
 	const [ providers, setProviders ] = useState< Provider[] >( [] );
+	const [ gatewayRules, setGatewayRules ] = useState< GatewayRule[] >( [] );
+	const [ gateways, setGateways ] = useState< GatewayOption[] >( [] );
 	const [ loading, setLoading ] = useState( true );
 	// Only the first-load failure is kept in state. Everything else is a
 	// toast: transient feedback about an action, not standing state.
@@ -126,18 +131,26 @@ function Screen( { settings }: Props ) {
 	};
 
 	const reload = useCallback( async () => {
-		const [ nextConnections, nextRules, nextConditions, nextProviders ] =
-			await Promise.all( [
-				api.listConnections(),
-				api.listRules(),
-				api.listConditions(),
-				api.listProviders(),
-			] );
+		const [
+			nextConnections,
+			nextRules,
+			nextConditions,
+			nextProviders,
+			nextGatewayRules,
+		] = await Promise.all( [
+			api.listConnections(),
+			api.listRules(),
+			api.listConditions(),
+			api.listProviders(),
+			api.listGatewayRules(),
+		] );
 
 		setConnections( nextConnections );
 		setRules( nextRules );
 		setConditions( nextConditions );
 		setProviders( nextProviders );
+		setGatewayRules( nextGatewayRules.rules );
+		setGateways( nextGatewayRules.gateways );
 	}, [ api ] );
 
 	useEffect( () => {
@@ -497,9 +510,28 @@ function Screen( { settings }: Props ) {
 					/>
 				) : null }
 
+				{ route.name === 'methods' ? (
+					<PaymentMethodsPage
+						rules={ gatewayRules }
+						gateways={ gateways }
+						conditions={ conditions }
+						storeCurrency={ settings.storeCurrency }
+						countries={ settings.countries }
+						currencies={ settings.currencies }
+						categories={ settings.categories }
+						onSave={ ( next ) =>
+							perform(
+								() => api.saveGatewayRules( next ),
+								'Payment method rules saved.'
+							)
+						}
+					/>
+				) : null }
+
 				{ route.name === 'simulator' ? (
 					<SimulatorPage
 						connections={ connections }
+						gateways={ gateways }
 						storeCurrency={ settings.storeCurrency }
 						storeCountry={ settings.storeCountry }
 						countries={ settings.countries }
@@ -576,6 +608,8 @@ function hostRoute( section: HostSection ): Route {
 			return { name: 'home' };
 		case 'rules':
 			return { name: 'rules' };
+		case 'methods':
+			return { name: 'methods' };
 		case 'accounts':
 			return { name: 'accounts' };
 		case 'simulator':
@@ -604,6 +638,11 @@ function tabsFor( sections: readonly AdminSection[] ): TabItem[] {
 	return [
 		{ id: 'home', label: 'Home', ...linkProps( { name: 'home' } ) },
 		{ id: 'rules', label: 'Rules', ...linkProps( { name: 'rules' } ) },
+		{
+			id: 'methods',
+			label: 'Payment methods',
+			...linkProps( { name: 'methods' } ),
+		},
 		{
 			id: 'accounts',
 			label: 'Accounts',
@@ -726,6 +765,10 @@ function sectionFor( route: Route ): string {
 
 	if ( route.name.startsWith( 'account' ) ) {
 		return 'accounts';
+	}
+
+	if ( route.name === 'methods' ) {
+		return 'methods';
 	}
 
 	return 'simulator';

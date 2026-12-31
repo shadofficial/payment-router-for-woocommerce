@@ -68,6 +68,17 @@ final class RoutingService {
 		return null === $context ? null : $this->decide( $context );
 	}
 
+	/**
+	 * The context as rules see it, after add-ons have added their data.
+	 *
+	 * For anything that evaluates conditions outside account routing, such
+	 * as the payment method rules, so an add-on's condition finds the same
+	 * data there as it does here.
+	 */
+	public function prepare( RoutingContext $context ): RoutingContext {
+		return $this->filterContext( $context );
+	}
+
 	public function decide( RoutingContext $context ): RoutingDecision {
 		$context = $this->filterContext( $context );
 
