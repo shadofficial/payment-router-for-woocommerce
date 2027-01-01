@@ -20,11 +20,13 @@ import type {
 	AdminSettings,
 	Connection,
 	PromotedExtension,
+	ReviewAnswer,
 	Rule,
 } from '@/types';
 import { problemsWith } from '@/lib/setup-problems';
 import { hasSimulated, setupComplete, setupSteps } from '@/lib/setup-steps';
 import { SetupGuide } from '@/components/SetupGuide';
+import { ReviewPrompt } from '@/components/ReviewPrompt';
 import { Button } from '@/components/ui/button';
 import { Icon, external, plus, shuffle, tool } from '@wordpress/icons';
 
@@ -37,6 +39,8 @@ interface Props {
 	storeCurrency: string;
 	storeCountry: string;
 	gateway: AdminSettings[ 'gateway' ];
+	reviewPrompt: AdminSettings[ 'reviewPrompt' ];
+	onReviewAnswer: ( answer: ReviewAnswer ) => Promise< unknown >;
 	onAddRule: () => void;
 	onGoTo: ( section: 'rules' | 'accounts' | 'simulator' ) => void;
 	onAddAccount: () => void;
@@ -53,6 +57,8 @@ export function HomePage( {
 	storeCurrency,
 	storeCountry,
 	gateway,
+	reviewPrompt,
+	onReviewAnswer,
 	onAddRule,
 	onGoTo,
 	onAddAccount,
@@ -83,6 +89,15 @@ export function HomePage( {
 	return (
 		<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
 			<div className="space-y-5">
+				{ /* Never while something needs fixing: a merchant with a
+				     problem to solve should not be asked for a rating. */ }
+				{ reviewPrompt.show && blocking === 0 && ! guiding ? (
+					<ReviewPrompt
+						url={ reviewPrompt.url }
+						onAnswer={ onReviewAnswer }
+					/>
+				) : null }
+
 				<section className="prwc-card p-6 sm:p-8">
 					{ userName !== '' ? (
 						<p className="m-0 text-sm text-ink-500">

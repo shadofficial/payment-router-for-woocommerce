@@ -65,7 +65,8 @@ final class AdminPage {
 		private readonly string $pluginFile,
 		private readonly string $version,
 		private readonly PromotedExtensions $extensions,
-		private readonly KeyProviderInterface $keys
+		private readonly KeyProviderInterface $keys,
+		private readonly ReviewPrompt $reviewPrompt
 	) {}
 
 	public function register(): void {
@@ -412,6 +413,10 @@ final class AdminPage {
 			// as an advert that loaded late.
 			'extensions'    => $this->extensions->all(),
 			'userName'      => $this->userName(),
+			'reviewPrompt'  => [
+				'show' => $this->reviewPrompt->shouldShow( get_current_user_id() ),
+				'url'  => ReviewPrompt::REVIEW_URL,
+			],
 			// Sent inline rather than fetched. The account form needs them
 			// the moment it opens, and these are static reference data --
 			// a request for them would be a round trip that always returns

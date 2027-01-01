@@ -31,6 +31,10 @@ function prwc_uninstall_site(): void {
 		"DELETE FROM {$wpdb->prefix}prwc_connections WHERE 1 = 1"
 	);
 
+	// Bookkeeping for the review request: no use to anyone once the plugin
+	// is gone, so it goes whatever the data setting says.
+	delete_option( 'prwc_first_live_payment_at' );
+
 	$purge_everything = (bool) get_option( 'prwc_delete_data_on_uninstall', false );
 
 	if ( ! $purge_everything ) {
@@ -88,3 +92,7 @@ if ( is_multisite() ) {
 } else {
 	prwc_uninstall_site();
 }
+
+// Each admin's answer to the review request. User meta is shared by every
+// site in a network, so this runs once rather than per site.
+delete_metadata( 'user', 0, 'prwc_review_prompt', '', true );

@@ -19,6 +19,7 @@ import type {
 	GatewayRulesResponse,
 	PaymentMethodOptions,
 	Provider,
+	ReviewAnswer,
 	Rule,
 	SimulationResult,
 } from './types';
@@ -197,6 +198,12 @@ export class Api {
 	saveGatewayRules( rules: GatewayRule[] ): Promise< GatewayRulesResponse > {
 		return this.request< GatewayRulesResponse >( '/gateway-rules', 'PUT', {
 			rules,
+		} );
+	}
+
+	answerReviewPrompt( answer: ReviewAnswer ): Promise< { show: boolean } > {
+		return this.request< { show: boolean } >( '/review-prompt', 'POST', {
+			answer,
 		} );
 	}
 

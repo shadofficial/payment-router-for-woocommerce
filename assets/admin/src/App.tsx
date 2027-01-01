@@ -340,6 +340,10 @@ function Screen( { settings }: Props ) {
 						storeCurrency={ settings.storeCurrency }
 						storeCountry={ settings.storeCountry }
 						gateway={ settings.gateway }
+						reviewPrompt={ settings.reviewPrompt }
+						onReviewAnswer={ ( answer ) =>
+							api.answerReviewPrompt( answer )
+						}
 						onAddRule={ () => {
 							setSeed( undefined );
 							navigate( { name: 'rule-new' } );

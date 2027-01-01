@@ -269,6 +269,8 @@ export interface AdminSettings {
 	extensions: PromotedExtension[];
 	/** Current user's display name, or '' to omit the greeting. */
 	userName: string;
+	/** The WordPress.org review request: whether it is due, and where it links. */
+	reviewPrompt: { show: boolean; url: string };
 	docsUrl: string;
 	/** Every country WooCommerce knows, as code => name. */
 	countries: Record< string, string >;
@@ -283,3 +285,6 @@ export interface AdminSettings {
 		settingsUrl: string;
 	};
 }
+
+/** An admin's answer to the review request. */
+export type ReviewAnswer = 'reviewed' | 'later' | 'never';

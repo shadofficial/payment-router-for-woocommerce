@@ -7,6 +7,7 @@ use Throwable;
 use PRWC\Admin\AdminPage;
 use PRWC\Admin\OrderRoutingPanel;
 use PRWC\Admin\PromotedExtensions;
+use PRWC\Admin\ReviewPrompt;
 use PRWC\Contracts\ConditionRegistryInterface;
 use PRWC\Contracts\ProviderRegistryInterface;
 use PRWC\Contracts\ConnectionDirectoryInterface;
@@ -53,6 +54,7 @@ use PRWC\Rest\ConnectionsController;
 use PRWC\Rest\DecisionPresenter;
 use PRWC\Rest\ProvidersController;
 use PRWC\Rest\RestRoutes;
+use PRWC\Rest\ReviewPromptController;
 use PRWC\Rest\RulePresenter;
 use PRWC\Rest\RuleRequest;
 use PRWC\Rest\RulesController;
@@ -401,7 +403,8 @@ final class Plugin {
 				$c->typed( ProvidersController::class ),
 				$c->typed( SimulatorController::class ),
 				$c->typed( CheckoutController::class ),
-				$c->typed( GatewayRulesController::class )
+				$c->typed( GatewayRulesController::class ),
+				$c->typed( ReviewPromptController::class )
 			)
 		);
 
@@ -578,6 +581,18 @@ final class Plugin {
 		);
 
 		$container->set(
+			ReviewPrompt::class,
+			static fn (): ReviewPrompt => new ReviewPrompt()
+		);
+
+		$container->set(
+			ReviewPromptController::class,
+			static fn ( Container $c ): ReviewPromptController => new ReviewPromptController(
+				$c->typed( ReviewPrompt::class )
+			)
+		);
+
+		$container->set(
 			PromotedExtensions::class,
 			static fn (): PromotedExtensions => new PromotedExtensions()
 		);
@@ -588,7 +603,8 @@ final class Plugin {
 				$this->pluginFile,
 				$this->version,
 				$c->typed( PromotedExtensions::class ),
-				$c->typed( KeyProviderInterface::class )
+				$c->typed( KeyProviderInterface::class ),
+				$c->typed( ReviewPrompt::class )
 			)
 		);
 
@@ -739,6 +755,11 @@ final class Plugin {
 		// Not admin-only and not front-end-only: an order can reach paid on a
 		// webhook request, which is neither.
 		( new PaymentEvents() )->register();
+
+		// Notes the first live payment, for the review request. Registered
+		// beside PaymentEvents for the same reason: a webhook can be the
+		// request that marks an order paid.
+		$this->container->typed( ReviewPrompt::class )->register();
 
 		// Admin screen. is_admin() keeps the menu and enqueue callbacks off
 		// front-end and REST requests entirely.
