@@ -25,7 +25,9 @@ final class RestRoutes {
 		private readonly ConditionsController $conditions,
 		private readonly ProvidersController $providers,
 		private readonly SimulatorController $simulator,
-		private readonly CheckoutController $checkout
+		private readonly CheckoutController $checkout,
+		private readonly GatewayRulesController $gatewayRules,
+		private readonly ReviewPromptController $reviewPrompt
 	) {}
 
 	/**
@@ -38,6 +40,8 @@ final class RestRoutes {
 		$this->conditions->registerRoutes( self::NAMESPACE );
 		$this->providers->registerRoutes( self::NAMESPACE );
 		$this->simulator->registerRoutes( self::NAMESPACE );
+		$this->gatewayRules->registerRoutes( self::NAMESPACE );
+		$this->reviewPrompt->registerRoutes( self::NAMESPACE );
 
 		// Shares the namespace but not the authentication model either: the
 		// caller is the shopper, proving they hold the order key. See

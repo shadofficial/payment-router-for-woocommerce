@@ -53,7 +53,10 @@ function Adornment( { busy, icon }: { busy: boolean; icon?: unknown } ) {
 	}
 
 	if ( icon ) {
-		return <Icon icon={ icon as never } size={ 16 } />;
+		// Never shrunk. A small icon-only button (the rule reorder arrows)
+		// has less room inside its padding than the icon is wide, and
+		// flexbox squeezed the icon to a 6px sliver that read as a dot.
+		return <Icon icon={ icon as never } size={ 16 } className="shrink-0" />;
 	}
 
 	return null;

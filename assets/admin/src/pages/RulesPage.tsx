@@ -21,19 +21,22 @@
 
 import { useMemo, useState } from 'react';
 import type { ConditionDefinition, Connection, Rule } from '@/types';
-import { diagnoseRule, worstLevel } from '@/lib/diagnostics';
+import { diagnoseRule, worstLevel, activeIdentity } from '@/lib/diagnostics';
 import type { RuleIssue } from '@/lib/diagnostics';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { RuleSummary } from '../components/RuleSummary';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardBody } from '@/components/ui/card';
+import { FLOW_ROW } from '@/lib/flow';
+import { credentials as credentialsIcon } from '../components/icons';
 import {
 	Icon,
 	chevronDown,
 	chevronUp,
 	copy,
 	edit,
+	payment,
 	plus,
 	search,
 	shuffle,
@@ -213,13 +216,23 @@ export function RulesPage( {
 						</div>
 					) : null }
 
-					<ol className="mt-4 list-none space-y-2.5 p-0">
-						{ visible.map( ( entry ) => {
+					{ /* Drawn as a flow, top to bottom: where an order starts,
+					     each rule it meets in turn, and where it ends up if
+					     none claims it. The order IS the logic, so the shape
+					     of the page now says so instead of a sentence above
+					     it. */ }
+					<div className="mt-5">
+						<StartNode />
+					</div>
+
+					<ol className="m-0 list-none p-0">
+						{ visible.map( ( entry, position ) => {
 							const index = rules.indexOf( entry.rule );
 
 							return (
 								<RuleRow
 									key={ entry.rule.uuid }
+									first={ position === 0 }
 									rule={ entry.rule }
 									issues={ entry.issues }
 									index={ index }
@@ -243,7 +256,10 @@ export function RulesPage( {
 						</p>
 					) : null }
 
-					<FallbackRow account={ defaultAccount } />
+					<FallbackRow
+						account={ defaultAccount }
+						onAdd={ () => onNew() }
+					/>
 				</>
 			) }
 		</div>
@@ -251,6 +267,8 @@ export function RulesPage( {
 }
 
 interface RowProps {
+	/** First in the flow: the connector above it comes from the start. */
+	first: boolean;
 	rule: Rule;
 	issues: RuleIssue[];
 	index: number;
@@ -266,6 +284,7 @@ interface RowProps {
 }
 
 function RuleRow( {
+	first,
 	rule,
 	issues,
 	index,
@@ -294,204 +313,310 @@ function RuleRow( {
 	const border = level === null ? 'border-surface-200' : BORDERS[ level ];
 
 	return (
-		<li
-			className={ `group relative overflow-hidden rounded-xl border bg-surface-0 transition-all hover:border-accent-200 hover:shadow-[0_2px_12px_-2px_rgba(16,24,40,0.08)] ${ border } ${
-				rule.enabled ? '' : 'bg-surface-50/60'
-			}` }
-		>
-			{ /* A paused rule is skipped entirely, so it reads as set aside
-			     rather than merely greyer than its neighbour. */ }
-			{ ! rule.enabled ? (
-				<span
-					aria-hidden="true"
-					className="absolute inset-y-0 left-0 w-1 bg-surface-300"
-				/>
-			) : null }
+		<li>
+			<Connector label={ first ? 'checked in order' : 'otherwise' } />
 
-			<div className="flex items-center gap-4 p-4 pl-5">
-				{ /* Position. The number is the loudest thing here because
+			<div className={ FLOW_ROW }>
+				<div
+					className={ `group relative overflow-hidden rounded-xl border bg-surface-0 transition-all hover:border-accent-200 hover:shadow-[0_2px_12px_-2px_rgba(16,24,40,0.08)] ${ border } ${
+						rule.enabled ? '' : 'bg-surface-50/60'
+					}` }
+				>
+					{ /* A paused rule is skipped entirely, so it reads as set aside
+			     rather than merely greyer than its neighbour. */ }
+					{ ! rule.enabled ? (
+						<span
+							aria-hidden="true"
+							className="absolute inset-y-0 left-0 w-1 bg-surface-300"
+						/>
+					) : null }
+
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 pl-5">
+						{ /* Position. The number is the loudest thing here because
 				     order is what decides which rule wins; the arrows sit
 				     beside it rather than above and below, which previously
 				     made this column taller than the content it labelled. */ }
-				<div className="flex shrink-0 flex-col items-center gap-1">
-					<span
-						className={ `flex h-7 w-7 items-center justify-center rounded-lg text-[13px] font-semibold ${
-							rule.enabled
-								? 'bg-accent-50 text-accent-700'
-								: 'bg-surface-200 text-ink-500'
-						}` }
-					>
-						{ index + 1 }
-					</span>
-					<span className="flex items-center">
-						<Button
-							variant="ghost"
-							icon={ chevronUp }
-							className="!h-6 !w-6 !px-0"
-							label={ `Move ${
-								rule.label || 'this rule'
-							} earlier` }
-							disabled={ index === 0 }
-							onClick={ () => onMove( index, -1 ) }
-						/>
-						<Button
-							variant="ghost"
-							icon={ chevronDown }
-							className="!h-6 !w-6 !px-0"
-							label={ `Move ${
-								rule.label || 'this rule'
-							} later` }
-							disabled={ index === total - 1 }
-							onClick={ () => onMove( index, 1 ) }
-						/>
-					</span>
-				</div>
+						<div className="flex shrink-0 flex-col items-center gap-1">
+							<span
+								className={ `flex h-7 w-7 items-center justify-center rounded-lg text-[13px] font-semibold ${
+									rule.enabled
+										? 'bg-accent-50 text-accent-700'
+										: 'bg-surface-200 text-ink-500'
+								}` }
+							>
+								{ index + 1 }
+							</span>
+							<span className="flex items-center">
+								<Button
+									variant="ghost"
+									icon={ chevronUp }
+									className="!h-6 !w-6 !px-0"
+									label={ `Move ${
+										rule.label || 'this rule'
+									} earlier` }
+									disabled={ index === 0 }
+									onClick={ () => onMove( index, -1 ) }
+								/>
+								<Button
+									variant="ghost"
+									icon={ chevronDown }
+									className="!h-6 !w-6 !px-0"
+									label={ `Move ${
+										rule.label || 'this rule'
+									} later` }
+									disabled={ index === total - 1 }
+									onClick={ () => onMove( index, 1 ) }
+								/>
+							</span>
+						</div>
 
-				<div className="min-w-0 flex-1">
-					{ /* Only named rules get a title line. An untitled one
+						<div className="min-w-[11rem] flex-1">
+							{ /* Only named rules get a title line. An untitled one
 					     used to put "(untitled rule)" in the most prominent
 					     slot on the row, which spent the reader's attention
 					     saying nothing -- the conditions below carry the
 					     meaning, so they are promoted into its place. */ }
-					{ rule.label ? (
-						<div className="mb-0.5 flex flex-wrap items-center gap-2">
-							<button
-								type="button"
-								className="cursor-pointer border-0 bg-transparent p-0 text-[15px] font-semibold text-ink-900 hover:text-accent-600 focus-visible:underline"
-								onClick={ () => onEdit( rule.uuid ) }
-							>
-								{ rule.label }
-							</button>
-						</div>
-					) : null }
+							{ rule.label ? (
+								<div className="mb-0.5 flex flex-wrap items-center gap-2">
+									<button
+										type="button"
+										className="cursor-pointer border-0 bg-transparent p-0 text-[15px] font-semibold text-ink-900 hover:text-accent-600 focus-visible:underline"
+										onClick={ () => onEdit( rule.uuid ) }
+									>
+										{ rule.label }
+									</button>
+								</div>
+							) : null }
 
-					<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-						<button
-							type="button"
-							className="cursor-pointer border-0 bg-transparent p-0 text-left hover:opacity-80"
-							onClick={ () => onEdit( rule.uuid ) }
-						>
-							<RuleSummary
-								rule={ rule }
-								conditions={ conditions }
-								connections={ connections }
-								showDestination={ false }
-								labels={ {
-									'product-category-id': categories,
-								} }
-							/>
-						</button>
-
-						<span aria-hidden="true" className="text-ink-400">
-							→
-						</span>
-
-						{ /* The destination as a chip rather than more prose.
-						     It is the single most asked question about a rule,
-						     and a chip is findable by scanning a column. */ }
-						{ account ? (
-							<span className="prwc-badge prwc-badge-accent prwc-badge-name">
-								{ account.label || account.uuid }
-							</span>
-						) : (
-							<span className="prwc-badge prwc-badge-danger">
-								Deleted account
-							</span>
-						) }
-					</div>
-
-					{ issues.length > 0 ? (
-						<ul className="mt-2.5 list-none space-y-1 rounded-lg bg-surface-50 p-2.5">
-							{ issues.map( ( issue ) => (
-								<li
-									key={ issue.text }
-									className={ `flex items-start gap-2 text-[12.5px] leading-relaxed ${
-										issue.level === 'error'
-											? 'text-danger-700'
-											: 'text-warning-700'
-									}` }
+							<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+								<button
+									type="button"
+									className="cursor-pointer border-0 bg-transparent p-0 text-left hover:opacity-80"
+									onClick={ () => onEdit( rule.uuid ) }
 								>
-									<span
-										aria-hidden="true"
-										className={ `mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full ${
-											issue.level === 'error'
-												? 'bg-danger-500'
-												: 'bg-warning-500'
-										}` }
+									<RuleSummary
+										rule={ rule }
+										conditions={ conditions }
+										connections={ connections }
+										showDestination={ false }
+										labels={ {
+											'product-category-id': categories,
+										} }
 									/>
-									{ issue.text }
-								</li>
-							) ) }
-						</ul>
-					) : null }
-				</div>
+								</button>
+							</div>
 
-				{ /* One cluster, aligned on a single baseline. These were
+							{ issues.length > 0 ? (
+								<ul className="mt-2.5 list-none space-y-1 rounded-lg bg-surface-50 p-2.5">
+									{ issues.map( ( issue ) => (
+										<li
+											key={ issue.text }
+											className={ `flex items-start gap-2 text-[12.5px] leading-relaxed ${
+												issue.level === 'error'
+													? 'text-danger-700'
+													: 'text-warning-700'
+											}` }
+										>
+											<span
+												aria-hidden="true"
+												className={ `mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full ${
+													issue.level === 'error'
+														? 'bg-danger-500'
+														: 'bg-warning-500'
+												}` }
+											/>
+											{ issue.text }
+										</li>
+									) ) }
+								</ul>
+							) : null }
+						</div>
+
+						{ /* One cluster, aligned on a single baseline. These were
 				     four separately bordered boxes drifting at the top of a
 				     tall row, which read as debris rather than a toolbar. */ }
-				<div className="flex shrink-0 items-center gap-1">
-					{ /* A switch, not a "Pause" / "Resume" button. The button
+						<div className="ml-auto flex shrink-0 items-center gap-1">
+							{ /* A switch, not a "Pause" / "Resume" button. The button
 					     made the reader infer the state from the verb, and a
 					     verb reads both ways: "Pause" is equally "this is
 					     paused" and "press to pause". It also sat in the same
 					     cluster as Edit and Delete, giving an everyday toggle
 					     the same weight as deleting a rule. */ }
-					<span className="flex items-center gap-2">
-						<span className="hidden text-xs text-ink-500 sm:inline">
-							{ rule.enabled ? 'Active' : 'Paused' }
-						</span>
-						<Switch
-							size="small"
-							checked={ rule.enabled }
-							busy={ toggling }
-							label={
-								rule.enabled
-									? `Pause the rule ${
-											rule.label || 'untitled rule'
-									  }`
-									: `Resume the rule ${
-											rule.label || 'untitled rule'
-									  }`
-							}
-							onChange={ () => {
-								// Held locally because the row is re-rendered
-								// from the server after every write: there is
-								// nowhere else for "this one is saving" to
-								// live, and without it the switch sits in its
-								// old position until the response lands and
-								// gets clicked again.
-								setToggling( true );
-								void Promise.resolve(
-									onToggle( rule )
-								).finally( () => setToggling( false ) );
-							} }
-						/>
-					</span>
-					<span className="mx-1 h-5 w-px bg-surface-200" />
-					<Button
-						variant="ghost"
-						icon={ edit }
-						label="Edit rule"
-						onClick={ () => onEdit( rule.uuid ) }
-					/>
-					<Button
-						variant="ghost"
-						icon={ copy }
-						label="Duplicate rule"
-						onClick={ () => void onDuplicate( rule ) }
-					/>
-					<ConfirmButton
-						label="Delete rule"
-						confirmLabel="Confirm delete"
-						subject={ `the rule “${
-							rule.label || 'untitled rule'
-						}”` }
-						consequence="Carts it was matching will fall through to the rules below it, or to the default account. This cannot be undone."
-						onConfirm={ () => void onDelete( rule.uuid ) }
-					/>
+							<span className="flex items-center gap-2">
+								<span className="hidden text-xs text-ink-500 sm:inline">
+									{ rule.enabled ? 'Active' : 'Paused' }
+								</span>
+								<Switch
+									size="small"
+									checked={ rule.enabled }
+									busy={ toggling }
+									label={
+										rule.enabled
+											? `Pause the rule ${
+													rule.label ||
+													'untitled rule'
+											  }`
+											: `Resume the rule ${
+													rule.label ||
+													'untitled rule'
+											  }`
+									}
+									onChange={ () => {
+										// Held locally because the row is re-rendered
+										// from the server after every write: there is
+										// nowhere else for "this one is saving" to
+										// live, and without it the switch sits in its
+										// old position until the response lands and
+										// gets clicked again.
+										setToggling( true );
+										void Promise.resolve(
+											onToggle( rule )
+										).finally( () => setToggling( false ) );
+									} }
+								/>
+							</span>
+							<span className="mx-1 h-5 w-px bg-surface-200" />
+							<Button
+								variant="ghost"
+								icon={ edit }
+								label="Edit rule"
+								onClick={ () => onEdit( rule.uuid ) }
+							/>
+							<Button
+								variant="ghost"
+								icon={ copy }
+								label="Duplicate rule"
+								onClick={ () => void onDuplicate( rule ) }
+							/>
+							<ConfirmButton
+								label="Delete rule"
+								confirmLabel="Confirm delete"
+								subject={ `the rule “${
+									rule.label || 'untitled rule'
+								}”` }
+								consequence="Carts it was matching will fall through to the rules below it, or to the default account. This cannot be undone."
+								onConfirm={ () => void onDelete( rule.uuid ) }
+							/>
+						</div>
+					</div>
 				</div>
+
+				<Arrow />
+
+				<Destination account={ account } paused={ ! rule.enabled } />
 			</div>
 		</li>
+	);
+}
+
+/**
+ * Where every order starts, at the top of the flow.
+ *
+ * Left padding and marker size match a rule's number badge, so the dashed
+ * line below runs straight down through every step's marker.
+ */
+function StartNode() {
+	return (
+		<div className="relative inline-flex items-center gap-3 rounded-xl border border-surface-200 bg-surface-0 py-3 pl-[30px] pr-5 shadow-[0_1px_2px_0_rgba(16,24,40,0.04)]">
+			<span className="flex h-7 w-7 items-center justify-center rounded-lg bg-accent-500 text-white">
+				<Icon icon={ payment as never } size={ 18 } />
+			</span>
+			<span className="text-[14px] font-medium text-ink-900">
+				An order reaches checkout
+			</span>
+			<span
+				aria-hidden="true"
+				className="absolute -bottom-[7px] left-[38px] h-3 w-3 rounded-full border-2 border-ink-400 bg-surface-0"
+			/>
+		</div>
+	);
+}
+
+/**
+ * A dashed drop between two steps, with a word saying what it means.
+ *
+ * @param root0
+ * @param root0.label
+ */
+function Connector( { label }: { label: string } ) {
+	return (
+		<div
+			aria-hidden="true"
+			className="relative ml-[43px] h-10 border-l-2 border-dashed border-surface-300"
+		>
+			<span className="absolute left-3 top-1/2 -translate-y-1/2 whitespace-nowrap text-[11px] font-medium text-ink-400">
+				{ label }
+			</span>
+			<span className="absolute -bottom-px -left-[6px] h-0 w-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-surface-300" />
+		</div>
+	);
+}
+
+/** "Then send it to", drawn as a dashed arrow on wide screens. */
+function Arrow() {
+	return (
+		<div aria-hidden="true" className="hidden items-center px-2 lg:flex">
+			<span className="flex-1 border-t-2 border-dashed border-surface-300" />
+			<span className="h-0 w-0 border-y-[5px] border-l-[7px] border-y-transparent border-l-surface-300" />
+		</div>
+	);
+}
+
+/**
+ * Where a step sends the payment, as a card of its own.
+ *
+ * Shows the provider account behind it when known, so "EU account" is backed
+ * by which Stripe account that actually is.
+ *
+ * @param root0
+ * @param root0.account
+ * @param root0.paused
+ * @param root0.fallback
+ */
+function Destination( {
+	account,
+	paused = false,
+	fallback = false,
+}: {
+	account: Connection | undefined;
+	paused?: boolean;
+	fallback?: boolean;
+} ) {
+	if ( ! account ) {
+		return (
+			<div className="ml-10 flex items-center gap-3 rounded-xl border border-dashed border-danger-500/40 bg-danger-50 px-4 py-3 lg:ml-0">
+				<span className="text-[13px] font-medium text-danger-700">
+					{ fallback ? 'No default account' : 'Account was deleted' }
+				</span>
+			</div>
+		);
+	}
+
+	const identity = activeIdentity( account );
+
+	return (
+		<div
+			className={ `ml-10 flex items-center gap-3 rounded-xl border border-surface-200 bg-surface-0 px-4 py-3 shadow-[0_1px_2px_0_rgba(16,24,40,0.04)] lg:ml-0 ${
+				paused ? 'opacity-60' : ''
+			}` }
+		>
+			<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-50 text-accent-600">
+				<Icon icon={ credentialsIcon as never } size={ 18 } />
+			</span>
+			<span className="min-w-0">
+				<span className="block text-[11px] text-ink-500">
+					{ fallback ? 'Default account' : 'Send to' }
+				</span>
+				<span className="block break-words text-[14px] font-semibold leading-snug text-ink-900">
+					{ account.label || account.uuid }
+				</span>
+				{ identity !== null && identity.display_name !== '' ? (
+					<span className="block truncate text-[11px] text-ink-500">
+						{ identity.display_name }
+					</span>
+				) : null }
+			</span>
+		</div>
 	);
 }
 
@@ -502,30 +627,52 @@ function RuleRow( {
  * because it is genuinely the last step of the same sequence.
  * @param root0
  * @param root0.account
+ * @param root0.onAdd
  */
-function FallbackRow( { account }: { account: Connection | undefined } ) {
+function FallbackRow( {
+	account,
+	onAdd,
+}: {
+	account: Connection | undefined;
+	onAdd: () => void;
+} ) {
 	return (
-		<div className="mt-2.5 flex items-center gap-4 rounded-xl border border-dashed border-surface-300 bg-surface-50/80 p-4 pl-5">
-			<span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-200 text-[13px] font-semibold text-ink-500">
-				↓
-			</span>
-			<p className="m-0 text-[13px] leading-relaxed text-ink-500">
-				If no rule matches,{ ' ' }
-				{ account ? (
-					<>
-						payment goes to{ ' ' }
-						<span className="font-medium text-ink-900">
-							{ account.label || account.uuid }
-						</span>{ ' ' }
-						— the default account.
-					</>
-				) : (
-					<span className="font-medium text-warning-700">
-						there is no default account, so the payment method is
-						hidden at checkout rather than guessed at.
+		<div>
+			<Connector label="otherwise" />
+
+			<div className={ FLOW_ROW }>
+				<div className="flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-surface-300 bg-surface-50/80 p-4 pl-5">
+					<span className="flex w-12 shrink-0 justify-center">
+						<span className="flex h-7 w-7 items-center justify-center rounded-lg bg-surface-200 text-[13px] font-semibold text-ink-500">
+							↓
+						</span>
 					</span>
-				) }
-			</p>
+					<p className="m-0 min-w-[11rem] flex-1 text-[13px] leading-relaxed text-ink-500">
+						{ account ? (
+							'No rule matched, so the default account takes it.'
+						) : (
+							<span className="font-medium text-warning-700">
+								No rule matched and there is no default account,
+								so the payment method is hidden at checkout
+								rather than guessed at.
+							</span>
+						) }
+					</p>
+					<Button
+						variant="ghost"
+						size="small"
+						icon={ plus }
+						className="ml-auto"
+						onClick={ onAdd }
+					>
+						Add rule
+					</Button>
+				</div>
+
+				<Arrow />
+
+				<Destination account={ account } fallback />
+			</div>
 		</div>
 	);
 }
@@ -552,7 +699,7 @@ function EmptyState( { templates, onNew }: EmptyProps ) {
 					</p>
 				</div>
 
-				<div className="mx-auto mt-6 grid w-full max-w-3xl gap-3 sm:grid-cols-3">
+				<div className="mx-auto mt-6 grid grid-cols-1 w-full max-w-3xl gap-3 sm:grid-cols-3">
 					{ templates.map( ( template ) => (
 						<button
 							key={ template.id }

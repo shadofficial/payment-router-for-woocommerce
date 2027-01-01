@@ -20,6 +20,6 @@
             "@/*": ["./assets/admin/src/*"]
         }
     },
-    "include": ["assets/admin/src/**/*", "assets/checkout/src/**/*"],
+    "include": ["assets/admin/src/**/*", "assets/checkout/src/**/*", "assets/messages/src/**/*"],
     "exclude": ["node_modules", "build", "vendor"]
 }

@@ -58,6 +58,7 @@ final class StripeClient {
 	 * @param string               $currency       ISO 4217 code.
 	 * @param string               $idempotencyKey Stable across retries of one attempt.
 	 * @param array<string, mixed> $metadata       Stored against the intent.
+	 * @param string|null          $paymentMethodConfiguration The set of methods to offer; null for the account's default.
 	 *
 	 * @return array<string, mixed> Decoded PaymentIntent.
 	 *
@@ -68,7 +69,8 @@ final class StripeClient {
 		int $amountMinor,
 		string $currency,
 		string $idempotencyKey,
-		array $metadata = []
+		array $metadata = [],
+		?string $paymentMethodConfiguration = null
 	): array {
 		$fields = [
 			'amount'                             => $amountMinor,
@@ -78,6 +80,13 @@ final class StripeClient {
 			// then have to maintain.
 			'automatic_payment_methods[enabled]' => 'true',
 		];
+
+		// Which of the account's sets of methods to offer. Must match the one
+		// the browser's Payment Element was mounted with, or the customer
+		// could pick a method this intent will not accept.
+		if ( null !== $paymentMethodConfiguration ) {
+			$fields['payment_method_configuration'] = $paymentMethodConfiguration;
+		}
 
 		foreach ( $metadata as $key => $value ) {
 			if ( is_scalar( $value ) ) {
@@ -110,6 +119,18 @@ final class StripeClient {
 			. '?expand[]=latest_charge.balance_transaction';
 
 		return $this->decode( $this->request( 'GET', $path, $secretKey ) );
+	}
+
+	/**
+	 * The account's payment method configurations: the named sets of
+	 * methods it can offer, with which of them each currently shows.
+	 *
+	 * @return array<string, mixed> Decoded list, or a decoded error.
+	 *
+	 * @throws StripeException When Stripe is unreachable or unintelligible.
+	 */
+	public function listPaymentMethodConfigurations( string $secretKey ): array {
+		return $this->decode( $this->request( 'GET', '/payment_method_configurations?limit=100', $secretKey ) );
 	}
 
 	/**

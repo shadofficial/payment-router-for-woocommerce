@@ -8,6 +8,7 @@ use PRWC\Contracts\PaymentProviderInterface;
 use PRWC\Contracts\ProviderRegistryInterface;
 use PRWC\Contracts\SupportsRefunds;
 use PRWC\Contracts\SupportsWebhooks;
+use PRWC\Contracts\ChoosesPaymentMethods;
 use PRWC\Contracts\IdentifiesAccounts;
 use WP_REST_Response;
 
@@ -63,12 +64,13 @@ final class ProvidersController {
 	 */
 	private function present( string $id, PaymentProviderInterface $provider ): array {
 		return [
-			'id'                  => $id,
-			'label'               => $provider->label(),
-			'credential_fields'   => $this->fields( $provider ),
-			'supports_refunds'    => $provider instanceof SupportsRefunds,
-			'supports_webhooks'   => $provider instanceof SupportsWebhooks,
-			'identifies_accounts' => $provider instanceof IdentifiesAccounts,
+			'id'                      => $id,
+			'label'                   => $provider->label(),
+			'credential_fields'       => $this->fields( $provider ),
+			'supports_refunds'        => $provider instanceof SupportsRefunds,
+			'supports_webhooks'       => $provider instanceof SupportsWebhooks,
+			'identifies_accounts'     => $provider instanceof IdentifiesAccounts,
+			'chooses_payment_methods' => $provider instanceof ChoosesPaymentMethods,
 		];
 	}
 

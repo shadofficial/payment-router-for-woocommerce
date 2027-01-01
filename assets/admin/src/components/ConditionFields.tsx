@@ -108,6 +108,13 @@ function humanise( value: string ): string {
 		any: 'Any of them',
 		all: 'All of them',
 		none: 'None of them',
+		// Order total comparisons, which arrived as their codes ("Gte").
+		gt: 'More than',
+		gte: 'At least',
+		lt: 'Less than',
+		lte: 'At most',
+		eq: 'Exactly',
+		between: 'Between',
 	};
 
 	return known[ value ] ?? value.charAt( 0 ).toUpperCase() + value.slice( 1 );

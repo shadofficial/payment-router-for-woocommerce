@@ -6,6 +6,7 @@
 /build/
 /assets/admin/build/
 /assets/checkout/build/
+/assets/messages/build/
 /dist/
 *.zip
 

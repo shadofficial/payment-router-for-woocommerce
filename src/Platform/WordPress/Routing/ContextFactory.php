@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace PRWC\Platform\WordPress\Routing;
 
 use WC_Order;
+use WC_Product;
 use PRWC\Domain\ContextOrigin;
 use PRWC\Domain\CountryCode;
 use PRWC\Domain\CurrencyCode;
@@ -75,6 +76,55 @@ final class ContextFactory {
 			null === $customer ? null : $this->country( (string) $customer->get_shipping_country() ),
 			$this->cartCategoryIds( $wc->cart->get_cart() ),
 			(int) $wc->cart->get_cart_contents_count()
+		);
+	}
+
+	/**
+	 * Build for one product on its own page: the order it would be, bought
+	 * alone.
+	 *
+	 * Only ever a guess, used to choose which account's pay-later message to
+	 * show. The customer may add more to the cart, and the real decision is
+	 * made again from the order before any money moves.
+	 *
+	 * @return RoutingContext|null Null when the price cannot be read.
+	 */
+	public function fromProduct( WC_Product $product ): ?RoutingContext {
+		if ( ! function_exists( 'wc_get_price_to_display' ) || ! function_exists( 'get_woocommerce_currency' ) ) {
+			return null;
+		}
+
+		try {
+			$currency = CurrencyCode::fromString( (string) get_woocommerce_currency() );
+			$total    = Money::fromDecimalString(
+				wc_format_decimal( (string) wc_get_price_to_display( $product ), wc_get_price_decimals() ),
+				$currency
+			);
+		} catch ( InvalidValueException $error ) {
+			$this->logger->warning(
+				'Could not read a product price for routing.',
+				[
+					'product_id' => $product->get_id(),
+					'error'      => $error->getMessage(),
+				]
+			);
+
+			return null;
+		}
+
+		$customer = function_exists( 'WC' ) && isset( WC()->customer ) ? WC()->customer : null;
+
+		// Categories live on the parent of a variation.
+		$productId = $product->get_parent_id() > 0 ? $product->get_parent_id() : $product->get_id();
+
+		return RoutingContext::create(
+			ContextOrigin::Cart,
+			$currency,
+			$total,
+			null === $customer ? null : $this->country( (string) $customer->get_billing_country() ),
+			null === $customer ? null : $this->country( (string) $customer->get_shipping_country() ),
+			$this->categoriesFor( $productId ),
+			1
 		);
 	}
 

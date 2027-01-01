@@ -9,6 +9,7 @@ use PRWC\Rest\Permissions;
 use PRWC\Rest\RestRoutes;
 use PRWC\Support\Crypto\CryptoException;
 use PRWC\Support\Crypto\KeyProviderInterface;
+use PRWC\Platform\WordPress\Checkout\RouterGateway;
 use PRWC\Platform\WordPress\Crypto\WpConfigKeyProvider;
 
 /**
@@ -55,11 +56,17 @@ final class AdminPage {
 	 */
 	public const SCRIPT_HANDLE = 'prwc-admin';
 
+	/**
+	 * Where the "Buy me a coffee" link on the Plugins screen points.
+	 */
+	public const DONATE_URL = 'https://buymeacoffee.com/subscribeme';
+
 	public function __construct(
 		private readonly string $pluginFile,
 		private readonly string $version,
 		private readonly PromotedExtensions $extensions,
-		private readonly KeyProviderInterface $keys
+		private readonly KeyProviderInterface $keys,
+		private readonly ReviewPrompt $reviewPrompt
 	) {}
 
 	public function register(): void {
@@ -73,6 +80,38 @@ final class AdminPage {
 			'plugin_action_links_' . plugin_basename( $this->pluginFile ),
 			[ $this, 'addActionLinks' ]
 		);
+
+		add_filter( 'plugin_row_meta', [ $this, 'addRowMeta' ], 10, 2 );
+	}
+
+	/**
+	 * Add a "Buy me a coffee" link beside "View details" on the Plugins screen.
+	 *
+	 * The row's meta line, not its action links: actions are things to do to
+	 * the plugin, while meta is where WordPress itself puts links about it.
+	 * Shown on this plugin's row only, and nowhere else in the admin -- a
+	 * donation link that follows people around is a nag, and the plugin
+	 * guidelines treat it as one.
+	 *
+	 * @param mixed $links Existing meta links.
+	 * @param mixed $file  Basename of the plugin whose row is being rendered.
+	 *
+	 * @return array<int|string, string>
+	 */
+	public function addRowMeta( $links, $file ): array {
+		$links = is_array( $links ) ? $links : [];
+
+		if ( plugin_basename( $this->pluginFile ) !== $file ) {
+			return $links;
+		}
+
+		$links['prwc_donate'] = sprintf(
+			'<a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a>',
+			esc_url( self::DONATE_URL ),
+			esc_html__( '☕ Buy me a coffee', 'payment-router-for-woocommerce' )
+		);
+
+		return $links;
 	}
 
 	/**
@@ -268,8 +307,14 @@ final class AdminPage {
 		// hide-if-no-js matches what core puts on the block editor's container:
 		// with scripting off, nothing will ever replace the skeleton, and a
 		// placeholder that pulses forever is worse than an empty screen.
+		//
+		// `wrap` goes on this element, a direct child of #wpbody-content, and
+		// nowhere inside it. WooCommerce's header script looks up the page's
+		// `.wrap` anywhere on the page and inserts its header beside it as a
+		// sibling, which throws if the match is nested -- as it was when the
+		// class sat on the application's own container.
 		printf(
-			'<div class="hide-if-no-js" id="prwc-admin-root">%s</div>',
+			'<div class="wrap hide-if-no-js" id="prwc-admin-root">%s</div>',
 			$this->placeholder() // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup assembled in placeholder(); its one translatable string is escaped there.
 		);
 	}
@@ -310,7 +355,7 @@ final class AdminPage {
 				. '</div>';
 		}
 
-		return '<div class="prwc-admin wrap" role="status" aria-live="polite">'
+		return '<div class="prwc-admin" role="status" aria-live="polite">'
 			. '<span class="sr-only">'
 			. esc_html__( 'Loading…', 'payment-router-for-woocommerce' )
 			. '</span>'
@@ -368,6 +413,10 @@ final class AdminPage {
 			// as an advert that loaded late.
 			'extensions'    => $this->extensions->all(),
 			'userName'      => $this->userName(),
+			'reviewPrompt'  => [
+				'show' => $this->reviewPrompt->shouldShow( get_current_user_id() ),
+				'url'  => ReviewPrompt::REVIEW_URL,
+			],
 			// Sent inline rather than fetched. The account form needs them
 			// the moment it opens, and these are static reference data --
 			// a request for them would be a round trip that always returns
@@ -385,7 +434,28 @@ final class AdminPage {
 				'source'   => $this->keySource(),
 				'constant' => WpConfigKeyProvider::KEY_CONSTANT,
 			],
+			// Whether the payment method is switched on at checkout, for the
+			// setup guide's last step. It lives in WooCommerce's own settings,
+			// which is exactly why merchants finish everything here and then
+			// wonder why checkout shows nothing.
+			'gateway'       => [
+				'enabled'     => $this->gatewayEnabled(),
+				'settingsUrl' => admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . RouterGateway::GATEWAY_ID ),
+			],
 		];
+	}
+
+	/**
+	 * Whether the Payment Router method is enabled in WooCommerce → Payments.
+	 *
+	 * Read from the option WooCommerce saves the gateway's settings in, rather
+	 * than by building the gateway, so rendering this screen never depends on
+	 * WooCommerce having loaded its payment gateways.
+	 */
+	private function gatewayEnabled(): bool {
+		$settings = get_option( 'woocommerce_' . RouterGateway::GATEWAY_ID . '_settings', [] );
+
+		return is_array( $settings ) && ( $settings['enabled'] ?? 'no' ) === 'yes';
 	}
 
 	/**

@@ -31,8 +31,16 @@ final class RuleEvaluator {
 			return EvaluationResult::disabled();
 		}
 
-		$conditions = $rule->conditions();
+		return $this->evaluateConditions( $rule->matchType(), $rule->conditions(), $context );
+	}
 
+	/**
+	 * Whether a set of conditions holds, for anything built from them: an
+	 * account rule, or a rule about which payment methods to offer.
+	 *
+	 * @param list<ConditionAssignment> $conditions Configured conditions.
+	 */
+	public function evaluateConditions( MatchType $matchType, array $conditions, RoutingContext $context ): EvaluationResult {
 		// A rule with no conditions is almost certainly half-configured. Treating
 		// it as "matches everything" would make it a catch-all that silently
 		// captures all traffic the moment it is saved.
@@ -40,7 +48,7 @@ final class RuleEvaluator {
 			return EvaluationResult::notMatched( 'rule has no conditions' );
 		}
 
-		return MatchType::All === $rule->matchType()
+		return MatchType::All === $matchType
 			? $this->evaluateAll( $conditions, $context )
 			: $this->evaluateAny( $conditions, $context );
 	}

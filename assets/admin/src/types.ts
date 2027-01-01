@@ -28,7 +28,32 @@ export interface Provider {
 	supports_webhooks: boolean;
 	/** Whether the provider can say whose account a set of keys opens. */
 	identifies_accounts: boolean;
+	/** Whether each key set can use its own set of payment methods. */
+	chooses_payment_methods?: boolean;
 }
+
+/** One set of payment methods the provider keeps for an account. */
+export interface PaymentMethodChoice {
+	id: string;
+	name: string;
+	/** The account's default set. */
+	default: boolean;
+	/** Method ids turned on in the set, such as card or klarna. */
+	methods: string[];
+}
+
+/** The sets one key set can use, or why they cannot be listed. */
+export type PaymentMethodOptions =
+	| {
+			available: true;
+			choices: PaymentMethodChoice[];
+			/** The chosen set's id; empty for the account's default. */
+			selected: string;
+	  }
+	| {
+			available: false;
+			reason: 'unsupported' | 'no_keys' | 'unavailable';
+	  };
 
 /**
  * Whose provider account a set of keys opens, as the provider itself said.
@@ -148,6 +173,55 @@ export interface Decision {
 export interface SimulationResult {
 	decision: Decision;
 	context: Record< string, unknown >;
+	/** Which payment methods this cart would be offered. */
+	gateways?: GatewaySimulation;
+}
+
+/** What a payment method rule does when it matches. */
+export type GatewayAction = 'hide' | 'only';
+
+/** One rule about which payment methods customers see. */
+export interface GatewayRule {
+	/** Empty for a rule not saved yet; the server assigns one. */
+	uuid: string;
+	label: string;
+	enabled: boolean;
+	match_type: MatchType;
+	conditions: ConditionAssignment[];
+	action: GatewayAction;
+	gateway_ids: string[];
+}
+
+/** A payment method installed on the store. */
+export interface GatewayOption {
+	id: string;
+	/** The merchant's name for it, as customers see it. */
+	title: string;
+	/** WooCommerce's name for it, which says what it is. */
+	method_title: string;
+	/** Switched on in WooCommerce → Settings → Payments. */
+	enabled: boolean;
+}
+
+export interface GatewayRulesResponse {
+	rules: GatewayRule[];
+	gateways: GatewayOption[];
+}
+
+export interface GatewayStep {
+	rule_uuid: string;
+	label: string;
+	outcome: string;
+	removed: string[];
+	detail: string;
+}
+
+export interface GatewaySimulation {
+	/** Methods switched on, before any rule. */
+	enabled: string[];
+	/** Methods left after the rules. */
+	visible: string[];
+	steps: GatewayStep[];
 }
 
 /**
@@ -195,6 +269,8 @@ export interface AdminSettings {
 	extensions: PromotedExtension[];
 	/** Current user's display name, or '' to omit the greeting. */
 	userName: string;
+	/** The WordPress.org review request: whether it is due, and where it links. */
+	reviewPrompt: { show: boolean; url: string };
 	docsUrl: string;
 	/** Every country WooCommerce knows, as code => name. */
 	countries: Record< string, string >;
@@ -203,4 +279,12 @@ export interface AdminSettings {
 	/** Product categories, as id => "Parent → Child". */
 	categories: Record< string, string >;
 	credentialKey: CredentialKeyInfo;
+	/** The payment method's switch in WooCommerce → Payments. */
+	gateway: {
+		enabled: boolean;
+		settingsUrl: string;
+	};
 }
+
+/** An admin's answer to the review request. */
+export type ReviewAnswer = 'reviewed' | 'later' | 'never';

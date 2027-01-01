@@ -7,6 +7,7 @@ use Throwable;
 use PRWC\Admin\AdminPage;
 use PRWC\Admin\OrderRoutingPanel;
 use PRWC\Admin\PromotedExtensions;
+use PRWC\Admin\ReviewPrompt;
 use PRWC\Contracts\ConditionRegistryInterface;
 use PRWC\Contracts\ProviderRegistryInterface;
 use PRWC\Contracts\ConnectionDirectoryInterface;
@@ -42,6 +43,7 @@ use PRWC\Platform\WordPress\Logging\WooCommerceLogHandler;
 use PRWC\Platform\WordPress\Routing\ContextFactory;
 use PRWC\Platform\WordPress\Routing\RoutingService;
 use PRWC\Platform\WordPress\StoreApi\CartExtension;
+use PRWC\Platform\WordPress\Storefront\PayLaterMessages;
 use PRWC\Platform\WordPress\Webhooks\WebhookController;
 use PRWC\Platform\WordPress\Webhooks\WebhookProcessor;
 use PRWC\Rest\CheckoutController;
@@ -52,6 +54,7 @@ use PRWC\Rest\ConnectionsController;
 use PRWC\Rest\DecisionPresenter;
 use PRWC\Rest\ProvidersController;
 use PRWC\Rest\RestRoutes;
+use PRWC\Rest\ReviewPromptController;
 use PRWC\Rest\RulePresenter;
 use PRWC\Rest\RuleRequest;
 use PRWC\Rest\RulesController;
@@ -64,6 +67,12 @@ use PRWC\Routing\Conditions\OrderTotalCondition;
 use PRWC\Routing\Conditions\ProductCategoryCondition;
 use PRWC\Routing\RoutingEngine;
 use PRWC\Routing\RuleEvaluator;
+use PRWC\Routing\Gateways\GatewayFilter;
+use PRWC\Persistence\GatewayRuleStore;
+use PRWC\Platform\WordPress\Checkout\GatewayCatalogue;
+use PRWC\Platform\WordPress\Checkout\GatewayVisibility;
+use PRWC\Rest\GatewayRuleRequest;
+use PRWC\Rest\GatewayRulesController;
 use PRWC\Support\Clock\ClockInterface;
 use PRWC\Support\Clock\SystemClock;
 use PRWC\Support\Container;
@@ -331,7 +340,49 @@ final class Plugin {
 				$c->typed( RuleRepository::class ),
 				$c->typed( ConnectionRepository::class ),
 				$c->typed( SimulationRequest::class ),
-				$c->typed( DecisionPresenter::class )
+				$c->typed( DecisionPresenter::class ),
+				$c->typed( GatewayRuleStore::class ),
+				$c->typed( GatewayFilter::class ),
+				$c->typed( GatewayCatalogue::class )
+			)
+		);
+
+		$container->set(
+			GatewayRuleStore::class,
+			static fn ( Container $c ): GatewayRuleStore => new GatewayRuleStore(
+				$c->typed( LoggerInterface::class )
+			)
+		);
+
+		$container->set(
+			GatewayCatalogue::class,
+			static fn (): GatewayCatalogue => new GatewayCatalogue()
+		);
+
+		$container->set(
+			GatewayFilter::class,
+			static fn ( Container $c ): GatewayFilter => new GatewayFilter(
+				$c->typed( RuleEvaluator::class )
+			)
+		);
+
+		$container->set(
+			GatewayRulesController::class,
+			static fn ( Container $c ): GatewayRulesController => new GatewayRulesController(
+				$c->typed( GatewayRuleStore::class ),
+				$c->typed( GatewayCatalogue::class ),
+				new GatewayRuleRequest()
+			)
+		);
+
+		$container->set(
+			GatewayVisibility::class,
+			static fn ( Container $c ): GatewayVisibility => new GatewayVisibility(
+				$c->typed( GatewayRuleStore::class ),
+				$c->typed( GatewayFilter::class ),
+				$c->typed( ContextFactory::class ),
+				$c->typed( RoutingService::class ),
+				$c->typed( LoggerInterface::class )
 			)
 		);
 
@@ -351,7 +402,9 @@ final class Plugin {
 				$c->typed( ConditionsController::class ),
 				$c->typed( ProvidersController::class ),
 				$c->typed( SimulatorController::class ),
-				$c->typed( CheckoutController::class )
+				$c->typed( CheckoutController::class ),
+				$c->typed( GatewayRulesController::class ),
+				$c->typed( ReviewPromptController::class )
 			)
 		);
 
@@ -442,6 +495,19 @@ final class Plugin {
 		);
 
 		$container->set(
+			PayLaterMessages::class,
+			fn ( Container $c ): PayLaterMessages => new PayLaterMessages(
+				$c->typed( ContextFactory::class ),
+				$c->typed( RoutingService::class ),
+				$c->typed( ConnectionRepository::class ),
+				$c->typed( CredentialStore::class ),
+				$c->typed( ProviderRegistryInterface::class ),
+				$this->pluginFile,
+				$this->version
+			)
+		);
+
+		$container->set(
 			PaymentCoordinator::class,
 			static fn ( Container $c ): PaymentCoordinator => new PaymentCoordinator(
 				$c->typed( RoutingService::class ),
@@ -515,6 +581,18 @@ final class Plugin {
 		);
 
 		$container->set(
+			ReviewPrompt::class,
+			static fn (): ReviewPrompt => new ReviewPrompt()
+		);
+
+		$container->set(
+			ReviewPromptController::class,
+			static fn ( Container $c ): ReviewPromptController => new ReviewPromptController(
+				$c->typed( ReviewPrompt::class )
+			)
+		);
+
+		$container->set(
 			PromotedExtensions::class,
 			static fn (): PromotedExtensions => new PromotedExtensions()
 		);
@@ -525,7 +603,8 @@ final class Plugin {
 				$this->pluginFile,
 				$this->version,
 				$c->typed( PromotedExtensions::class ),
-				$c->typed( KeyProviderInterface::class )
+				$c->typed( KeyProviderInterface::class ),
+				$c->typed( ReviewPrompt::class )
 			)
 		);
 
@@ -646,6 +725,29 @@ final class Plugin {
 			}
 		);
 
+		// Payment method rules. Built on the first call rather than here, so
+		// requests that never list payment methods never construct it. Late,
+		// so it sees the list after other plugins have changed it.
+		add_filter(
+			'woocommerce_available_payment_gateways',
+			function ( $gateways ) {
+				return $this->container->typed( GatewayVisibility::class )->filter( $gateways );
+			},
+			100
+		);
+
+		// Pay-later messages on product and cart pages. On 'wp' so the
+		// object graph is built only for a front-end page, never on admin,
+		// REST or webhook requests.
+		if ( ! is_admin() ) {
+			add_action(
+				'wp',
+				function (): void {
+					$this->container->typed( PayLaterMessages::class )->register();
+				}
+			);
+		}
+
 		// The order-received page, for methods that take the customer away to
 		// pay. Hooking it costs nothing until such an order comes back.
 		$this->container->typed( ReturnConfirmation::class )->register();
@@ -653,6 +755,11 @@ final class Plugin {
 		// Not admin-only and not front-end-only: an order can reach paid on a
 		// webhook request, which is neither.
 		( new PaymentEvents() )->register();
+
+		// Notes the first live payment, for the review request. Registered
+		// beside PaymentEvents for the same reason: a webhook can be the
+		// request that marks an order paid.
+		$this->container->typed( ReviewPrompt::class )->register();
 
 		// Admin screen. is_admin() keeps the menu and enqueue callbacks off
 		// front-end and REST requests entirely.

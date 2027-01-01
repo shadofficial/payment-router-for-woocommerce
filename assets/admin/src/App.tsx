@@ -31,6 +31,8 @@ import type {
 	AdminSettings,
 	ConditionDefinition,
 	Connection,
+	GatewayOption,
+	GatewayRule,
 	Provider,
 	Rule,
 	SimulationResult,
@@ -42,11 +44,14 @@ import { useSections } from '@/extend';
 import type { AdminSection, HostSection, SectionContext } from '@/extend';
 import { SectionBoundary } from './components/SectionBoundary';
 import { ConnectionsPanel } from './components/ConnectionsPanel';
+import type { AccountIntent } from './components/ConnectionsPanel';
+import { markSimulated } from './lib/setup-steps';
 import { SetupNotice } from './components/SetupNotice';
 import { HomePage } from './pages/HomePage';
 import { RulesPage } from './pages/RulesPage';
 import { RuleEditPage } from './pages/RuleEditPage';
 import { SimulatorPage } from './pages/SimulatorPage';
+import { PaymentMethodsPage } from './pages/PaymentMethodsPage';
 import { ToastProvider, useToast } from './components/ui/toast';
 import { PageSkeleton } from './components/ui/skeleton';
 import { TabBar } from './components/ui/tab-bar';
@@ -86,6 +91,8 @@ function Screen( { settings }: Props ) {
 		[]
 	);
 	const [ providers, setProviders ] = useState< Provider[] >( [] );
+	const [ gatewayRules, setGatewayRules ] = useState< GatewayRule[] >( [] );
+	const [ gateways, setGateways ] = useState< GatewayOption[] >( [] );
 	const [ loading, setLoading ] = useState( true );
 	// Only the first-load failure is kept in state. Everything else is a
 	// toast: transient feedback about an action, not standing state.
@@ -97,19 +104,53 @@ function Screen( { settings }: Props ) {
 	// refresh should land on the empty editor, not silently re-seed it.
 	const [ seed, setSeed ] = useState< string | undefined >( undefined );
 
+	// Which form the Accounts screen should open on arrival. Like the seed,
+	// a draft intention rather than a location, so it is not put in the URL.
+	const [ accountIntent, setAccountIntent ] =
+		useState< AccountIntent | null >( null );
+	const clearAccountIntent = useCallback(
+		() => setAccountIntent( null ),
+		[]
+	);
+
+	// Stable, so the picker's effect loads once per account and mode rather
+	// than on every render of this component.
+	const paymentMethods = useMemo(
+		() => ( {
+			load: ( uuid: string, mode: 'test' | 'live' ) =>
+				api.paymentMethods( uuid, mode ),
+			choose: ( uuid: string, mode: 'test' | 'live', choice: string ) =>
+				api.choosePaymentMethods( uuid, mode, choice ),
+		} ),
+		[ api ]
+	);
+
+	const openAccounts = ( intent: AccountIntent ) => {
+		setAccountIntent( intent );
+		navigate( { name: 'accounts' } );
+	};
+
 	const reload = useCallback( async () => {
-		const [ nextConnections, nextRules, nextConditions, nextProviders ] =
-			await Promise.all( [
-				api.listConnections(),
-				api.listRules(),
-				api.listConditions(),
-				api.listProviders(),
-			] );
+		const [
+			nextConnections,
+			nextRules,
+			nextConditions,
+			nextProviders,
+			nextGatewayRules,
+		] = await Promise.all( [
+			api.listConnections(),
+			api.listRules(),
+			api.listConditions(),
+			api.listProviders(),
+			api.listGatewayRules(),
+		] );
 
 		setConnections( nextConnections );
 		setRules( nextRules );
 		setConditions( nextConditions );
 		setProviders( nextProviders );
+		setGatewayRules( nextGatewayRules.rules );
+		setGateways( nextGatewayRules.gateways );
 	}, [ api ] );
 
 	useEffect( () => {
@@ -173,7 +214,13 @@ function Screen( { settings }: Props ) {
 		payload: Record< string, unknown >
 	): Promise< SimulationResult > => {
 		try {
-			return await api.simulate( payload );
+			const result = await api.simulate( payload );
+
+			// For the setup guide's optional step. Not being able to store
+			// it only means the guide keeps offering the simulator.
+			markSimulated();
+
+			return result;
 		} catch ( caught ) {
 			toast.error( describe( caught ) );
 			throw caught;
@@ -235,7 +282,7 @@ function Screen( { settings }: Props ) {
 
 	if ( loading ) {
 		return (
-			<div className="prwc-admin wrap">
+			<div className="prwc-admin">
 				{ /* The section comes from the URL, which is known before any
 				     data is. Hardcoding "home" here highlighted the wrong tab
 				     for anyone opening Rules or Accounts directly, and then
@@ -253,7 +300,7 @@ function Screen( { settings }: Props ) {
 
 	const section = sectionFor( route );
 	return (
-		<div className="prwc-admin wrap">
+		<div className="prwc-admin">
 			<Shell section={ section } sections={ sections }>
 				{ /* Kept inline rather than toasted: this is the screen
 				     failing to load, which is a standing condition, not
@@ -267,7 +314,11 @@ function Screen( { settings }: Props ) {
 					</p>
 				) : null }
 
-				{ route.name === 'home' ? null : (
+				{ /* Not on Home, where the setup guide says it, and not on
+				     Accounts, where each card carries its own diagnosis and
+				     the banner only repeated it above the form being filled
+				     in. */ }
+				{ route.name === 'home' || route.name === 'accounts' ? null : (
 					<SetupNotice
 						connections={ connections }
 						rules={ rules }
@@ -288,11 +339,23 @@ function Screen( { settings }: Props ) {
 						rules={ rules }
 						storeCurrency={ settings.storeCurrency }
 						storeCountry={ settings.storeCountry }
+						gateway={ settings.gateway }
+						reviewPrompt={ settings.reviewPrompt }
+						onReviewAnswer={ ( answer ) =>
+							api.answerReviewPrompt( answer )
+						}
 						onAddRule={ () => {
 							setSeed( undefined );
 							navigate( { name: 'rule-new' } );
 						} }
 						onGoTo={ ( target ) => navigate( { name: target } ) }
+						onAddAccount={ () => openAccounts( { kind: 'add' } ) }
+						onAddKeys={ ( uuid ) =>
+							openAccounts( { kind: 'credentials', uuid } )
+						}
+						onEditAccount={ ( uuid ) =>
+							openAccounts( { kind: 'edit', uuid } )
+						}
 					/>
 				) : null }
 
@@ -439,6 +502,9 @@ function Screen( { settings }: Props ) {
 								'Credentials erased.'
 							)
 						}
+						paymentMethods={ paymentMethods }
+						intent={ accountIntent }
+						onIntentHandled={ clearAccountIntent }
 						onRefreshIdentity={ ( uuid ) =>
 							perform(
 								() => api.refreshIdentity( uuid ),
@@ -448,9 +514,28 @@ function Screen( { settings }: Props ) {
 					/>
 				) : null }
 
+				{ route.name === 'methods' ? (
+					<PaymentMethodsPage
+						rules={ gatewayRules }
+						gateways={ gateways }
+						conditions={ conditions }
+						storeCurrency={ settings.storeCurrency }
+						countries={ settings.countries }
+						currencies={ settings.currencies }
+						categories={ settings.categories }
+						onSave={ ( next ) =>
+							perform(
+								() => api.saveGatewayRules( next ),
+								'Payment method rules saved.'
+							)
+						}
+					/>
+				) : null }
+
 				{ route.name === 'simulator' ? (
 					<SimulatorPage
 						connections={ connections }
+						gateways={ gateways }
 						storeCurrency={ settings.storeCurrency }
 						storeCountry={ settings.storeCountry }
 						countries={ settings.countries }
@@ -527,6 +612,8 @@ function hostRoute( section: HostSection ): Route {
 			return { name: 'home' };
 		case 'rules':
 			return { name: 'rules' };
+		case 'methods':
+			return { name: 'methods' };
 		case 'accounts':
 			return { name: 'accounts' };
 		case 'simulator':
@@ -555,6 +642,11 @@ function tabsFor( sections: readonly AdminSection[] ): TabItem[] {
 	return [
 		{ id: 'home', label: 'Home', ...linkProps( { name: 'home' } ) },
 		{ id: 'rules', label: 'Rules', ...linkProps( { name: 'rules' } ) },
+		{
+			id: 'methods',
+			label: 'Payment methods',
+			...linkProps( { name: 'methods' } ),
+		},
 		{
 			id: 'accounts',
 			label: 'Accounts',
@@ -677,6 +769,10 @@ function sectionFor( route: Route ): string {
 
 	if ( route.name.startsWith( 'account' ) ) {
 		return 'accounts';
+	}
+
+	if ( route.name === 'methods' ) {
+		return 'methods';
 	}
 
 	return 'simulator';

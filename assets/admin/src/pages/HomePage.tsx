@@ -16,8 +16,17 @@
  * one is a PHP callback rather than a change to this bundle.
  */
 
-import type { Connection, PromotedExtension, Rule } from '@/types';
+import type {
+	AdminSettings,
+	Connection,
+	PromotedExtension,
+	ReviewAnswer,
+	Rule,
+} from '@/types';
 import { problemsWith } from '@/lib/setup-problems';
+import { hasSimulated, setupComplete, setupSteps } from '@/lib/setup-steps';
+import { SetupGuide } from '@/components/SetupGuide';
+import { ReviewPrompt } from '@/components/ReviewPrompt';
 import { Button } from '@/components/ui/button';
 import { Icon, external, plus, shuffle, tool } from '@wordpress/icons';
 
@@ -29,8 +38,14 @@ interface Props {
 	rules: Rule[];
 	storeCurrency: string;
 	storeCountry: string;
+	gateway: AdminSettings[ 'gateway' ];
+	reviewPrompt: AdminSettings[ 'reviewPrompt' ];
+	onReviewAnswer: ( answer: ReviewAnswer ) => Promise< unknown >;
 	onAddRule: () => void;
 	onGoTo: ( section: 'rules' | 'accounts' | 'simulator' ) => void;
+	onAddAccount: () => void;
+	onAddKeys: ( uuid: string ) => void;
+	onEditAccount: ( uuid: string ) => void;
 }
 
 export function HomePage( {
@@ -41,23 +56,48 @@ export function HomePage( {
 	rules,
 	storeCurrency,
 	storeCountry,
+	gateway,
+	reviewPrompt,
+	onReviewAnswer,
 	onAddRule,
 	onGoTo,
+	onAddAccount,
+	onAddKeys,
+	onEditAccount,
 }: Props ) {
+	const steps = setupSteps(
+		connections,
+		rules,
+		gateway.enabled,
+		hasSimulated()
+	);
+	const guiding = ! setupComplete( steps );
+
+	// While the guide is showing, the problems it already walks through as
+	// steps are left out here, so nothing is said twice.
 	const problems = problemsWith(
 		connections,
 		rules,
 		storeCurrency,
 		storeCountry
-	);
+	).filter( ( problem ) => ! guiding || problem.step === undefined );
 
 	const blocking = problems.filter(
 		( problem ) => problem.severity === 'error'
 	).length;
 
 	return (
-		<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+		<div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
 			<div className="space-y-5">
+				{ /* Never while something needs fixing: a merchant with a
+				     problem to solve should not be asked for a rating. */ }
+				{ reviewPrompt.show && blocking === 0 && ! guiding ? (
+					<ReviewPrompt
+						url={ reviewPrompt.url }
+						onAnswer={ onReviewAnswer }
+					/>
+				) : null }
+
 				<section className="prwc-card p-6 sm:p-8">
 					{ userName !== '' ? (
 						<p className="m-0 text-sm text-ink-500">
@@ -70,13 +110,14 @@ export function HomePage( {
 							Payment Router
 						</h2>
 						<span
-							className={ `prwc-badge ${
-								blocking === 0
-									? 'prwc-badge-success'
-									: 'prwc-badge-danger'
-							}` }
+							className={ `prwc-badge ${ statusBadge(
+								blocking,
+								guiding
+							) }` }
 						>
-							{ blocking === 0 ? 'Routing' : 'Needs setup' }
+							{ blocking === 0 && ! guiding
+								? 'Routing'
+								: 'Needs setup' }
 						</span>
 					</div>
 
@@ -88,13 +129,18 @@ export function HomePage( {
 					</p>
 
 					<div className="mt-6 flex flex-wrap items-center gap-3">
-						<Button
-							variant="primary"
-							icon={ plus }
-							onClick={ onAddRule }
-						>
-							Add a rule
-						</Button>
+						{ /* While setting up, the guide below carries the
+						     next action; a second primary button here would
+						     compete with it. */ }
+						{ guiding ? null : (
+							<Button
+								variant="primary"
+								icon={ plus }
+								onClick={ onAddRule }
+							>
+								Add a rule
+							</Button>
+						) }
 						<a
 							href={ docsUrl }
 							target="_blank"
@@ -107,48 +153,65 @@ export function HomePage( {
 					</div>
 				</section>
 
-				{ /* The setup verdict, stated here rather than only as a
-				     banner above a table the merchant has not asked for. */ }
-				<section className="prwc-card p-6">
-					<h3 className="m-0 text-base font-semibold text-ink-900">
-						{ problems.length === 0
-							? 'Everything is ready'
-							: 'Before this can take payments' }
-					</h3>
+				{ guiding ? (
+					<SetupGuide
+						steps={ steps }
+						connections={ connections }
+						gatewaySettingsUrl={ gateway.settingsUrl }
+						onAddAccount={ onAddAccount }
+						onAddKeys={ onAddKeys }
+						onEditAccount={ onEditAccount }
+						onAddRule={ onAddRule }
+						onSimulate={ () => onGoTo( 'simulator' ) }
+					/>
+				) : null }
 
-					{ problems.length === 0 ? (
-						<p className="mt-2 text-sm leading-relaxed text-ink-500">
-							Carts route to one of your accounts, and anything no
-							rule matches goes to the default.
-						</p>
-					) : (
-						<ul className="mt-3 list-none space-y-2 p-0">
-							{ problems.map( ( problem ) => (
-								<li
-									key={ problem.text }
-									className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-700"
-								>
-									<span
-										aria-hidden="true"
-										className={ `mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${
-											problem.severity === 'error'
-												? 'bg-danger-500'
-												: 'bg-warning-500'
-										}` }
-									/>
-									{ problem.text }
-								</li>
-							) ) }
-						</ul>
-					) }
-				</section>
+				{ /* The setup verdict, stated here rather than only as a
+				     banner above a table the merchant has not asked for.
+				     During setup it only appears for problems the guide
+				     does not already cover. */ }
+				{ guiding && problems.length === 0 ? null : (
+					<section className="prwc-card p-6">
+						<h3 className="m-0 text-base font-semibold text-ink-900">
+							{ problems.length === 0
+								? 'Everything is ready'
+								: 'Before this can take payments' }
+						</h3>
+
+						{ problems.length === 0 ? (
+							<p className="mt-2 text-sm leading-relaxed text-ink-500">
+								Carts route to one of your accounts, and
+								anything no rule matches goes to the default.
+							</p>
+						) : (
+							<ul className="mt-3 list-none space-y-2 p-0">
+								{ problems.map( ( problem ) => (
+									<li
+										key={ problem.text }
+										className="flex items-start gap-2.5 text-sm leading-relaxed text-ink-700"
+									>
+										<span
+											aria-hidden="true"
+											className={ `mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${
+												problem.severity === 'error'
+													? 'bg-danger-500'
+													: 'bg-warning-500'
+											}` }
+										/>
+										{ problem.text }
+									</li>
+								) ) }
+							</ul>
+						) }
+					</section>
+				) }
 
 				<section className="prwc-card p-6">
 					<h3 className="m-0 text-base font-semibold text-ink-900">
 						Where to go next
 					</h3>
 
-					<div className="mt-4 grid gap-3 sm:grid-cols-3">
+					<div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
 						{ (
 							[
 								{
@@ -198,6 +261,21 @@ export function HomePage( {
 			<ExtensionsSidebar extensions={ extensions } />
 		</div>
 	);
+}
+
+/**
+ * The status badge's colour: red for something blocking payments, amber
+ * while setup is unfinished, green once it is routing.
+ *
+ * @param blocking How many blocking problems there are.
+ * @param guiding  Whether the setup guide is still showing.
+ */
+function statusBadge( blocking: number, guiding: boolean ): string {
+	if ( blocking > 0 ) {
+		return 'prwc-badge-danger';
+	}
+
+	return guiding ? 'prwc-badge-warning' : 'prwc-badge-success';
 }
 
 /**

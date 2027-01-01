@@ -3,12 +3,15 @@
  */
 
 import { useState } from 'react';
-import type { Connection, SimulationResult } from '@/types';
+import type { Connection, GatewayOption, SimulationResult } from '@/types';
 import { SimulatorForm } from '../components/SimulatorForm';
 import { DecisionView } from '../components/DecisionView';
+import { GatewayOutcome } from '../components/GatewayOutcome';
 
 interface Props {
 	connections: Connection[];
+	/** Installed payment methods, to name them in the outcome. */
+	gateways?: GatewayOption[];
 	storeCurrency: string;
 	storeCountry: string;
 	countries: Record< string, string >;
@@ -21,6 +24,7 @@ interface Props {
 
 export function SimulatorPage( {
 	connections,
+	gateways = [],
 	storeCurrency,
 	storeCountry,
 	countries,
@@ -54,6 +58,13 @@ export function SimulatorPage( {
 
 			{ result ? (
 				<DecisionView result={ result } connections={ connections } />
+			) : null }
+
+			{ result?.gateways ? (
+				<GatewayOutcome
+					result={ result.gateways }
+					gateways={ gateways }
+				/>
 			) : null }
 		</div>
 	);

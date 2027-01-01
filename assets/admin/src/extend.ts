@@ -62,7 +62,12 @@ export const API_VERSION = 1;
  * needs its own sub-pages routes inside its own subtree, where it is free to
  * do so however it likes, rather than pushing paths onto this router.
  */
-export type HostSection = 'home' | 'rules' | 'accounts' | 'simulator';
+export type HostSection =
+	| 'home'
+	| 'rules'
+	| 'methods'
+	| 'accounts'
+	| 'simulator';
 
 /**
  * What a section is handed on every render.
@@ -124,7 +129,15 @@ export interface AdminSection {
 }
 
 /** Paths the host owns. An add-on cannot take one. */
-const RESERVED = [ '', 'home', 'rules', 'accounts', 'simulator' ];
+const RESERVED = [
+	'',
+	'home',
+	'rules',
+	'methods',
+	'payment-methods',
+	'accounts',
+	'simulator',
+];
 
 const VALID_ID = /^[a-z][a-z0-9-]*$/;
 

@@ -3,6 +3,8 @@ declare( strict_types=1 );
 
 namespace PRWC\Rest;
 
+use PRWC\Contracts\ChoosesPaymentMethods;
+use PRWC\Contracts\DescribesCredentials;
 use PRWC\Contracts\IdentifiesAccounts;
 use PRWC\Contracts\ProviderRegistryInterface;
 use PRWC\Contracts\SupportsWebhooks;
@@ -110,6 +112,45 @@ final class ConnectionsController {
 					'methods'             => 'POST',
 					'callback'            => [ $this, 'refreshIdentity' ],
 					'permission_callback' => [ Permissions::class, 'manageRouting' ],
+				],
+			]
+		);
+
+		// The account's sets of payment methods, and which one it uses, per
+		// key set. GET asks the provider; PUT saves a choice after checking
+		// it is one of them.
+		register_rest_route(
+			$restNamespace,
+			'/connections/(?P<uuid>[a-zA-Z0-9\-]{1,36})/payment-methods',
+			[
+				[
+					'methods'             => 'GET',
+					'callback'            => [ $this, 'paymentMethods' ],
+					'permission_callback' => [ Permissions::class, 'manageRouting' ],
+					'args'                => [
+						'mode' => [
+							'type'     => 'string',
+							'enum'     => [ ModeConfig::TEST, ModeConfig::LIVE ],
+							'required' => true,
+						],
+					],
+				],
+				[
+					'methods'             => 'PUT',
+					'callback'            => [ $this, 'choosePaymentMethods' ],
+					'permission_callback' => [ Permissions::class, 'manageRouting' ],
+					'args'                => [
+						'mode'   => [
+							'type'     => 'string',
+							'enum'     => [ ModeConfig::TEST, ModeConfig::LIVE ],
+							'required' => true,
+						],
+						'choice' => [
+							'type'      => 'string',
+							'required'  => true,
+							'maxLength' => 120,
+						],
+					],
 				],
 			]
 		);
@@ -274,13 +315,26 @@ final class ConnectionsController {
 			// would erase them.
 			$this->credentials->mergeSecrets( $uuid, $secrets, $mode );
 
-			// The form's configuration replaces what is stored, as before,
-			// except for the account details: those are the server's, and
-			// are carried over and then refreshed for the keys just saved.
-			$config = isset( $body['public_config'] ) && is_array( $body['public_config'] )
-				? IdentityRecords::withoutRecords( $body['public_config'] )
-				: $stored;
+			// Public values are saved for the key set being written, never
+			// over the other one: storing live keys without switching to them
+			// used to replace the publishable key the test keys were paying
+			// with. Which set takes payments only changes when the form says.
+			$incoming = isset( $body['public_config'] ) && is_array( $body['public_config'] )
+				? $body['public_config']
+				: [];
+			$active   = isset( $incoming['mode'] )
+				? ( 'live' === $incoming['mode'] ? 'live' : 'test' )
+				: ModeConfig::activeMode( $stored );
 
+			$config = ModeConfig::withValues(
+				$stored,
+				$mode,
+				$this->publicValues( $connection, $incoming ),
+				$active
+			);
+
+			// The account details are the server's: carried over, then
+			// refreshed for the keys just saved.
 			$records = $this->identify( $connection, IdentityRecords::from( $stored ), [ $mode ] );
 
 			$this->credentials->storePublicConfig( $uuid, IdentityRecords::into( $config, $records ) );
@@ -344,6 +398,183 @@ final class ConnectionsController {
 		}
 
 		return $this->show( $request );
+	}
+
+	/**
+	 * The account's sets of payment methods for one key set.
+	 *
+	 * `available` is false, with a reason, when there is nothing to choose
+	 * from: the provider has no such feature, there are no keys for the mode,
+	 * or the provider could not be asked. The admin then says so instead of
+	 * showing an empty list.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function paymentMethods( WP_REST_Request $request ) {
+		$uuid       = (string) $request->get_param( 'uuid' );
+		$mode       = ModeConfig::LIVE === $request->get_param( 'mode' ) ? ModeConfig::LIVE : ModeConfig::TEST;
+		$connection = $this->connections->findByUuid( $uuid );
+
+		if ( null === $connection ) {
+			return $this->notFound();
+		}
+
+		try {
+			$choices = $this->choicesFor( $connection, $mode );
+			$stored  = ModeConfig::forMode( $this->credentials->publicConfigFor( $uuid ), $mode );
+		} catch ( PersistenceException $error ) {
+			return $this->storageError( $error );
+		}
+
+		if ( is_string( $choices ) ) {
+			return new WP_REST_Response(
+				[
+					'available' => false,
+					'reason'    => $choices,
+				],
+				200
+			);
+		}
+
+		$selected = $stored[ ChoosesPaymentMethods::CONFIG_KEY ] ?? '';
+
+		return new WP_REST_Response(
+			[
+				'available' => true,
+				'choices'   => $choices,
+				'selected'  => $selected,
+			],
+			200
+		);
+	}
+
+	/**
+	 * Save which set of payment methods one key set uses.
+	 *
+	 * An empty choice goes back to the account's default. Anything else must
+	 * be one of the sets the provider lists for those keys right now: the id
+	 * reaches the browser and the payment, so it is never taken on trust.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function choosePaymentMethods( WP_REST_Request $request ) {
+		$uuid       = (string) $request->get_param( 'uuid' );
+		$mode       = ModeConfig::LIVE === $request->get_param( 'mode' ) ? ModeConfig::LIVE : ModeConfig::TEST;
+		$choice     = trim( (string) $request->get_param( 'choice' ) );
+		$connection = $this->connections->findByUuid( $uuid );
+
+		if ( null === $connection ) {
+			return $this->notFound();
+		}
+
+		try {
+			if ( '' !== $choice ) {
+				$choices = $this->choicesFor( $connection, $mode );
+				$known   = is_array( $choices ) && in_array( $choice, array_column( $choices, 'id' ), true );
+
+				if ( ! $known ) {
+					return new WP_Error(
+						'prwc_unknown_payment_methods',
+						__( 'That set of payment methods was not found on this account. Reload the list and choose again.', 'payment-router-for-woocommerce' ),
+						[ 'status' => 400 ]
+					);
+				}
+			}
+
+			$this->credentials->storePublicConfig(
+				$uuid,
+				ModeConfig::withValue(
+					$this->credentials->publicConfigFor( $uuid ),
+					$mode,
+					ChoosesPaymentMethods::CONFIG_KEY,
+					'' === $choice ? null : $choice
+				)
+			);
+		} catch ( PersistenceException $error ) {
+			return $this->storageError( $error );
+		}
+
+		return new WP_REST_Response( [ 'selected' => $choice ], 200 );
+	}
+
+	/**
+	 * The provider's sets of payment methods for one key set, or why not.
+	 *
+	 * @return list<array{id: string, name: string, default: bool, methods: list<string>}>|string
+	 *         The sets, or 'unsupported', 'no_keys' or 'unavailable'.
+	 *
+	 * @throws PersistenceException When stored credentials will not decrypt.
+	 */
+	private function choicesFor( Connection $connection, string $mode ): array|string {
+		$provider = $this->providers->get( $connection->providerId() );
+
+		if ( ! $provider instanceof ChoosesPaymentMethods ) {
+			return 'unsupported';
+		}
+
+		$secrets = $this->credentials->secretsForMode( $connection->uuid(), $mode );
+
+		if ( [] === $secrets ) {
+			return 'no_keys';
+		}
+
+		$choices = $provider->paymentMethodChoices( $secrets );
+
+		if ( null === $choices ) {
+			$this->logger->warning(
+				'The payment provider did not list the account\'s payment methods.',
+				[
+					'connection_uuid' => $connection->uuid(),
+					'mode'            => $mode,
+				]
+			);
+
+			return 'unavailable';
+		}
+
+		return $choices;
+	}
+
+	/**
+	 * The public credential values a request may save: only fields the
+	 * provider declares and does not mark secret.
+	 *
+	 * An allowlist, so a request cannot write settings the server owns -- a
+	 * payment method choice, say, which is only accepted after checking it
+	 * with the provider. A provider that does not describe its credentials
+	 * keeps the behaviour it had: any plain value is accepted.
+	 *
+	 * @param array<string, mixed> $incoming The request's public configuration.
+	 *
+	 * @return array<string, string>
+	 */
+	private function publicValues( Connection $connection, array $incoming ): array {
+		$provider = $this->providers->get( $connection->providerId() );
+		$allowed  = null;
+
+		if ( $provider instanceof DescribesCredentials ) {
+			$allowed = [];
+
+			foreach ( $provider->credentialFields() as $name => $field ) {
+				if ( ! $field['secret'] ) {
+					$allowed[] = $name;
+				}
+			}
+		}
+
+		$values = [];
+
+		foreach ( $incoming as $key => $value ) {
+			if ( ! is_string( $key ) || ! is_scalar( $value ) || 'mode' === $key ) {
+				continue;
+			}
+
+			if ( null === $allowed || in_array( $key, $allowed, true ) ) {
+				$values[ $key ] = trim( (string) $value );
+			}
+		}
+
+		return $values;
 	}
 
 	/**
