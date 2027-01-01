@@ -40,7 +40,10 @@ final class GatewayRuleRequest {
 	 * @throws InvalidRequestException When the rules are malformed.
 	 */
 	public function toDomain( mixed $raw, array $known ): array {
-		if ( ! is_array( $raw ) || ! array_is_list( $raw ) ) {
+		// Keys 0, 1, 2... in order. Written out rather than with PHP's list
+		// check, which Plugin Check ties to WordPress 6.5; this plugin
+		// supports 6.4.
+		if ( ! is_array( $raw ) || array_values( $raw ) !== $raw ) {
 			throw InvalidRequestException::badField( 'rules', 'a list of rules' );
 		}
 
