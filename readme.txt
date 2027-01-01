@@ -1,7 +1,7 @@
-=== Payment Router for WooCommerce ===
+=== Payment Router – Multiple Stripe Accounts & Payment Method Rules for WooCommerce ===
 Contributors: iamdev
 Donate link: https://buymeacoffee.com/subscribeme
-Tags: stripe, payment gateway, multi currency, multiple stripe accounts, payment routing
+Tags: stripe, multiple stripe accounts, conditional payments, hide payment methods, multi currency
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
@@ -10,104 +10,57 @@ Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Route WooCommerce orders to multiple Stripe accounts based on currency, country, order total, or product category. Includes a routing simulator.
+Use multiple Stripe accounts in one WooCommerce store, and hide or show payment methods like cash on delivery by country, currency or order total.
 
 == Description ==
 
-WooCommerce stores typically send card payments to one payment account. But
-what happens when your business operates across multiple countries,
-currencies, brands, or legal entities?
+**Run several Stripe accounts from one WooCommerce store, and decide which
+payment methods each customer sees.**
 
-You might need European payments to reach your European business, US payments
-to reach your US entity, and orders for a particular product category to reach
-a separate business account. Managing all of that through one payment account
-makes reconciliation and day-to-day operations unnecessarily complicated.
+Payment Router sends every order to the right Stripe account automatically —
+by currency, country, order total or product category. It also lets you hide
+or limit payment methods such as cash on delivery and bank transfer with
+simple rules. One store, one checkout, no code.
 
-**Payment Router for WooCommerce lets you connect multiple independent Stripe
-accounts and automatically route each order to the right one using rules you
-configure.**
+= Why store owners use it =
 
-Keep one WooCommerce store and one familiar checkout while managing payments
-across multiple Stripe accounts.
+* **Selling in several countries?** Send UK orders to your UK Stripe account,
+  European orders to your EU account, and everything else to your main one.
+* **Running more than one company or brand?** Keep each business's payments
+  in its own Stripe account from the start, instead of untangling them later.
+* **Cash on delivery costing you money?** Hide it above $100, or for the
+  countries where you do not want to offer it.
+* **Large orders you would rather take by bank transfer?** Show only bank
+  transfer over $1,000.
+* **Want to be sure before going live?** Try any cart in the simulator and see
+  exactly which account and which payment methods it gets.
 
-= Key features =
+= Multiple Stripe accounts in one store =
 
-* **Multiple Stripe accounts:** connect as many independent Stripe accounts as
-  your business needs.
-* **Currency-based routing:** send orders in different currencies to their
-  designated accounts.
-* **Country-based routing:** route on billing country, shipping country, or
-  either.
-* **Order total rules:** choose an account by order amount — above, below, or
-  between two amounts.
-* **Product category routing:** send orders containing selected categories to
-  a specific business account.
-* **Payment method rules:** hide a payment method, or show only chosen ones,
-  by order total, country, currency or product category. For example, no cash
-  on delivery over $100, or bank transfer only over $1,000.
-* **Routing simulator:** test routing decisions with sample carts before
-  accepting real payments.
-* **Account verification:** see which Stripe account each set of keys belongs
-  to, with a warning when test and live keys do not match.
-* **Automatic refund routing:** full and partial refunds go through the
-  account that took the original payment.
-* **Per-order payment information:** the account and rule used, card brand and
-  last four digits, fee, net amount, and a link to the transaction in Stripe.
-* **Independent test and live modes:** separate test and live keys for each
-  account.
-* **Wallets and local payment methods:** Apple Pay, Google Pay, Link and other
-  methods you enable in Stripe appear at checkout automatically.
-* **Payment methods per account:** choose which of an account's payment method
-  sets customers see, separately for test and live keys.
-* **Pay-later messages:** optional messages from Klarna, Afterpay and similar
-  services under the product price and on the cart page.
-* **Checkout layout:** show the payment form as tabs or as a list.
-* **Checkout compatibility:** supports WooCommerce classic checkout and
-  checkout blocks.
-* **HPOS compatibility:** declares compatibility with WooCommerce
-  High-Performance Order Storage.
-* **Developer API:** add payment providers and routing conditions through
-  documented interfaces.
+Connect as many Stripe accounts as your business needs, then add rules that
+decide which one takes each order:
 
-= Who is this plugin for? =
+* **Currency** — EUR orders to your European account, USD to your US account.
+* **Country** — billing country, shipping country, or either.
+* **Order total** — above, below, or between two amounts.
+* **Product category** — orders containing chosen categories go to a
+  separate business account.
 
-* **International WooCommerce stores:** accept orders in multiple currencies
-  and route them to the right Stripe accounts.
-* **Multi-brand businesses:** run several brands from one store while keeping
-  each brand's payments in its own account.
-* **Businesses with multiple legal entities:** keep each company's payments
-  separate from the start, instead of sorting them out after checkout.
-* **High-volume merchants:** organise payment processing across multiple
-  independent accounts with configurable rules.
-* **WooCommerce agencies and developers:** build payment routing for clients
-  without maintaining a custom payment integration for every project.
+Rules are checked from the top down and the first match wins. Anything no rule
+matches goes to your default account. Each order goes to exactly one account
+for its full amount — it is never split.
 
-= How payment routing works =
+Refunds, including partial ones, go back through the account that took the
+payment automatically. If no account can take a cart, the card payment method
+is hidden at checkout rather than failing after the customer has typed their
+card.
 
-Rules are checked from top to bottom, and **the first matching rule wins**.
-You can build conditions on currency, billing country, shipping country, order
-total, and product category.
+= Payment method rules: show or hide any payment method =
 
-For example:
-
-* Currency is EUR → European account
-* Currency is USD → US account
-* Product category is Furniture → Furniture business account
-* Order total is above your threshold → Main account
-* No other rule matches → Default account
-
-Each order goes to exactly one Stripe account for its full amount. The plugin
-never splits an order across accounts.
-
-If no account can process a cart, the Payment Router payment method is hidden
-at checkout rather than failing after the customer has entered their card.
-
-= Show or hide payment methods =
-
-Payment method rules decide which of your WooCommerce payment methods a
-customer sees at checkout. They use the same conditions as routing rules.
-
-For example:
+Control which payment methods appear at checkout, using the same conditions as
+routing. It works with every WooCommerce payment method, not only Stripe:
+cash on delivery, bank transfer, cheques and any other gateway you have
+installed.
 
 * Order total is over $100 → hide cash on delivery
 * Order total is at least $1,000 → show only bank transfer
@@ -117,78 +70,72 @@ Every matching rule applies, from the top down. A rule that would leave a
 customer with no way to pay is skipped, so checkout never ends up empty. The
 rules are enforced when the order is placed, not only on the checkout page.
 
-= Test routing before going live =
+= A modern Stripe checkout =
 
-Payment routing decides where your business receives its money, so it is worth
-verifying before customers pay.
+* Cards, Apple Pay, Google Pay, Link, Klarna, Afterpay and the other methods
+  you enable in Stripe appear automatically.
+* Choose which payment methods each account offers, separately for its test
+  and live keys.
+* Show the payment form as tabs or as a list.
+* Optional pay-later messages (such as Klarna or Afterpay) under the product
+  price and on the cart page.
+* Works with both the block checkout and the classic checkout.
 
-The built-in simulator lets you describe a sample cart — currency, country,
-order total, and product categories — and shows:
+= See where every payment went =
 
-* which Stripe account would receive the payment,
-* which rule matched,
-* why the other rules were not selected,
-* and which payment methods the customer would be offered.
+Each order shows the account and rule that handled it, the card brand and last
+four digits, the Stripe fee and net amount, and a link to the payment in
+Stripe. The orders list shows which account each order was routed to.
 
-It runs the same decision code as checkout, so what it shows is what will
-happen.
+When you save an account's keys, the plugin shows which Stripe account they
+belong to — business name, account id, country and currency — and warns you
+if the test and live keys belong to different accounts.
 
-= Payment management =
+= Test before you go live =
 
-* Refunds are routed through the original payment account automatically,
-  including partial refunds.
-* Each order records the account and the rule that handled it.
-* Card brand, last four digits, fee and net amount are shown on the order.
-* A link on each order opens the transaction in Stripe.
-* Test and live keys are configured independently, and each order records
-  which mode it was paid in.
-* Webhooks keep WooCommerce order status in step with Stripe.
+The built-in simulator lets you describe a cart — currency, country, order
+total and product categories — and shows which account would take the
+payment, which rule matched, why the others did not, and which payment methods
+the customer would be offered. It runs the same code as checkout, so what it
+shows is what will happen.
 
-= Privacy and credential security =
+= Free, with no limits =
 
-Stripe API keys are encrypted before they are stored in your WordPress
-database. Secret keys are write-only: once saved, no admin screen and no REST
-endpoint returns them.
+Everything above is free: no limits on accounts, rules or orders, and no
+features locked behind a licence. A separate paid add-on is planned for
+advanced payment orchestration, such as percentage-based distribution across
+accounts, monthly account limits with overflow, and automatic failover.
 
-This plugin sends no customer personal data beyond what the payment provider
-needs to take the payment. See External services below for exactly what
-leaves your server.
+= Secure by design =
+
+Stripe API keys are encrypted before they are stored. Secret keys are
+write-only: once saved, no admin screen and no REST endpoint returns them.
+The plugin sends no customer personal data beyond what the payment needs. See
+External services below for exactly what leaves your server.
 
 = Compatibility =
 
-* WooCommerce classic checkout and checkout blocks
+* WooCommerce block checkout and classic checkout
 * High-Performance Order Storage (HPOS)
 * WooCommerce 9.0 or newer
 * WordPress 6.4 or newer
 * PHP 8.1 or newer
 
-= Developer extensibility =
+= For developers =
 
-Developers can add payment providers and custom routing conditions through a
-documented, versioned public API — for example, routing on customer tier,
-supplier, delivery method, or your own business rules.
-
-A working reference add-on and the developer contracts are in the public
-source repository: https://github.com/shadofficial/payment-router-for-woocommerce
-
-= Free plugin and future extensions =
-
-All multi-account routing described above is included in this free plugin.
-There are no limits on the number of accounts, rules, or orders.
-
-A separate paid add-on is planned for advanced payment orchestration,
-including percentage-based distribution across accounts, monthly account
-limits with overflow, and automatic failover.
-
-= Get started =
-
-Install Payment Router for WooCommerce, connect your Stripe accounts,
-configure your routing rules, and test them in the built-in simulator.
+Add payment providers and routing conditions through a documented, versioned
+public API — for example, routing on customer tier, supplier or delivery
+method. A working reference add-on and the developer contracts are in the
+public source repository:
+https://github.com/shadofficial/payment-router-for-woocommerce
 
 = Support and source code =
 
 * Support forum: https://wordpress.org/support/plugin/payment-router-for-woocommerce/
 * Source code: https://github.com/shadofficial/payment-router-for-woocommerce
+
+Stripe is a trademark of Stripe, Inc. This plugin is not made, endorsed or
+supported by Stripe.
 
 == External services ==
 
@@ -242,8 +189,10 @@ Stripe privacy policy: https://stripe.com/privacy
 5. Add your routing rules, and mark one account as the default.
 6. Open the simulator and try a few carts you recognise, to confirm each one
    lands where you expect.
-7. Enable the payment method under **WooCommerce → Settings → Payments**.
-8. Place a test order, check the order screen shows the account you expected,
+7. Optionally, add payment method rules under **Payment methods** to hide or
+   limit methods such as cash on delivery.
+8. Enable the payment method under **WooCommerce → Settings → Payments**.
+9. Place a test order, check the order screen shows the account you expected,
    then switch the account to live keys.
 
 == Development and source code ==
@@ -262,6 +211,12 @@ MIT licence: https://github.com/krystonschwarze/coolicons/blob/main/LICENSE.
 Copyright (c) 2026 Kryston Schwarze.
 
 == Frequently Asked Questions ==
+
+= Can I use more than one Stripe account in one WooCommerce store? =
+
+Yes — that is what this plugin is for. Connect as many Stripe accounts as you
+need, and your rules decide which one takes each order, by currency, country,
+order total or product category.
 
 = Do I need more than one payment account for this to be useful? =
 
@@ -315,7 +270,7 @@ repository (https://github.com/shadofficial/payment-router-for-woocommerce). You
 condition for customer tier, supplier, delivery method or anything else your
 business routes on.
 
-= Can I hide cash on delivery or other methods for some orders? =
+= Can I hide cash on delivery, or limit payment methods by country or order total? =
 
 Yes. Under **Payment methods** on the Payment Router screen, add a rule that
 hides a method, or shows only the ones you choose, when an order matches your

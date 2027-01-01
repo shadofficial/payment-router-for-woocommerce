@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name:       Payment Router for WooCommerce
+ * Plugin Name:       Payment Router – Multiple Stripe Accounts & Payment Method Rules for WooCommerce
  * Plugin URI:        https://wordpress.org/plugins/payment-router-for-woocommerce/
- * Description:       Route WooCommerce payments to the right provider account using configurable business rules.
+ * Description:       Use multiple Stripe accounts in one WooCommerce store, and show or hide payment methods by country, currency or order total.
  * Version:           0.4.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
